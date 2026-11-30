@@ -1,0 +1,160 @@
+G1-01 业务 Schema 与 M02 双域装载执行记录
+日期 2026-11-30（Asia/Shanghai）
+环境 WSL Ubuntu 22.04、CPython 3.10.12、Psycopg 2.9.2、Docker Desktop 29.8.0、本机临时 PostgreSQL 16.15
+使用本机现有 PostgreSQL 镜像创建临时实例。凭据由仓库外的 libpq 密码文件提供。
+首次装载将 DDL 和两域数据放入同一事务。复验包括原始层按文件行序逐字段读回、六张规范化表逐字段读回和快照绑定。
+另在一份空库实测两个装载进程并发启动，两者退出码均为 0，各域只产生一次 loaded 及一次 verified。
+
+下列输入及 Oracle 的 SHA-256 在验证前后相同。
+66e23c0f5988eefb3ef84b7ec0533fb601d4645e2dbbe494a30d79118b58f31a  reference/fixture_drafts/m02_cross_domain_scope_a.json
+77ebe993f50b56dbe22dfc0c50cd64d61e479b116afb9fe871becddece88b24e  reference/fixture_drafts/m02_cross_domain_scope_b.json
+d6b831e08c943a259a56c4ed24db0dd153585c994c759685002dbc6be86ba8a6  reference/manual_checks/G0_M02_cross_domain_expected.json
+
+首次执行 .venv/bin/python -B scripts/load_m02_business.py
+{"case_id": "M02-A", "domain_id": "domain_m02_a", "snapshot_id": "snapshot_m02_pair_v1", "result": "loaded", "status": "staged", "raw_rows": 11, "orders": 4, "refunds": 1, "products": 2, "categories": 2, "regions": 1, "channels": 1}
+{"case_id": "M02-B", "domain_id": "domain_m02_b", "snapshot_id": "snapshot_m02_pair_v1", "result": "loaded", "status": "staged", "raw_rows": 14, "orders": 5, "refunds": 3, "products": 2, "categories": 2, "regions": 1, "channels": 1}
+
+再次执行 .venv/bin/python -B scripts/load_m02_business.py
+{"case_id": "M02-A", "domain_id": "domain_m02_a", "snapshot_id": "snapshot_m02_pair_v1", "result": "verified", "status": "staged", "raw_rows": 11, "orders": 4, "refunds": 1, "products": 2, "categories": 2, "regions": 1, "channels": 1}
+{"case_id": "M02-B", "domain_id": "domain_m02_b", "snapshot_id": "snapshot_m02_pair_v1", "result": "verified", "status": "staged", "raw_rows": 14, "orders": 5, "refunds": 3, "products": 2, "categories": 2, "regions": 1, "channels": 1}
+
+以 psql -X 执行下列 SQL，查询并回滚 DQ 探针
+Pager usage is off.
+Output format is unaligned.
+Field separator is "|".
+SET
+postgres|timezone
+16.15 (Debian 16.15-1.pgdg12+2)|UTC
+(1 row)
+case_id|status|snapshot_id|as_of|payments_through|refunds_through
+M02-A|staged|snapshot_m02_pair_v1|2026-09-23 00:00:00+00|2026-09-15 00:00:00+00|2026-09-23 00:00:00+00
+M02-B|staged|snapshot_m02_pair_v1|2026-09-23 00:00:00+00|2026-09-15 00:00:00+00|2026-09-23 00:00:00+00
+(2 rows)
+table_schema|table_name|column_name|data_type
+dax_normalized|orders|paid_at|timestamp with time zone
+dax_normalized|refunds|refund_at|timestamp with time zone
+dax_raw|snapshots|as_of|timestamp with time zone
+dax_raw|snapshots|payments_through|timestamp with time zone
+dax_raw|snapshots|refunds_through|timestamp with time zone
+(5 rows)
+order_id|stored_rows|domains
+order_b_1|2|2
+order_b_2|2|2
+order_c_1|2|2
+order_c_2|2|2
+(4 rows)
+domain_id|refund_id|order_id|refund_source|order_source|category_id
+domain_m02_a|refund_shared_1|order_b_1|m02-a-refund-1|m02-a-order-b-1|category_1
+domain_m02_b|refund_shared_1|order_b_2|m02-b-refund-1|m02-b-order-b-2|category_1
+(2 rows)
+domain_id|product_id|category_id|source_row_id
+domain_m02_a|product_1|category_1|m02-a-product-1
+domain_m02_b|product_1|category_2|m02-b-product-1
+(2 rows)
+offset_same_instant|matching_orders
+t|2
+(1 row)
+BEGIN
+INSERT 0 3
+INSERT 0 2
+INSERT 0 1
+relation_name|probe_rows|missing_time|with_source
+orders|2|1|2
+products|1|0|1
+refunds|3|1|3
+(3 rows)
+relation_name|duplicate_key_groups
+orders|1
+products|1
+refunds|1
+(3 rows)
+raw_orphan_refunds
+1
+(1 row)
+ROLLBACK
+raw_rows_after_rollback|probe_rows_after_rollback
+25|0
+(1 row)
+
+执行 .venv/bin/python -B scripts/load_m02_business.py --verify-only
+{"case_id": "M02-A", "domain_id": "domain_m02_a", "snapshot_id": "snapshot_m02_pair_v1", "result": "verified", "status": "staged", "raw_rows": 11, "orders": 4, "refunds": 1, "products": 2, "categories": 2, "regions": 1, "channels": 1}
+{"case_id": "M02-B", "domain_id": "domain_m02_b", "snapshot_id": "snapshot_m02_pair_v1", "result": "verified", "status": "staged", "raw_rows": 14, "orders": 5, "refunds": 3, "products": 2, "categories": 2, "regions": 1, "channels": 1}
+
+查询及 DQ 探针的执行语句
+\set ON_ERROR_STOP on
+\pset pager off
+\pset format unaligned
+\pset fieldsep '|'
+SET TIME ZONE 'UTC';
+SELECT current_setting('server_version') AS postgres, current_setting('TimeZone') AS timezone;
+SELECT case_id, status, snapshot_id, as_of, payments_through, refunds_through
+FROM dax_raw.snapshots ORDER BY case_id;
+SELECT table_schema, table_name, column_name, data_type
+FROM information_schema.columns
+WHERE table_schema IN ('dax_raw', 'dax_normalized')
+    AND column_name IN ('paid_at', 'refund_at', 'as_of', 'payments_through', 'refunds_through')
+ORDER BY 1, 2, 3;
+SELECT order_id, count(*) AS stored_rows, count(DISTINCT domain_id) AS domains
+FROM dax_normalized.orders GROUP BY order_id HAVING count(DISTINCT domain_id) > 1 ORDER BY 1;
+SELECT r.domain_id, r.refund_id, r.order_id, r.source_row_id AS refund_source,
+    o.source_row_id AS order_source, p.category_id
+FROM dax_normalized.refunds r
+JOIN dax_normalized.orders o USING (domain_id, snapshot_id, order_id)
+JOIN dax_normalized.products p USING (domain_id, snapshot_id, product_id)
+WHERE r.refund_id = 'refund_shared_1' ORDER BY 1;
+SELECT domain_id, product_id, category_id, source_row_id
+FROM dax_normalized.products WHERE product_id = 'product_1' ORDER BY 1;
+SELECT paid_at = TIMESTAMPTZ '2026-09-02T08:00:00+08:00' AS offset_same_instant,
+    count(*) AS matching_orders
+FROM dax_normalized.orders WHERE order_id = 'order_b_1' GROUP BY 1;
+
+BEGIN;
+INSERT INTO dax_raw.rows (domain_id, snapshot_id, relation_name, source_position, payload)
+SELECT domain_id, snapshot_id, relation_name, 1001, payload
+FROM dax_raw.rows
+WHERE domain_id = 'domain_m02_a' AND source_position = 1
+    AND relation_name IN ('orders', 'refunds', 'products');
+INSERT INTO dax_raw.rows (domain_id, snapshot_id, relation_name, source_position, payload)
+SELECT domain_id, snapshot_id, relation_name, 1002,
+    CASE relation_name
+        WHEN 'orders' THEN payload - 'paid_at'
+        WHEN 'refunds' THEN payload - 'refund_at'
+    END
+FROM dax_raw.rows
+WHERE domain_id = 'domain_m02_a' AND source_position = 1
+    AND relation_name IN ('orders', 'refunds');
+INSERT INTO dax_raw.rows (domain_id, snapshot_id, relation_name, source_position, payload)
+SELECT domain_id, snapshot_id, relation_name, 1003,
+    payload || '{"order_id":"missing-order","refund_id":"probe-orphan"}'::jsonb
+FROM dax_raw.rows WHERE domain_id = 'domain_m02_a' AND source_position = 1 AND relation_name = 'refunds';
+SELECT relation_name, count(*) AS probe_rows,
+    count(*) FILTER (
+        WHERE (relation_name = 'orders' AND NOT (payload ? 'paid_at'))
+           OR (relation_name = 'refunds' AND NOT (payload ? 'refund_at'))
+    ) AS missing_time, count(*) FILTER (WHERE payload ? 'source_row_id') AS with_source
+FROM dax_raw.rows WHERE source_position >= 1000 GROUP BY relation_name ORDER BY 1;
+SELECT relation_name, count(*) AS duplicate_key_groups
+FROM (
+    SELECT relation_name,
+        CASE relation_name
+            WHEN 'orders' THEN payload->>'order_id'
+            WHEN 'refunds' THEN payload->>'refund_id'
+            WHEN 'products' THEN payload->>'product_id'
+        END AS local_id
+    FROM dax_raw.rows
+    WHERE domain_id = 'domain_m02_a' AND snapshot_id = 'snapshot_m02_pair_v1'
+        AND relation_name IN ('orders', 'refunds', 'products')
+    GROUP BY relation_name, local_id HAVING count(*) > 1
+) duplicate_keys GROUP BY relation_name ORDER BY 1;
+SELECT count(*) AS raw_orphan_refunds
+FROM dax_raw.rows r
+WHERE r.relation_name = 'refunds' AND r.payload->>'refund_id' = 'probe-orphan'
+  AND NOT EXISTS (
+      SELECT 1 FROM dax_raw.rows o
+      WHERE (o.domain_id, o.snapshot_id) = (r.domain_id, r.snapshot_id)
+        AND o.relation_name = 'orders' AND o.payload->>'order_id' = r.payload->>'order_id'
+  );
+ROLLBACK;
+SELECT count(*) AS raw_rows_after_rollback,
+    count(*) FILTER (WHERE source_position >= 1000) AS probe_rows_after_rollback
+FROM dax_raw.rows;

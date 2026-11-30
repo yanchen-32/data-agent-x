@@ -74,3 +74,24 @@ RG01.W返回四行，RG02.A合成全地区返回六行，均匹配先行冻结Or
 `calculate_contribution_reference(grouped_result, dimension_id=...)` 接收同一 Scope 的一次完整参考聚合。可直接传入类别、地区或渠道参考入口的双窗结果。调用方负责保持 Scope 与上游聚合的来源绑定。现有聚合行没有域或快照字段，分解入口能检查维度、聚合完整性和统计一致性，无法从聚合数字重建 Scope 或验证授权。[贡献参考函数](../reference/contribution.py)
 
 函数校验 `ready` 状态、成熟期和两类水位、双窗总计、行身份唯一性以及 N/U 守恒，再按 DD02 计算 `within`、`structure`、`entry` 和 `exit`。结果包含互斥且穷尽的生命周期集合、实际组窗、各项贡献和精确残差。权重、率与贡献采用 `Fraction`，贡献单位为比例差。缺席窗口从组窗映射省略。非法输入抛出 `ValueError`。函数只依赖标准库，从输入计数构造新结果，保留输入对象的原始内容。
+
+## PostgreSQL 业务表与 M02 装载
+
+[初始化 SQL](../sql/g1_business.sql) 在业务数据库建立 `dax_raw` 与 `dax_normalized`。原始层按 `(domain_id, snapshot_id, relation_name, source_position)` 识别批次中的行位置，JSONB 保留完整字段、时间原文和 `source_row_id`，可查询重复业务键、缺失时间和孤立关联。快照保存冻结文件、输入和 Oracle 指纹、规则版本、Scope 上下文、导入状态、`as_of` 与两类水位。规范化层有订单、退款、产品、类别、地区、渠道六张表，均按 `(domain_id, snapshot_id, 局部 ID)` 定义业务主键。退款引用同域同快照订单。支付时间、退款时间和快照时间均为 `timestamptz`，装载与核对会话使用 UTC。
+
+[M02 装载脚本](../scripts/load_m02_business.py) 需要 Python 能导入 `psycopg2`，连接参数由 libpq 读取，如 `PGHOST`、`PGPORT`、`PGDATABASE`、`PGUSER` 和仓库外的密码文件。用装载账号连接已创建的业务数据库，在仓库根目录运行：
+
+```bash
+python scripts/load_m02_business.py
+python scripts/load_m02_business.py --verify-only
+```
+
+脚本仅装载 G0 冻结的 M02 A/B。初始化及首次装载在同一事务完成。脚本先核对指纹并从原始表读回，再显式检查作用域、重复业务键、必需时间、缺少产品、孤立退款及退款早于支付，随后写入并逐字段读回规范化表。重跑时对已存在的两域数据执行一致性核对，并发首次装载按事务锁串行。快照状态为 `staged`。当前 G1-01 的结果覆盖双域结构和数据一致性，生产批准、只读角色及授权视图由后续阶段验收。
+
+PostgreSQL 16.15 实测 A/B 分别读回 11/14 条原始记录。两个域可存放相同局部订单与退款 ID，完整键联接返回各自来源。六条原始层 DQ 探针在回滚前可查询，回滚后仅保留 25 条冻结记录。[实际 SQL 和输出](../reference/regression_checks/G1_01_business_postgres.txt)
+
+## PostgreSQL 基础只读角色
+
+G1-02 的[角色配置 SQL](../sql/g1_readonly_role.sql) 由管理员在数据已装载的验收库中执行一次。它建立非所有者、非超级用户的登录角色 `dax_g1_reader`，仅显式授予验收模式 `USAGE` 和订单视图 `SELECT`。角色默认使用只读事务和固定 `search_path`。运行时密码在仓库外配置，例如由管理员在 `psql` 中运行 `\password dax_g1_reader`。验收视图包含两个域的 `staged` 订单，真实域授权视图另行验收。
+
+以运行时角色独立连接，运行 `python scripts/check_g1_readonly.py`。探针核对实际登录角色和对象所有权，再显式开启读写事务，确认 `INSERT`、`UPDATE`、`DELETE` 均因权限不足返回 `42501`。各次失败后回滚，并在原连接验证合法查询恢复。所有者对照使用相同语句且三次均能影响一行，再分别回滚。[实际探针记录](../reference/regression_checks/G1_02_postgres_readonly.txt)
