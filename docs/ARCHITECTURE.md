@@ -92,6 +92,22 @@ PostgreSQL 16.15 实测 A/B 分别读回 11/14 条原始记录。两个域可存
 
 ## PostgreSQL 基础只读角色
 
-G1-02 的[角色配置 SQL](../sql/g1_readonly_role.sql) 由管理员在数据已装载的验收库中执行一次。它建立非所有者、非超级用户的登录角色 `dax_g1_reader`，仅显式授予验收模式 `USAGE` 和订单视图 `SELECT`。角色默认使用只读事务和固定 `search_path`。运行时密码在仓库外配置，例如由管理员在 `psql` 中运行 `\password dax_g1_reader`。验收视图包含两个域的 `staged` 订单，真实域授权视图另行验收。
+G1-02 的[历史角色配置 SQL](../sql/g1_readonly_role.sql) 只在独立临时 PostgreSQL 实例中复现，由管理员在装载数据后执行。它建立非所有者、非超级用户的登录角色 `dax_g1_reader`，仅显式授予验收模式 `USAGE` 和订单视图 `SELECT`。角色默认使用只读事务和固定 `search_path`。凭据在仓库外配置，例如由管理员在 `psql` 中运行 `\password dax_g1_reader`。该历史验收视图包含两个域的 `staged` 订单。
 
 以运行时角色独立连接，运行 `python scripts/check_g1_readonly.py`。探针核对实际登录角色和对象所有权，再显式开启读写事务，确认 `INSERT`、`UPDATE`、`DELETE` 均因权限不足返回 `42501`。各次失败后回滚，并在原连接验证合法查询恢复。所有者对照使用相同语句且三次均能影响一行，再分别回滚。[实际探针记录](../reference/regression_checks/G1_02_postgres_readonly.txt)
+
+## PostgreSQL 域授权视图
+
+[域授权 SQL](../sql/g1_domain_authorization.sql) 由管理员在已初始化业务表的专用业务数据库中执行一次。业务底表和授权视图由不可登录角色 `dax_business_owner` 持有。两个运行时角色 `dax_runtime_a`、`dax_runtime_b` 分别获业务库的 `CONNECT`、己域模式的 `USAGE` 和七个视图的 `SELECT`。脚本撤销 `PUBLIC` 对本库及受管业务模式、表和视图的授权。其他所需的非所有者数据库账号须显式获授 `CONNECT`。运行时角色使用固定的 `search_path` 和默认只读事务，凭据在库外配置。
+
+`dax_domain_a` 和 `dax_domain_b` 分别固定到合成域 `domain_m02_a` 和 `domain_m02_b`。每域的快照视图仅返回本域 `approved` 快照，订单、退款和四张目录视图按完整域及快照键继承该过滤。视图使用显式列清单和 `security_barrier`。两份冻结 M02 快照当前仍为 `staged`，所以新运行时视图返回空集合。域授权 SQL 只配置权限和可见性，导入状态由独立的审批流程管理。
+
+在 PostgreSQL 16.15 上，两角色使用独立凭据验证己域视图可查询。对方域视图、原始表和规范化底表的直接查询，以及切换至对象所有者，均返回 `42501`。实测目录核查覆盖 `PUBLIC` ACL、对象所有权和角色成员关系。用回滚事务中的合成记录验证了同名快照跨域共存时的 `staged`、`approved` 和 `quarantined` 可见性。应用库隔离、受控查询模板及地区授权按各自契约验收。[实际初始化与查询记录](../reference/regression_checks/G1_02_postgres_domain_authorization.txt)
+
+[双域权限探针](../scripts/check_g1_domain_permissions.py) 使用两条独立登录连接，以测试库中共享同一快照 ID 的 A/B 合成 `approved` 数据检查己域七个视图的记录和来源。将绑定的 `domain_id` 换成对方域时，两个角色的七个己域视图都返回零行。直接查对方视图、底表以及切换为对方角色或所有者的 34 项探针均返回 `42501`。每次拒绝后均回滚，最终用原连接重新读回己域订单。冻结 M02 数据保持 `staged`。[执行日志与复现步骤](../reference/regression_checks/G1_02_postgres_dual_domain_probe.txt)
+
+### 旧验收路径收尾
+
+管理员在专用业务库完成域授权初始化后、应用开启运行时连接前，执行 `psql -X -v ON_ERROR_STOP=1 -f sql/g1_retire_legacy_probe.sql`。旧角色保留为 `NOLOGIN`，已配置的密码和相关授权被撤销。禁用提交后结束当前业务库的旧会话，再移除 `dax_g1_probe.orders`。同一业务库可以重复执行收尾 SQL。[收尾 SQL](../sql/g1_retire_legacy_probe.sql)
+
+G1-02 数据库权限局部验收已通过。真实 PostgreSQL 验证了收尾前持有视图读锁的旧连接被结束，旧凭据无法新建连接，A/B 访问旧视图或切换到旧角色均返回 `42501`。A/B 在显式读写事务中各执行三项写入，均因权限被拒，回滚后可以继续读取己域。原始层共 25 条冻结记录，文件与 Oracle 指纹匹配。[收尾及局部关闭证据](../reference/regression_checks/G1_02_postgres_legacy_probe_retirement.txt)

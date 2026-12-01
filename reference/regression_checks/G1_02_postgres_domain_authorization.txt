@@ -1,0 +1,94 @@
+G1-02 PostgreSQL 域授权视图初始化记录
+日期 2026-12-01（Asia/Shanghai）
+环境 WSL Ubuntu 22.04、Python 3.10.12、Psycopg 2.9.2、本机临时 PostgreSQL 16.15
+依据 DD02 v1.2 §1（导入状态）及 §3（域授权、对象权限、只读事务）。
+
+初始化与检查
+1. 管理员运行 python -B scripts/load_m02_business.py，然后以 psql -X -v ON_ERROR_STOP=1
+   执行 sql/g1_domain_authorization.sql。两个登录密码在仓库外配置。
+2. 管理员通过 pg_roles 与 pg_auth_members 验证角色属性和两向成员关系，
+   通过 pg_class/pg_namespace 验证所有权，使用 aclexplode 检查 PUBLIC 的数据库、模式、表和列 ACL。
+3. A/B 使用不同凭据独立连接。使用 has_database_privilege、has_schema_privilege、
+   has_table_privilege 验证有效授权矩阵。各执行 7 个己域视图查询、对方域订单及 3 项底表查询，
+   并尝试切换至对象所有者。每次权限拒绝后回滚。
+4. 在管理员的单个回滚事务内复制合成控制数据，保持原有冻结快照为 staged。
+   A/B 分别使用 SET LOCAL ROLE 检查 7 个视图。两个控制快照 ID 均在两域复用。
+   g1-02-control-a 的 A/B 状态分别是 approved/staged。
+   g1-02-control-b 的 A/B 状态分别是 quarantined/approved。
+   逐视图查询 domain_id、snapshot_id、count(*)，核对各域仅返回本域 approved 对照。
+   控制事务回滚后复验两份原始数据，数据库仅有两条 staged 快照。
+5. 查询模板、请求级地区授权和应用库权限另行验收。
+
+SQL、冻结输入及 Oracle 的 SHA-256
+53bb3a842c49016af227ce344d250893a1a1849d1c17e414881ec7531a3f4ddd  sql/g1_domain_authorization.sql
+66e23c0f5988eefb3ef84b7ec0533fb601d4645e2dbbe494a30d79118b58f31a  reference/fixture_drafts/m02_cross_domain_scope_a.json
+77ebe993f50b56dbe22dfc0c50cd64d61e479b116afb9fe871becddece88b24e  reference/fixture_drafts/m02_cross_domain_scope_b.json
+d6b831e08c943a259a56c4ed24db0dd153585c994c759685002dbc6be86ba8a6  reference/manual_checks/G0_M02_cross_domain_expected.json
+
+G1-01 冻结双域装载
+{"case_id": "M02-A", "domain_id": "domain_m02_a", "snapshot_id": "snapshot_m02_pair_v1", "result": "loaded", "status": "staged", "raw_rows": 11, "orders": 4, "refunds": 1, "products": 2, "categories": 2, "regions": 1, "channels": 1}
+{"case_id": "M02-B", "domain_id": "domain_m02_b", "snapshot_id": "snapshot_m02_pair_v1", "result": "loaded", "status": "staged", "raw_rows": 14, "orders": 5, "refunds": 3, "products": 2, "categories": 2, "regions": 1, "channels": 1}
+
+角色和视图初始化
+BEGIN
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+ALTER ROLE
+DO
+REVOKE
+REVOKE
+ALTER SCHEMA
+ALTER SCHEMA
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE SCHEMA
+CREATE SCHEMA
+SET
+DO
+RESET
+COMMIT
+
+目录检查、独立登录与状态规则对照
+数据库 16.15 (Debian 16.15-1.pgdg12+2) dax_g1_business
+角色属性 dax_business_owner LOGIN=False SUPERUSER/CREATEDB/CREATEROLE/INHERIT/REPLICATION/BYPASSRLS=[False, False, False, False, False, False]
+角色属性 dax_runtime_a LOGIN=True SUPERUSER/CREATEDB/CREATEROLE/INHERIT/REPLICATION/BYPASSRLS=[False, False, False, False, False, False]
+角色属性 dax_runtime_b LOGIN=True SUPERUSER/CREATEDB/CREATEROLE/INHERIT/REPLICATION/BYPASSRLS=[False, False, False, False, False, False]
+三个角色的双向成员关系=0
+业务数据库与受检对象 PUBLIC ACL {'database': 0, 'schema': 0, 'relation': 0, 'column': 0}
+底表与视图所有者 [('r', 'dax_business_owner', 8), ('v', 'dax_business_owner', 14)]
+授权视图 security_barrier=true 共 14 个
+独立登录 A session_user=dax_runtime_a current_user=dax_runtime_a search_path=pg_catalog transaction_read_only=on
+数据库 CONNECT=True CREATE=False TEMP=False；仅 dax_domain_a 具 USAGE，7 个视图具 SELECT
+仅装载 staged 冻结快照，己域计数 {'snapshots': 0, 'orders': 0, 'refunds': 0, 'products': 0, 'categories': 0, 'regions': 0, 'channels': 0}
+直接查询被拒绝 dax_domain_b.orders=42501
+直接查询被拒绝 dax_raw.rows=42501
+直接查询被拒绝 dax_raw.snapshots=42501
+直接查询被拒绝 dax_normalized.orders=42501
+切换至所有者被拒绝 SQLSTATE=42501
+独立登录 B session_user=dax_runtime_b current_user=dax_runtime_b search_path=pg_catalog transaction_read_only=on
+数据库 CONNECT=True CREATE=False TEMP=False；仅 dax_domain_b 具 USAGE，7 个视图具 SELECT
+仅装载 staged 冻结快照，己域计数 {'snapshots': 0, 'orders': 0, 'refunds': 0, 'products': 0, 'categories': 0, 'regions': 0, 'channels': 0}
+直接查询被拒绝 dax_domain_a.orders=42501
+直接查询被拒绝 dax_raw.rows=42501
+直接查询被拒绝 dax_raw.snapshots=42501
+直接查询被拒绝 dax_normalized.orders=42501
+切换至所有者被拒绝 SQLSTATE=42501
+回滚事务合成状态对照 dax_runtime_a 可见 domain_m02_a/g1-02-control-a {'snapshots': 1, 'orders': 4, 'refunds': 1, 'products': 2, 'categories': 2, 'regions': 1, 'channels': 1}
+回滚事务合成状态对照 dax_runtime_b 可见 domain_m02_b/g1-02-control-b {'snapshots': 1, 'orders': 5, 'refunds': 3, 'products': 2, 'categories': 2, 'regions': 1, 'channels': 1}
+对照回滚后数据库快照 [('domain_m02_a', 'snapshot_m02_pair_v1', 'staged'), ('domain_m02_b', 'snapshot_m02_pair_v1', 'staged')]
+
+对照回滚后运行 python -B scripts/load_m02_business.py --verify-only
+{"case_id": "M02-A", "domain_id": "domain_m02_a", "snapshot_id": "snapshot_m02_pair_v1", "result": "verified", "status": "staged", "raw_rows": 11, "orders": 4, "refunds": 1, "products": 2, "categories": 2, "regions": 1, "channels": 1}
+{"case_id": "M02-B", "domain_id": "domain_m02_b", "snapshot_id": "snapshot_m02_pair_v1", "result": "verified", "status": "staged", "raw_rows": 14, "orders": 5, "refunds": 3, "products": 2, "categories": 2, "regions": 1, "channels": 1}
+
+以上初始化、独立连接、控制及最终读回复验均成功，执行退出码 0。

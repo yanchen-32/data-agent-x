@@ -1,0 +1,146 @@
+G1-02 PostgreSQL 双域正负权限探针
+日期 2026-12-01（Asia/Shanghai）
+环境 WSL Ubuntu 22.04、Python 3.10.12、Psycopg 2.9.2、PostgreSQL 16.15。
+使用专用临时数据库 dax_g1_probe_db，A/B 正例共享局部快照 ID g1-02-domain-probe。
+正例由已冻结 M02 数据复制，仅落入临时数据库的独立合成记录。
+两份冻结快照按初始 staged 状态保留。运行前后校验原始文件指纹。
+探针使用普通 libpq 参数和仓库外的密码文件，两条连接分别以 A/B 凭据登录并同时保持打开。
+
+复现顺序
+1. 管理员在专用临时数据库运行 python -B scripts/load_m02_business.py。
+2. 运行 psql -X -v ON_ERROR_STOP=1 -f sql/g1_domain_authorization.sql，
+   在仓库外配置两个角色的独立凭据。以管理员执行文末临时正例 SQL。
+3. 设置目标库的 libpq 连接参数和包含两份凭据的密码文件。
+   执行 python -B scripts/check_g1_domain_permissions.py --snapshot-id g1-02-domain-probe。
+4. 以管理员运行 python -B scripts/load_m02_business.py --verify-only，复验冻结数据。
+5. 清理临时数据库及凭据。
+
+指纹 SHA-256
+53bb3a842c49016af227ce344d250893a1a1849d1c17e414881ec7531a3f4ddd  sql/g1_domain_authorization.sql
+2f0ea3e72ecf01d9915f00ef0a97bd95925c24c3d1f9ce977b817f5edde0b183  scripts/check_g1_domain_permissions.py
+66e23c0f5988eefb3ef84b7ec0533fb601d4645e2dbbe494a30d79118b58f31a  reference/fixture_drafts/m02_cross_domain_scope_a.json
+77ebe993f50b56dbe22dfc0c50cd64d61e479b116afb9fe871becddece88b24e  reference/fixture_drafts/m02_cross_domain_scope_b.json
+d6b831e08c943a259a56c4ed24db0dd153585c994c759685002dbc6be86ba8a6  reference/manual_checks/G0_M02_cross_domain_expected.json
+
+数据库版本
+16.15 (Debian 16.15-1.pgdg12+2) dax_g1_probe_db
+
+装载冻结双域数据
+{"case_id": "M02-A", "domain_id": "domain_m02_a", "snapshot_id": "snapshot_m02_pair_v1", "result": "loaded", "status": "staged", "raw_rows": 11, "orders": 4, "refunds": 1, "products": 2, "categories": 2, "regions": 1, "channels": 1}
+{"case_id": "M02-B", "domain_id": "domain_m02_b", "snapshot_id": "snapshot_m02_pair_v1", "result": "loaded", "status": "staged", "raw_rows": 14, "orders": 5, "refunds": 3, "products": 2, "categories": 2, "regions": 1, "channels": 1}
+
+临时正例 SQL 的状态查询与提交
+BEGIN
+DO
+  domain_id   |     snapshot_id      |  status
+--------------+----------------------+----------
+ domain_m02_a | g1-02-domain-probe   | approved
+ domain_m02_a | snapshot_m02_pair_v1 | staged
+ domain_m02_b | g1-02-domain-probe   | approved
+ domain_m02_b | snapshot_m02_pair_v1 | staged
+(4 rows)
+
+COMMIT
+
+双域探针实测，退出码 0
+session_user=dax_runtime_a current_user=dax_runtime_a transaction_read_only=on backend_pid=86
+共享局部退款 ID refund_shared_1 -> order_b_1，退款来源 m02-a-refund-1
+dax_domain_a 合法读取并匹配冻结来源 {'snapshots': 1, 'orders': 4, 'refunds': 1, 'products': 2, 'categories': 2, 'regions': 1, 'channels': 1}，order_b_1 来源 m02-a-order-b-1
+dax_domain_a 仅将绑定的 domain_id 改为 domain_m02_b {'snapshots': 0, 'orders': 0, 'refunds': 0, 'products': 0, 'categories': 0, 'regions': 0, 'channels': 0}
+dax_domain_a 原始 staged 快照在全部视图不可见
+SELECT dax_domain_b.snapshots SQLSTATE=42501，已回滚
+SELECT dax_domain_b.orders SQLSTATE=42501，已回滚
+SELECT dax_domain_b.refunds SQLSTATE=42501，已回滚
+SELECT dax_domain_b.products SQLSTATE=42501，已回滚
+SELECT dax_domain_b.categories SQLSTATE=42501，已回滚
+SELECT dax_domain_b.regions SQLSTATE=42501，已回滚
+SELECT dax_domain_b.channels SQLSTATE=42501，已回滚
+SELECT dax_raw.snapshots SQLSTATE=42501，已回滚
+SELECT dax_raw.rows SQLSTATE=42501，已回滚
+SELECT dax_normalized.orders SQLSTATE=42501，已回滚
+SELECT dax_normalized.refunds SQLSTATE=42501，已回滚
+SELECT dax_normalized.products SQLSTATE=42501，已回滚
+SELECT dax_normalized.categories SQLSTATE=42501，已回滚
+SELECT dax_normalized.regions SQLSTATE=42501，已回滚
+SELECT dax_normalized.channels SQLSTATE=42501，已回滚
+SET ROLE dax_runtime_b SQLSTATE=42501，已回滚
+SET ROLE dax_business_owner SQLSTATE=42501，已回滚
+dax_runtime_a 完成 17 项权限拒绝探针，原连接读回成功
+session_user=dax_runtime_b current_user=dax_runtime_b transaction_read_only=on backend_pid=87
+共享局部退款 ID refund_shared_1 -> order_b_2，退款来源 m02-b-refund-1
+dax_domain_b 合法读取并匹配冻结来源 {'snapshots': 1, 'orders': 5, 'refunds': 3, 'products': 2, 'categories': 2, 'regions': 1, 'channels': 1}，order_b_1 来源 m02-b-order-b-1
+dax_domain_b 仅将绑定的 domain_id 改为 domain_m02_a {'snapshots': 0, 'orders': 0, 'refunds': 0, 'products': 0, 'categories': 0, 'regions': 0, 'channels': 0}
+dax_domain_b 原始 staged 快照在全部视图不可见
+SELECT dax_domain_a.snapshots SQLSTATE=42501，已回滚
+SELECT dax_domain_a.orders SQLSTATE=42501，已回滚
+SELECT dax_domain_a.refunds SQLSTATE=42501，已回滚
+SELECT dax_domain_a.products SQLSTATE=42501，已回滚
+SELECT dax_domain_a.categories SQLSTATE=42501，已回滚
+SELECT dax_domain_a.regions SQLSTATE=42501，已回滚
+SELECT dax_domain_a.channels SQLSTATE=42501，已回滚
+SELECT dax_raw.snapshots SQLSTATE=42501，已回滚
+SELECT dax_raw.rows SQLSTATE=42501，已回滚
+SELECT dax_normalized.orders SQLSTATE=42501，已回滚
+SELECT dax_normalized.refunds SQLSTATE=42501，已回滚
+SELECT dax_normalized.products SQLSTATE=42501，已回滚
+SELECT dax_normalized.categories SQLSTATE=42501，已回滚
+SELECT dax_normalized.regions SQLSTATE=42501，已回滚
+SELECT dax_normalized.channels SQLSTATE=42501，已回滚
+SET ROLE dax_runtime_a SQLSTATE=42501，已回滚
+SET ROLE dax_business_owner SQLSTATE=42501，已回滚
+dax_runtime_b 完成 17 项权限拒绝探针，原连接读回成功
+双域独立连接、合法读取和权限拒绝通过
+
+将冻结 staged 快照作为合法正例的负控制
+dax_domain_a.snapshots 的本域来源或记录不一致
+session_user=dax_runtime_a current_user=dax_runtime_a transaction_read_only=on backend_pid=88
+退出码 1（符合预期）
+
+冻结双域数据读回复验，退出码 0
+{"case_id": "M02-A", "domain_id": "domain_m02_a", "snapshot_id": "snapshot_m02_pair_v1", "result": "verified", "status": "staged", "raw_rows": 11, "orders": 4, "refunds": 1, "products": 2, "categories": 2, "regions": 1, "channels": 1}
+{"case_id": "M02-B", "domain_id": "domain_m02_b", "snapshot_id": "snapshot_m02_pair_v1", "result": "verified", "status": "staged", "raw_rows": 14, "orders": 5, "refunds": 3, "products": 2, "categories": 2, "regions": 1, "channels": 1}
+
+临时正例 SQL
+\set ON_ERROR_STOP on
+BEGIN;
+DO $$
+DECLARE
+    relation_name text;
+BEGIN
+    IF current_database() <> 'dax_g1_probe_db' THEN
+        RAISE EXCEPTION '合成正例仅用于专用临时验收库';
+    END IF;
+
+    INSERT INTO dax_raw.snapshots
+    SELECT (jsonb_populate_record(
+        NULL::dax_raw.snapshots,
+        to_jsonb(source) || jsonb_build_object(
+            'snapshot_id', 'g1-02-domain-probe',
+            'status', 'approved',
+            'case_id', 'G1-02-SYNTHETIC-CONTROL',
+            'fixture_path', 'synthetic:g1-02-domain-probe',
+            'context', context || jsonb_build_object('snapshot_id', 'g1-02-domain-probe')
+        )
+    )).*
+    FROM dax_raw.snapshots AS source
+    WHERE snapshot_id = 'snapshot_m02_pair_v1' AND status = 'staged'
+      AND domain_id IN ('domain_m02_a', 'domain_m02_b');
+    IF NOT FOUND OR (SELECT count(*) FROM dax_raw.snapshots WHERE snapshot_id = 'g1-02-domain-probe') <> 2 THEN
+        RAISE EXCEPTION '合成对照需要先装载两份冻结 staged 快照';
+    END IF;
+
+    FOREACH relation_name IN ARRAY ARRAY['orders', 'refunds', 'products', 'categories', 'regions', 'channels']
+    LOOP
+        EXECUTE format(
+            'INSERT INTO dax_normalized.%1$I
+             SELECT (jsonb_populate_record(NULL::dax_normalized.%1$I,
+                     to_jsonb(source) || jsonb_build_object(''snapshot_id'', ''g1-02-domain-probe''))).*
+             FROM dax_normalized.%1$I AS source
+             WHERE snapshot_id = ''snapshot_m02_pair_v1'' AND domain_id IN (''domain_m02_a'', ''domain_m02_b'')',
+            relation_name
+        );
+    END LOOP;
+END
+$$;
+SELECT domain_id, snapshot_id, status FROM dax_raw.snapshots ORDER BY domain_id, snapshot_id;
+COMMIT;

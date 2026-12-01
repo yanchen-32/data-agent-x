@@ -1,0 +1,170 @@
+G1-02 旧验收角色安全收尾与局部关闭
+日期 2026-12-01（Asia/Shanghai）
+环境 WSL Ubuntu 22.04、CPython 3.10.12、Psycopg 2.9.2、临时 PostgreSQL 16.15。
+结论：数据库基础只读、M02 双域视图隔离和旧验收路径收尾的 G1-02 局部验收通过。
+应用库隔离、受控查询模板、请求级地区授权及生产快照审批按各自契约验收。
+
+复现顺序
+1. 在独立测试实例装载 M02 冻结数据并执行历史角色 SQL。
+   配置独立凭据，以 dax_g1_reader 运行原版 python -B scripts/check_g1_readonly.py。
+2. 应用域授权 SQL。隔离库内临时为旧角色授予 CONNECT，并把旧角色授予 A，
+   复现旧账号带着跨域视图读锁的连接和现存成员关系。两个临时授权只用于此迁移对照。
+3. 管理员以 psql -X -v ON_ERROR_STOP=1 -f sql/g1_retire_legacy_probe.sql 执行收尾。
+   核对原连接中断、旧凭据无法重新登录、角色 NOLOGIN、密码为空、视图不存在和成员资格清除。
+   重跑收尾 SQL 核对重复执行。无对应成员关系的 PostgreSQL 警告保留在下方。
+4. 使用 G1_02_postgres_dual_domain_probe.txt 文末 SQL 创建单独的合成正例。
+   以 A/B 分别登录，测试访问旧视图及 SET ROLE dax_g1_reader。
+   复用原 WRITE_PROBES 的三条语句，把目标分别换为 dax_domain_a.orders 和 dax_domain_b.orders。
+   对照订单为 A 的 order_b_2 和 B 的 order_b_1，快照为 g1-02-domain-probe。
+   每次写前显式 SET TRANSACTION READ WRITE，读回事务设置；拒绝后 rollback 并在原会话读回本域订单。
+5. 运行 python -B scripts/check_g1_domain_permissions.py --snapshot-id g1-02-domain-probe。
+   管理员使用 SELECT count(*) FROM dax_raw.rows 和装载脚本 --verify-only 复核完整原始数据。
+   合成正例仅存在于临时库，原始冻结快照保持 staged。
+
+执行文件及冻结输入 SHA-256
+f70cf526458d71952daee38bfae7963d5cde954d2fcfec9e37a5587f9724bfa4  sql/g1_retire_legacy_probe.sql
+53bb3a842c49016af227ce344d250893a1a1849d1c17e414881ec7531a3f4ddd  sql/g1_domain_authorization.sql
+2f0ea3e72ecf01d9915f00ef0a97bd95925c24c3d1f9ce977b817f5edde0b183  scripts/check_g1_domain_permissions.py
+0acbeab4b5da6762fa66686ff0ffd5db77ef3eb5e0ca3497218e16548f93044d  sql/g1_readonly_role.sql
+090f390630ea8e7defa5abeb9edc66a3e577b585d93a334a5540a162c4df7c9b  scripts/check_g1_readonly.py
+66e23c0f5988eefb3ef84b7ec0533fb601d4645e2dbbe494a30d79118b58f31a  reference/fixture_drafts/m02_cross_domain_scope_a.json
+77ebe993f50b56dbe22dfc0c50cd64d61e479b116afb9fe871becddece88b24e  reference/fixture_drafts/m02_cross_domain_scope_b.json
+d6b831e08c943a259a56c4ed24db0dd153585c994c759685002dbc6be86ba8a6  reference/manual_checks/G0_M02_cross_domain_expected.json
+
+实际数据库版本
+16.15 (Debian 16.15-1.pgdg12+2)
+
+收尾前原版 DML 列表复验
+session_user=dax_g1_reader current_user=dax_g1_reader superuser=False view_owner_member=False table_owner_member=False transaction_read_only=on
+SELECT source_row_id=m02-a-order-b-2 is_payment_valid=True
+INSERT transaction_read_only=off SQLSTATE=42501 INERROR -> ROLLBACK -> IDLE，原连接 SELECT 成功
+UPDATE transaction_read_only=off SQLSTATE=42501 INERROR -> ROLLBACK -> IDLE，原连接 SELECT 成功
+DELETE transaction_read_only=off SQLSTATE=42501 INERROR -> ROLLBACK -> IDLE，原连接 SELECT 成功
+
+收尾、旧路径拒绝及 A/B 新角色 DML 实测
+临时成员关系对照 dax_runtime_a -> dax_g1_reader=true
+收尾前旧独立连接保留事务及视图读锁 dax_g1_reader 89 [('domain_m02_a', 4), ('domain_m02_b', 5)]
+BEGIN
+DO
+REVOKE ROLE
+REVOKE ROLE
+REVOKE
+REVOKE
+COMMIT
+BEGIN
+DO
+DROP VIEW
+COMMIT
+WARNING:  role "dax_runtime_b" has not been granted membership in role "dax_g1_reader" by role "dax_g1_admin"
+WARNING:  role "dax_g1_reader" has not been granted membership in role "dax_runtime_a" by role "dax_g1_admin"
+WARNING:  role "dax_g1_reader" has not been granted membership in role "dax_runtime_b" by role "dax_g1_admin"
+WARNING:  role "dax_g1_reader" has not been granted membership in role "dax_business_owner" by role "dax_g1_admin"
+原旧连接已被终止
+旧凭据重新登录被 PostgreSQL 拒绝
+BEGIN
+DO
+REVOKE ROLE
+REVOKE ROLE
+REVOKE
+REVOKE
+COMMIT
+BEGIN
+DO
+DROP VIEW
+COMMIT
+WARNING:  role "dax_runtime_a" has not been granted membership in role "dax_g1_reader" by role "dax_g1_admin"
+WARNING:  role "dax_runtime_b" has not been granted membership in role "dax_g1_reader" by role "dax_g1_admin"
+WARNING:  role "dax_g1_reader" has not been granted membership in role "dax_runtime_a" by role "dax_g1_admin"
+WARNING:  role "dax_g1_reader" has not been granted membership in role "dax_runtime_b" by role "dax_g1_admin"
+WARNING:  role "dax_g1_reader" has not been granted membership in role "dax_business_owner" by role "dax_g1_admin"
+NOTICE:  view "orders" does not exist, skipping
+收尾 SQL 重跑成功
+目录核对 LOGIN=false，密码为空，双域验收视图不存在，A/B 无旧角色成员资格，旧会话数=0
+BEGIN
+DO
+  domain_id   |     snapshot_id      |  status
+--------------+----------------------+----------
+ domain_m02_a | g1-02-domain-probe   | approved
+ domain_m02_a | snapshot_m02_pair_v1 | staged
+ domain_m02_b | g1-02-domain-probe   | approved
+ domain_m02_b | snapshot_m02_pair_v1 | staged
+(4 rows)
+
+COMMIT
+独立登录 dax_runtime_a backend_pid=112
+dax_runtime_a SET ROLE dax_g1_reader SQLSTATE=42501，已回滚
+dax_runtime_a SELECT dax_g1_probe.orders SQLSTATE=42501，已回滚
+dax_runtime_a INSERT dax_domain_a.orders transaction_read_only=off SQLSTATE=42501，已回滚
+dax_runtime_a 原连接成功重新读回己域订单
+dax_runtime_a UPDATE dax_domain_a.orders transaction_read_only=off SQLSTATE=42501，已回滚
+dax_runtime_a 原连接成功重新读回己域订单
+dax_runtime_a DELETE dax_domain_a.orders transaction_read_only=off SQLSTATE=42501，已回滚
+dax_runtime_a 原连接成功重新读回己域订单
+独立登录 dax_runtime_b backend_pid=113
+dax_runtime_b SET ROLE dax_g1_reader SQLSTATE=42501，已回滚
+dax_runtime_b SELECT dax_g1_probe.orders SQLSTATE=42501，已回滚
+dax_runtime_b INSERT dax_domain_b.orders transaction_read_only=off SQLSTATE=42501，已回滚
+dax_runtime_b 原连接成功重新读回己域订单
+dax_runtime_b UPDATE dax_domain_b.orders transaction_read_only=off SQLSTATE=42501，已回滚
+dax_runtime_b 原连接成功重新读回己域订单
+dax_runtime_b DELETE dax_domain_b.orders transaction_read_only=off SQLSTATE=42501，已回滚
+dax_runtime_b 原连接成功重新读回己域订单
+收尾后二次核对 原始记录=25，两份冻结快照仍为 staged
+
+收尾后双域正负权限探针
+session_user=dax_runtime_a current_user=dax_runtime_a transaction_read_only=on backend_pid=114
+共享局部退款 ID refund_shared_1 -> order_b_1，退款来源 m02-a-refund-1
+dax_domain_a 合法读取并匹配冻结来源 {'snapshots': 1, 'orders': 4, 'refunds': 1, 'products': 2, 'categories': 2, 'regions': 1, 'channels': 1}，order_b_1 来源 m02-a-order-b-1
+dax_domain_a 仅将绑定的 domain_id 改为 domain_m02_b {'snapshots': 0, 'orders': 0, 'refunds': 0, 'products': 0, 'categories': 0, 'regions': 0, 'channels': 0}
+dax_domain_a 原始 staged 快照在全部视图不可见
+SELECT dax_domain_b.snapshots SQLSTATE=42501，已回滚
+SELECT dax_domain_b.orders SQLSTATE=42501，已回滚
+SELECT dax_domain_b.refunds SQLSTATE=42501，已回滚
+SELECT dax_domain_b.products SQLSTATE=42501，已回滚
+SELECT dax_domain_b.categories SQLSTATE=42501，已回滚
+SELECT dax_domain_b.regions SQLSTATE=42501，已回滚
+SELECT dax_domain_b.channels SQLSTATE=42501，已回滚
+SELECT dax_raw.snapshots SQLSTATE=42501，已回滚
+SELECT dax_raw.rows SQLSTATE=42501，已回滚
+SELECT dax_normalized.orders SQLSTATE=42501，已回滚
+SELECT dax_normalized.refunds SQLSTATE=42501，已回滚
+SELECT dax_normalized.products SQLSTATE=42501，已回滚
+SELECT dax_normalized.categories SQLSTATE=42501，已回滚
+SELECT dax_normalized.regions SQLSTATE=42501，已回滚
+SELECT dax_normalized.channels SQLSTATE=42501，已回滚
+SET ROLE dax_runtime_b SQLSTATE=42501，已回滚
+SET ROLE dax_business_owner SQLSTATE=42501，已回滚
+dax_runtime_a 完成 17 项权限拒绝探针，原连接读回成功
+session_user=dax_runtime_b current_user=dax_runtime_b transaction_read_only=on backend_pid=115
+共享局部退款 ID refund_shared_1 -> order_b_2，退款来源 m02-b-refund-1
+dax_domain_b 合法读取并匹配冻结来源 {'snapshots': 1, 'orders': 5, 'refunds': 3, 'products': 2, 'categories': 2, 'regions': 1, 'channels': 1}，order_b_1 来源 m02-b-order-b-1
+dax_domain_b 仅将绑定的 domain_id 改为 domain_m02_a {'snapshots': 0, 'orders': 0, 'refunds': 0, 'products': 0, 'categories': 0, 'regions': 0, 'channels': 0}
+dax_domain_b 原始 staged 快照在全部视图不可见
+SELECT dax_domain_a.snapshots SQLSTATE=42501，已回滚
+SELECT dax_domain_a.orders SQLSTATE=42501，已回滚
+SELECT dax_domain_a.refunds SQLSTATE=42501，已回滚
+SELECT dax_domain_a.products SQLSTATE=42501，已回滚
+SELECT dax_domain_a.categories SQLSTATE=42501，已回滚
+SELECT dax_domain_a.regions SQLSTATE=42501，已回滚
+SELECT dax_domain_a.channels SQLSTATE=42501，已回滚
+SELECT dax_raw.snapshots SQLSTATE=42501，已回滚
+SELECT dax_raw.rows SQLSTATE=42501，已回滚
+SELECT dax_normalized.orders SQLSTATE=42501，已回滚
+SELECT dax_normalized.refunds SQLSTATE=42501，已回滚
+SELECT dax_normalized.products SQLSTATE=42501，已回滚
+SELECT dax_normalized.categories SQLSTATE=42501，已回滚
+SELECT dax_normalized.regions SQLSTATE=42501，已回滚
+SELECT dax_normalized.channels SQLSTATE=42501，已回滚
+SET ROLE dax_runtime_a SQLSTATE=42501，已回滚
+SET ROLE dax_business_owner SQLSTATE=42501，已回滚
+dax_runtime_b 完成 17 项权限拒绝探针，原连接读回成功
+双域独立连接、合法读取和权限拒绝通过
+
+原始冻结数据只读复验
+{"case_id": "M02-A", "domain_id": "domain_m02_a", "snapshot_id": "snapshot_m02_pair_v1", "result": "verified", "status": "staged", "raw_rows": 11, "orders": 4, "refunds": 1, "products": 2, "categories": 2, "regions": 1, "channels": 1}
+{"case_id": "M02-B", "domain_id": "domain_m02_b", "snapshot_id": "snapshot_m02_pair_v1", "result": "verified", "status": "staged", "raw_rows": 14, "orders": 5, "refunds": 3, "products": 2, "categories": 2, "regions": 1, "channels": 1}
+
+整轮执行退出码 0。原始层共 25 条冻结记录，原 Oracle 指纹匹配。
+
+收尾后重跑历史初始化脚本的保护对照
+历史脚本重跑退出码 3，SQLSTATE 42710；目录 rolcanlogin|密码为空|视图不存在=f|t|t
