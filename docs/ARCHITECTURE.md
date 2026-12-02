@@ -111,3 +111,15 @@ G1-02 的[历史角色配置 SQL](../sql/g1_readonly_role.sql) 只在独立临�
 管理员在专用业务库完成域授权初始化后、应用开启运行时连接前，执行 `psql -X -v ON_ERROR_STOP=1 -f sql/g1_retire_legacy_probe.sql`。旧角色保留为 `NOLOGIN`，已配置的密码和相关授权被撤销。禁用提交后结束当前业务库的旧会话，再移除 `dax_g1_probe.orders`。同一业务库可以重复执行收尾 SQL。[收尾 SQL](../sql/g1_retire_legacy_probe.sql)
 
 G1-02 数据库权限局部验收已通过。真实 PostgreSQL 验证了收尾前持有视图读锁的旧连接被结束，旧凭据无法新建连接，A/B 访问旧视图或切换到旧角色均返回 `42501`。A/B 在显式读写事务中各执行三项写入，均因权限被拒，回滚后可以继续读取己域。原始层共 25 条冻结记录，文件与 Oracle 指纹匹配。[收尾及局部关闭证据](../reference/regression_checks/G1_02_postgres_legacy_probe_retirement.txt)
+
+## Scope 冻结与受控 QuerySpec
+
+[`freeze_scope()`](../src/dataagentx/scope.py) 接收已解析的业务字段和单独传入的服务端 `AuthorizationContext`。请求体中的域、快照、指纹、水位和身份授权字段会被结构校验拒绝。目标域和快照选择须匹配已认证主体的服务端授权，快照必须在当前域的目录中处于 `approved`。地区过滤仅接受零个或一个 ID。空列表表示全域，须已获全域授权。省略过滤时，只有服务端登记全域默认且主体有全域授权才允许。数据库目标和快照目录均绑定当前域。
+
+`ScopeSpec` 和窗口不可变。显式 offset 的时间统一成 UTC 微秒 `Z`，基期和当前各自须起点早于终点，且基期的两个对应边界早于当前窗。窗口顺序用于比较，地区和维度集合按冻结规则规范。Scope 哈希覆盖完整业务口径、快照和知识版本、水位与过滤，排除分配型 Scope ID 和版本。成熟期、比较水位、有效样本和异常关联由后续业务 DQ 判定。
+
+[`build_query_spec()`](../src/dataagentx/query_spec.py) 构造不可变 `QuerySpec`。请求仅接受 `template_id`、`scope_hash` 和分组模板必填的 `dimension`，这些字段使用 Python 内建 `str`。模板白名单为 `cohort_totals`、`cohort_by_dimension`、`registered_quality_summary`。分组维度必须同时属于系统白名单和当前 Scope，Scope 哈希必须匹配当前冻结值。指标、两个支付窗、观察期及过滤一律从可信 Scope 继承。
+
+构造规格时按当前主体、授权版本、地区和快照目录重查授权，数据库角色和视图模式只取服务端配置。即使模板、维度和 Scope 哈希均有效，地区权限撤销后同一查询仍会被拒绝。`dispatch_query()` 仅在通过全部检查后才调用注入的服务端执行器。规格校验失败、缺少可信身份、未授权范围分别对应 400、401、403。这些入口是应用层模块，当前尚未接入调查 HTTP 路由、真实 SQL 执行器或业务 DQ。
+
+M02 回归使用两域冻结输入构造独立授权上下文。替身执行器核对 A/B 只会收到各自的角色和视图，拒绝请求均在执行器前停止。[G1-03 执行记录](../reference/regression_checks/G1_03_scope_query_authorization.txt)
