@@ -1,0 +1,83 @@
+G1-04 PostgreSQL 总体队列查询与冻结 Oracle 对照
+日期 2026-12-03（Asia/Shanghai）
+环境 独立临时 PostgreSQL 16.15（Debian 16.15-1.pgdg12+2），psycopg2 2.9.2。
+依据 DD02 v1.2 §1–4、G1-02 域授权规则、G1-03 Scope 与 QuerySpec。
+
+初始化与复跑
+1. 在隔离 PostgreSQL 实例创建专用测试库 dax_g1_probe_db。用库管理员和 libpq 环境运行
+   `python scripts/load_m02_business.py`，取得 A/B 共 25 条原始 staged 记录。
+2. 由管理员依次应用 `sql/g1_domain_authorization.sql` 和 `sql/g1_retire_legacy_probe.sql`，
+   在仓库外设置 `dax_runtime_a`、`dax_runtime_b` 的独立凭据。初始化成功。
+3. 由同一管理员应用 `tests/fixtures/g1_04_cohort_totals.sql`，psql 使用 `-X -v ON_ERROR_STOP=1`。
+   实际输出 `BEGIN`、`DO`、`INSERT 0 3`、`COMMIT`。该脚本要求专用库及双域 staged 输入。
+   `g1-02-domain-probe` 是逐域保留原规范化行的 approved 合成对照。`g1-04-repeat-refund`
+   是独立的 approved 事件对照，A 域另加三笔探针。对照元数据标识 synthetic，input_sha256
+   绑定源冻结输入。对照只存在于临时库，原快照状态及生产审批均未改动。
+4. 测试进程使用服务端 libpq 库和密码文件。启用 DAX_G104_TEST=1 运行真实集成测试，
+   合法查询经默认连接入口，A/B 登录角色各自读对应授权模式。
+
+实际执行
+$ PYTHONPATH=src python -B -m pytest -q tests/test_sql_templates.py tests/test_scope_query_spec.py tests/test_g1_scope_authorization.py -o addopts= -p no:cacheprovider
+87 passed in 0.11s
+退出码 0
+
+$ DAX_G104_TEST=1 python -B -m pytest -q -s tests/test_g1_postgres_totals.py -o addopts= -p no:cacheprovider
+域       窗口       N  U  候选率   冻结 Oracle
+M02-A    baseline   2  1  1/2      一致
+M02-A    current    2  0  0        一致
+M02-B    baseline   2  1  1/2      一致
+M02-B    current    3  2  2/3      一致
+- A/B 角色直接在各自授权视图绑定对方域，两窗均只返回结构性零计数 `[(0, 0, 0), (1, 0, 0)]`。
+- A 域对照的同一基期订单有两笔有效成功退款，基期 U 仍为 1。当期加一笔 failed、一笔
+  超出 H 1 微秒的 success，当期 U 仍为 0。两窗率和计数仍与 A 的 Oracle 一致。
+- 支付恰等窗末的订单归入下一窗。空基期 N=0、U=0、率为空。
+- A 规格误借 B 登录连接返回 403，事务退出时 `IDLE`，连接关闭。
+- A 登录误用 B 视图模式，PostgreSQL 返回 SQLSTATE 42501，事务退出时 `IDLE`，连接关闭。
+- 授权视图隐藏 staged 版本。approved 版本的数据库输入指纹与 Scope 不一致时拒绝返回结果。
+10 passed in 0.14s
+退出码 0
+
+$ DAX_G104_TEST=1 python -B -m pytest -q -o addopts= -p no:cacheprovider
+360 passed in 1.28s
+退出码 0
+
+$ python -B scripts/load_m02_business.py --verify-only
+M02-A snapshot_m02_pair_v1 staged verified raw_rows=11 orders=4 refunds=1
+M02-B snapshot_m02_pair_v1 staged verified raw_rows=14 orders=5 refunds=3
+退出码 0
+
+$ python -I -B reference/regression_checks/check_g0_development_manifest.py
+G0 证据检查通过（89 个文件，11 个主例，65 个控制变体，1 个衍生 Oracle）
+退出码 0
+
+绑定的 SHA-256
+18b6c01d5b424dcf817d6b51f9bf83c5b45641de2cf5893e0b2c53fb1289f9fe  src/dataagentx/sql_templates.py
+66372e808a5623c915783ae2aa7d873362320d8629889c019c272f3fa887ddb1  src/dataagentx/postgres_query.py
+50254d590dc5e9d98fef5b0679393570c4ccdcd0fd6176c74db164f393c5e6aa  tests/test_sql_templates.py
+61af520db4e4c57205ed2e722cb0132038b250b0876ee0e63ba860d3a9660c69  tests/test_g1_postgres_totals.py
+181a91584bafa9e760c05c445f62f95773cba49e45db45997169a217b6d72f2e  tests/fixtures/g1_04_cohort_totals.sql
+66e23c0f5988eefb3ef84b7ec0533fb601d4645e2dbbe494a30d79118b58f31a  reference/fixture_drafts/m02_cross_domain_scope_a.json
+77ebe993f50b56dbe22dfc0c50cd64d61e479b116afb9fe871becddece88b24e  reference/fixture_drafts/m02_cross_domain_scope_b.json
+d6b831e08c943a259a56c4ed24db0dd153585c994c759685002dbc6be86ba8a6  reference/manual_checks/G0_M02_cross_domain_expected.json
+
+本轮验收覆盖总体固定模板、只读执行和合成快照上的候选值。业务 DQ、比较发布、正式
+QueryEvidence 和 DD02 的完整 T02 矩阵留待后续验收。
+
+个人 PostgreSQL 实操回执
+证据来源为用户提交的 psql 执行记录。实操对象为会话临时表和服务端预备语句。
+- 参数绑定与半开窗。`PREPARE` 声明两个 `timestamptz` 与一个 `text` 参数，分别绑定窗首、
+  窗末与地区。窗口为 UTC `[2026-09-01 00:00, 2026-09-02 00:00)`。西北返回 101、102，
+  纳入恰等窗首的 101，排除窗前的 100 和恰等窗末的 103。复用同一语句绑定东南，返回 201。
+- 事务失败与恢复。显式事务先插入 199，再插入重复键 101，收到 `23505`。随后 `SELECT 1`
+  收到 `25P02`，证实失败状态持续到回滚。`ROLLBACK` 后查询 199 得到零行计数，原预备语句
+  可再次执行并返回 101、102，证实本次事务先前成功的写入也已撤销，当前会话恢复可用。
+
+回执覆盖 psql 服务端参数、支付窗过滤及失败事务回滚。Python 驱动执行和 A/B 角色授权采用
+上文集成证据。个人证据登记仅限本次实操项目。
+
+公开候选复验
+基于公开 G1-03 提交 f68e651，在独立工作树和隔离 PostgreSQL 16.15 实例复验。
+$ PYTHONPATH=src DAX_G104_TEST=1 python -B -m pytest -q -o addopts= -p no:cacheprovider
+355 passed in 1.66s
+退出码 0
+两域原始快照仍为 staged，复验 A/B 分别为 11/14 条原始记录。G0 开发证据清单通过。

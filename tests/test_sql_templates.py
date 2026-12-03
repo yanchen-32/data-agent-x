@@ -1,0 +1,109 @@
+from dataclasses import replace
+from unittest.mock import Mock
+
+import pytest
+
+from dataagentx.postgres_query import CohortTotal, execute_postgres
+from dataagentx.query_spec import build_query_spec
+from dataagentx.scope import (
+    REFUND_RATE_METRIC, AuthorizationContext, BoundaryError, DatabaseTarget, SnapshotAccess, freeze_scope,
+)
+from dataagentx.sql_templates import compile_query
+
+
+@pytest.fixture
+def authorized_scope():
+    domain, snapshot_id = "dax_data_value", "frozen_snapshot_value"
+    snapshot = SnapshotAccess(
+        domain, snapshot_id, "a" * 64, "knowledge", "b" * 64,
+        "2026-09-15T00:00:00Z", "2026-09-23T00:00:00Z", {"region_value"}, None, "approved",
+    )
+    auth = AuthorizationContext(
+        "analyst", domain, 1, "metric_v1", DatabaseTarget(domain, "runtime_a", "domain_a_views"), (snapshot,)
+    )
+    payload = {
+        "metric_id": REFUND_RATE_METRIC,
+        "windows": [
+            {"start": "2026-09-01T00:00:00Z", "end": "2026-09-08T00:00:00Z"},
+            {"start": "2026-09-08T00:00:00Z", "end": "2026-09-15T00:00:00Z"},
+        ],
+        "as_of": "2026-09-23T00:00:00Z",
+        "horizon_seconds": 604800,
+        "business_timezone": "UTC",
+        "dimensions": ["category"],
+        "filters": {"region_ids": ["region_value"]},
+    }
+    return auth, payload, freeze_scope(payload, authorization=auth, domain_id=domain, snapshot_id=snapshot_id)
+
+
+def test_compile_totals_has_fixed_relations_and_complete_business_parameters(authorized_scope):
+    auth, _, scope = authorized_scope
+    query = build_query_spec(
+        {"template_id": "cohort_totals", "scope_hash": scope.scope_hash}, scope=scope, authorization=auth,
+    )
+    compiled = compile_query(query)
+    assert '"domain_a_views".orders' in compiled.statement
+    assert '"domain_a_views".refunds' in compiled.statement
+    assert '"domain_a_views".snapshots' in compiled.snapshot_check
+    assert compiled.parameters == {
+        "domain_id": scope.domain_id,
+        "snapshot_id": scope.snapshot_id,
+        "region_id": "region_value",
+        "baseline_start": "2026-09-01T00:00:00.000000Z",
+        "baseline_end": "2026-09-08T00:00:00.000000Z",
+        "current_start": "2026-09-08T00:00:00.000000Z",
+        "current_end": "2026-09-15T00:00:00.000000Z",
+        "as_of": "2026-09-23T00:00:00.000000Z",
+        "horizon_seconds": 604800,
+    }
+    for name, value in compiled.parameters.items():
+        assert f"%({name})s" in compiled.statement
+        assert str(value) not in compiled.statement + compiled.snapshot_check
+    assert "o.paid_at >= w.start_at AND o.paid_at < w.end_at" in compiled.statement
+    assert "(r.domain_id, r.snapshot_id, r.order_id)" in compiled.statement
+    assert "(o.domain_id, o.snapshot_id, o.order_id)" in compiled.statement
+    assert "FILTER (WHERE EXISTS" in compiled.statement
+
+
+def test_statement_is_stable_when_timing_and_filter_change(authorized_scope):
+    auth, payload, first = authorized_scope
+    second = freeze_scope(
+        payload | {"filters": {"region_ids": []}, "horizon_seconds": 86400},
+        authorization=auth, domain_id=first.domain_id, snapshot_id=first.snapshot_id,
+    )
+    compiled = [compile_query(build_query_spec(
+        {"template_id": "cohort_totals", "scope_hash": scope.scope_hash}, scope=scope, authorization=auth,
+    )) for scope in (first, second)]
+    assert compiled[0].statement == compiled[1].statement
+    assert compiled[1].parameters["region_id"] is None
+    assert compiled[1].parameters["horizon_seconds"] == 86400
+    assert CohortTotal(0, 0, 0).candidate_rate is None
+
+
+@pytest.mark.parametrize(("overrides", "code"), [
+    ({"template_id": "cohort_by_dimension", "dimension": "category"}, "UNSUPPORTED_TEMPLATE"),
+    ({"template_id": "registered_quality_summary"}, "UNSUPPORTED_TEMPLATE"),
+    ({"candidate_sql": "SELECT 1"}, "INVALID_REQUEST"),
+    ({"table_name": "orders"}, "INVALID_REQUEST"),
+    ({"domain_id": "other"}, "INVALID_REQUEST"),
+])
+def test_unimplemented_and_caller_overrides_stop_before_connection(authorized_scope, overrides, code):
+    auth, _, scope = authorized_scope
+    connect = Mock()
+    data = {"template_id": "cohort_totals", "scope_hash": scope.scope_hash} | overrides
+    with pytest.raises(BoundaryError) as failure:
+        execute_postgres(data, scope=scope, authorization=auth, connect=connect)
+    assert failure.value.code == code
+    connect.assert_not_called()
+
+
+def test_stale_authorization_stops_before_connection(authorized_scope):
+    auth, _, scope = authorized_scope
+    connect = Mock()
+    with pytest.raises(BoundaryError) as failure:
+        execute_postgres(
+            {"template_id": "cohort_totals", "scope_hash": scope.scope_hash},
+            scope=scope, authorization=replace(auth, auth_version=2), connect=connect,
+        )
+    assert failure.value.status_code == 403
+    connect.assert_not_called()

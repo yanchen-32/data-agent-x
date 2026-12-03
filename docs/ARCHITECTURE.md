@@ -120,6 +120,14 @@ G1-02 数据库权限局部验收已通过。真实 PostgreSQL 验证了收尾�
 
 [`build_query_spec()`](../src/dataagentx/query_spec.py) 构造不可变 `QuerySpec`。请求仅接受 `template_id`、`scope_hash` 和分组模板必填的 `dimension`，这些字段使用 Python 内建 `str`。模板白名单为 `cohort_totals`、`cohort_by_dimension`、`registered_quality_summary`。分组维度必须同时属于系统白名单和当前 Scope，Scope 哈希必须匹配当前冻结值。指标、两个支付窗、观察期及过滤一律从可信 Scope 继承。
 
-构造规格时按当前主体、授权版本、地区和快照目录重查授权，数据库角色和视图模式只取服务端配置。即使模板、维度和 Scope 哈希均有效，地区权限撤销后同一查询仍会被拒绝。`dispatch_query()` 仅在通过全部检查后才调用注入的服务端执行器。规格校验失败、缺少可信身份、未授权范围分别对应 400、401、403。这些入口是应用层模块，当前尚未接入调查 HTTP 路由、真实 SQL 执行器或业务 DQ。
+构造规格时按当前主体、授权版本、地区和快照目录重查授权，数据库角色和视图模式只取服务端配置。即使模板、维度和 Scope 哈希均有效，地区权限撤销后同一查询仍会被拒绝。`dispatch_query()` 仅在通过全部检查后才调用注入的服务端执行器。规格校验失败、缺少可信身份、未授权范围分别对应 400、401、403。
 
 M02 回归使用两域冻结输入构造独立授权上下文。替身执行器核对 A/B 只会收到各自的角色和视图，拒绝请求均在执行器前停止。[G1-03 执行记录](../reference/regression_checks/G1_03_scope_query_authorization.txt)
+
+## PostgreSQL 总体队列查询
+
+`compile_query()` 仅编译 `cohort_totals` 固定模板，其余已登记模板返回 `UNSUPPORTED_TEMPLATE`。模板通过 `psycopg2` 绑定域、快照、可选地区、两段支付时间窗、`as_of` 和 `horizon_seconds`。视图模式由可信 `DatabaseTarget` 指定，关系名固定。支付窗采用 `[start, end)`，退款通过 `(domain_id, snapshot_id, order_id)` 关联，并用 `EXISTS` 判断是否存在处于闭合观察期内且不晚于 `as_of` 的成功事件。同一订单计入 U 至多一次。[SQL 模板](../src/dataagentx/sql_templates.py)
+
+`execute_postgres()` 通过 `dispatch_query()` 获取重新校验后的规格，再以目标角色打开独立连接。启用 `REPEATABLE READ READ ONLY`、固定 `search_path` 为 `pg_catalog`，每条 SQL 最长执行 10 秒。执行聚合前检查 `session_user`、`current_user` 及只读状态，并在同一事务核对域授权视图中唯一可见快照的 `input_sha256`。事务成功后提交，异常时回滚，随后关闭连接。运行环境需安装 `psycopg2`，数据库地址、名称与角色各自的凭据由服务端通过 libpq 配置。[只读执行器](../src/dataagentx/postgres_query.py)
+
+结果是两个支付窗的候选 N、U 和精确 `Fraction` 退款率，N 为零时率为空。当前范围到应用层候选查询，调查 HTTP 路由、业务 DQ、运行时剩余预算、正式 QueryEvidence 及指标发布由后续阶段处理。真实 PostgreSQL 使用隔离测试库的合成 `approved` 副本，A/B 双窗结果与冻结 Oracle 一致。测试还验证退款事件去重、跨域参数、回滚释放和原 `staged` 输入完整性。[G1-04 执行记录](../reference/regression_checks/G1_04_postgres_cohort_totals.txt)
