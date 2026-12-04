@@ -116,7 +116,7 @@ G1-02 数据库权限局部验收已通过。真实 PostgreSQL 验证了收尾�
 
 [`freeze_scope()`](../src/dataagentx/scope.py) 接收已解析的业务字段和单独传入的服务端 `AuthorizationContext`。请求体中的域、快照、指纹、水位和身份授权字段会被结构校验拒绝。目标域和快照选择须匹配已认证主体的服务端授权，快照必须在当前域的目录中处于 `approved`。地区过滤仅接受零个或一个 ID。空列表表示全域，须已获全域授权。省略过滤时，只有服务端登记全域默认且主体有全域授权才允许。数据库目标和快照目录均绑定当前域。
 
-`ScopeSpec` 和窗口不可变。显式 offset 的时间统一成 UTC 微秒 `Z`，基期和当前各自须起点早于终点，且基期的两个对应边界早于当前窗。窗口顺序用于比较，地区和维度集合按冻结规则规范。Scope 哈希覆盖完整业务口径、快照和知识版本、水位与过滤，排除分配型 Scope ID 和版本。成熟期、比较水位、有效样本和异常关联由后续业务 DQ 判定。
+`ScopeSpec` 和窗口不可变。显式 offset 的时间统一成 UTC 微秒 `Z`，基期和当前各自须起点早于终点，且基期的两个对应边界早于当前窗。窗口顺序用于比较，地区和维度集合按冻结规则规范。Scope 哈希覆盖完整业务口径、快照和知识版本、水位与过滤，排除分配型 Scope ID 和版本。业务准入在总体调查入口检查成熟期、比较水位和有效样本，关键关联由登记质量规则核验。
 
 [`build_query_spec()`](../src/dataagentx/query_spec.py) 构造不可变 `QuerySpec`。请求仅接受 `template_id`、`scope_hash` 和分组模板必填的 `dimension`，这些字段使用 Python 内建 `str`。模板白名单为 `cohort_totals`、`cohort_by_dimension`、`registered_quality_summary`。分组维度必须同时属于系统白名单和当前 Scope，Scope 哈希必须匹配当前冻结值。指标、两个支付窗、观察期及过滤一律从可信 Scope 继承。
 
@@ -128,6 +128,12 @@ M02 回归使用两域冻结输入构造独立授权上下文。替身执行器�
 
 `compile_query()` 仅编译 `cohort_totals` 固定模板，其余已登记模板返回 `UNSUPPORTED_TEMPLATE`。模板通过 `psycopg2` 绑定域、快照、可选地区、两段支付时间窗、`as_of` 和 `horizon_seconds`。视图模式由可信 `DatabaseTarget` 指定，关系名固定。支付窗采用 `[start, end)`，退款通过 `(domain_id, snapshot_id, order_id)` 关联，并用 `EXISTS` 判断是否存在处于闭合观察期内且不晚于 `as_of` 的成功事件。同一订单计入 U 至多一次。[SQL 模板](../src/dataagentx/sql_templates.py)
 
-`execute_postgres()` 通过 `dispatch_query()` 获取重新校验后的规格，再以目标角色打开独立连接。启用 `REPEATABLE READ READ ONLY`、固定 `search_path` 为 `pg_catalog`，每条 SQL 最长执行 10 秒。执行聚合前检查 `session_user`、`current_user` 及只读状态，并在同一事务核对域授权视图中唯一可见快照的 `input_sha256`。事务成功后提交，异常时回滚，随后关闭连接。运行环境需安装 `psycopg2`，数据库地址、名称与角色各自的凭据由服务端通过 libpq 配置。[只读执行器](../src/dataagentx/postgres_query.py)
+`execute_postgres()` 通过 `dispatch_query()` 获取重新校验后的规格，再以目标角色打开独立连接。启用 `REPEATABLE READ READ ONLY`、固定 `search_path` 为 `pg_catalog`，每条 SQL 最长执行 10 秒。执行前检查 `session_user`、`current_user` 及只读状态，并在同一事务核对域授权视图中匹配快照的 `input_sha256`、支付水位和退款水位。事务成功后提交，异常时回滚，随后关闭连接。运行环境需安装 `psycopg2`，数据库地址、名称与角色各自的凭据由服务端通过 libpq 配置。[只读执行器](../src/dataagentx/postgres_query.py)
 
-结果是两个支付窗的候选 N、U 和精确 `Fraction` 退款率，N 为零时率为空。当前范围到应用层候选查询，调查 HTTP 路由、业务 DQ、运行时剩余预算、正式 QueryEvidence 及指标发布由后续阶段处理。真实 PostgreSQL 使用隔离测试库的合成 `approved` 副本，A/B 双窗结果与冻结 Oracle 一致。测试还验证退款事件去重、跨域参数、回滚释放和原 `staged` 输入完整性。[G1-04 执行记录](../reference/regression_checks/G1_04_postgres_cohort_totals.txt)
+`execute_postgres()` 返回两个支付窗的候选 N、U 和精确 `Fraction` 退款率，N 为零时率为空。真实 PostgreSQL 使用隔离测试库的合成 `approved` 副本，A/B 双窗结果与冻结 Oracle 一致。测试还验证退款事件去重、跨域参数、回滚释放和原 `staged` 输入完整性。[候选查询执行记录](../reference/regression_checks/G1_04_postgres_cohort_totals.txt)
+
+### 登记质量规则与总体发布
+
+在域授权初始化后，由管理员将质量视图安装到 PostgreSQL 16 或以上版本，命令为 `psql -X -v ON_ERROR_STOP=1 -f sql/g1_registered_quality.sql`。每个运行时角色只获得本域 `registered_quality_summary` 的读取权，快照可见性继承本域 `approved` 视图。`query_quality_summary()` 使用已登记 `QuerySpec` 绑定域、快照和输入指纹，为服务端返回质量规则版本及异常来源。异常来源包含关系、原始行位置和来源 ID，代码覆盖重复业务键、域快照混入、必需时间、孤立和支付前退款及关键产品关联。覆盖校验要求有原始数据、各关系行数一致、订单及退款事实逐行相符。摘要保留快照级阻断证据，来源定位由服务端使用。[质量视图](../sql/g1_registered_quality.sql) · [查询入口](../src/dataagentx/quality_query.py)
+
+`investigate_totals()` 校验 R0 的固定 604800 秒观察期，复用已授权的全域或单地区过滤，并在同一只读事务先读取质量摘要。关键异常返回 `blocked_by_quality`，质量证据缺失或不完整返回 `insufficient_evidence`。质量通过后，用同一总体 SQL 取候选计数及各窗最晚有效支付。成熟期和退款水位须达到该订单观察期的截止时刻，支付水位须覆盖两个窗口末端。任一不足或空窗均返回 `insufficient_evidence`，并保留相应原因。仅 `ready` 时返回两窗 N/U/率及绝对、相对变化，基期率为零时相对变化为空。调查 HTTP 路由、正式 QueryEvidence 和运行时剩余预算仍待集成。[业务准入](../src/dataagentx/business_admission.py) · [受控发布](../src/dataagentx/cohort_investigation.py) · [发布控制回归](../reference/regression_checks/G1_04_postgres_r0_publication.txt)

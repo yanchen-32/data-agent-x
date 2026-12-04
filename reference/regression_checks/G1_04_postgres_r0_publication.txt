@@ -1,0 +1,79 @@
+G1-04 R0 总体率准入、质量摘要与发布回归
+日期 2026-12-04（Asia/Shanghai）
+环境 隔离 PostgreSQL 16.15、psycopg2 2.9.2。
+依据 DD02 v1.2 §1–4、指标目录与数据契约 v1.2、SRS §4.2/4.4、A3-01/03/04/05/10、M04 人工验收清单及 M02 冻结 Oracle。
+
+复现
+在临时实例创建 dax_g1_probe_db，用 G1-01 装载脚本及 G1-02 域授权、旧角色收尾脚本初始化。
+管理员配置独立 A/B 测试凭据，再执行下列迁移和已有候选查询对照。
+$ psql -X -v ON_ERROR_STOP=1 -f sql/g1_registered_quality.sql
+$ psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/g1_04_cohort_totals.sql
+质量视图经管理员初次安装和替换复验，均提交成功。真实集成使用 libpq 库连接及库外密码文件。
+R0 集成测试按案例复制冻结输入到独立的合成 approved 快照，重绑定库内域、快照，并为早期缺少
+维度来源 ID 的输入登记合成行定位，保留原订单和退款来源 ID。质量摘要绑定重映射后输入的
+规范化指纹，源文件指纹单独记录。负例同时装载可供候选 SQL 读取的规范化对照，模拟原始缺陷
+未体现在规范化结果的场景。测试结束删除本轮合成对照，原始 M02 staged 批次保留并核验。
+
+运行结果
+- A3-01 原例成熟期与支付水位达标，退款水位差 1 微秒，返回 insufficient_evidence。
+  EQUAL 返回 ready，两窗各 1 单、0 退款，差值 0，相对变化为空。IMMATURE 同时返回
+  观察期未成熟与退款水位不足。支付水位差 1 微秒的控制独立返回不足。
+- A3-03 原例及叠加未成熟的控制优先返回 blocked_by_quality，重复订单 D-B 绑定
+  d-row-1、d-row-2。A3-10 缺失产品关联绑定 r10-row-c2，阻断总体比较。
+- A3-04 基期无有效支付，返回 insufficient_evidence，两窗比较均隐藏。A3-05 单地区比较匹配冻结预期。
+- M04-01 重复退款事件绑定 r07-refund-a-c1 和追加来源。M04-02 孤立退款绑定查无的订单键。
+  M04-03 支付前退款同时绑定退款来源 r07-refund-a-c1 与支付来源 r07-row-a-c1。
+  缺失和日历非法退款时间控制均返回 blocked_by_quality，并保留退款来源定位。
+- 仅有规范化数据、部分原始关系缺失、及计数相同但退款事实不同均返回不足。A/B 角色跨域
+  摘要、原始表和内部质量视图直读均由 PostgreSQL 返回 42501。己域摘要带对方域参数返回空集合。
+- 两域 M02 均 ready。A 基期、当期 N/U 为 2/1、2/0，候选率亦为可发布率 1/2、0，
+  绝对差 -1/2、相对变化 -1。B 为 2/1、3/2，发布率 1/2、2/3，绝对差 1/6、相对变化 1/3。
+  两域结果与冻结 Oracle 一致。原 M02 快照仍为 staged，原始层 A 11 条、B 14 条。
+
+$ DAX_G104_TEST=1 DAX_G104_R0_TEST=1 python -B -m pytest -q -s tests/test_g1_postgres_publication.py tests/test_g1_postgres_totals.py tests/test_r0_business_admission.py -o addopts= -p no:cacheprovider
+37 passed in 1.09s（21 项 R0 真实集成、10 项候选查询真实集成、6 项业务准入单元测试）
+
+$ DAX_G104_TEST=1 DAX_G104_R0_TEST=1 python -B -m pytest -q -o addopts= -p no:cacheprovider
+387 passed in 2.55s
+
+$ python -B scripts/load_m02_business.py --verify-only
+M02-A snapshot_m02_pair_v1 staged verified raw_rows=11 orders=4 refunds=1
+M02-B snapshot_m02_pair_v1 staged verified raw_rows=14 orders=5 refunds=3
+
+$ python -I -B reference/regression_checks/check_g0_development_manifest.py
+G0 证据检查通过（89 个文件，11 个主例，65 个控制变体，1 个衍生 Oracle）
+以上验收命令退出码均为 0。交付范围为总体发布控制，HTTP 报告、持久化 QueryEvidence 及完整 T02/T03 评测仍待集成。
+
+代码与冻结证据 SHA-256
+a0aee63f4951d83997ce3ea41fb183ed0e65b78ff2170502ef299e01058f427d  src/dataagentx/business_admission.py
+dead006e679b9db23613488a22f34bd237f27973fab34a408bacac92185b8059  src/dataagentx/cohort_investigation.py
+38ecfbfd7d6091f2553ec31f70175fda5793b422376f9d765521289e8cfcb2de  src/dataagentx/postgres_query.py
+486a66a976e196f84a9e308bde18d893b2c3a2c84dc3bc69e0c949f45dfe7f3d  src/dataagentx/quality_query.py
+afebaa90c9f5db791c0040585550d639cc460b6a248bbd788c654d91167266b4  src/dataagentx/sql_templates.py
+4fddedbb8dfe9a1b469d79289f52d934e705be3d5f29827e4ba89e7dc2274604  sql/g1_registered_quality.sql
+c5935165e558ee4669b27c81f0275266472b28f36138651dea0742d9be279576  tests/test_g1_postgres_publication.py
+632cb625eb8f8ffb7794e12ab5ce08cbd4c1a303c2d133536b70b20be65dddce  tests/test_r0_business_admission.py
+115afb0b7d40387dc0ef39e22af64af7ede26854d7b923e5ca33ba921d9fadba  tests/fixtures/order_boundaries/01_maturity_watermark.json
+606d0c0aefaa385a59c81222e70f779a3a652af97c5bf27c17c8a26a5e0b85a7  tests/fixtures/order_boundaries/03_duplicate_orders.json
+5d2da96ec1dded382eb454fe68ee24f6bedaffeffbd45887e3526072a7d924c2  tests/fixtures/order_boundaries/04_zero_denominator_window.json
+d9f621f17385f2b7dcf2e58da70f79627adbf850e56e419f17de7e8baa233da8  tests/fixtures/order_boundaries/05_single_region_filter.json
+4f2b8b097451cdbf2c3b7f97ff115235c58dea2de2a45b147d93a02bf0371cc3  tests/fixtures/order_boundaries/10_missing_product_join_blocks.json
+56f61c74eb07b6df94e294a68f32791eb4f0f4c9ad8d6eee6e3934d10967952e  reference/fixture_drafts/m04_01_duplicate_refund_event.json
+0787622080be1bd10a8a10e2a8e83bec42201671edc5981da3fff26aae68c226  reference/fixture_drafts/m04_02_orphan_refund.json
+cb8a24516c2792db82653a07c848cdcee36565212a71a336e843ed6955605d1a  reference/fixture_drafts/m04_03_refund_before_payment.json
+d6b831e08c943a259a56c4ed24db0dd153585c994c759685002dbc6be86ba8a6  reference/manual_checks/G0_M02_cross_domain_expected.json
+
+个人 psycopg2 实操回执
+证据来源为用户提交的独立脚本运行输出。临时 PostgreSQL 服务正常启动并停止。
+- 实操事务报告 `read only=on` 和 `READ COMMITTED`。西北查询返回 `[(101,)]`，东南返回
+  `[(201,)]`，输出记录游标已关闭。
+- 除零异常返回 `22012`。回滚后在同一连接中重新查询西北，得到 `[(101,)]`，随后确认连接关闭。
+本回执确认只读状态、地区查询结果、失败回滚及资源释放。驱动参数绑定写法以源码为证据，
+项目执行器的 `REPEATABLE READ` 和 A/B 域授权以上述真实集成记录为依据。
+
+公开候选复验
+基于公开提交 5941ed2，在独立工作树和隔离 PostgreSQL 16.15 实例完成复验。
+$ PYTHONPATH=src DAX_G104_TEST=1 DAX_G104_R0_TEST=1 python -B -m pytest -q -o addopts= -p no:cacheprovider
+382 passed in 2.46s
+退出码 0
+两域原始快照仍为 staged，复验 A/B 分别为 11/14 条原始记录。G0 开发证据清单通过。
