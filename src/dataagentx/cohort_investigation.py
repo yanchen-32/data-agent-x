@@ -10,7 +10,7 @@ from .postgres_query import CohortTotal, authorized_cursor, checked_totals, conn
 from .quality_query import QualitySummary, read_quality_summary
 from .query_spec import QuerySpec, build_query_spec, dispatch_query
 from .scope import AuthorizationContext, ScopeSpec
-from .sql_templates import compile_quality_summary, compile_query
+from .sql_templates import compile_category_query, compile_quality_summary, compile_query
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,6 +22,16 @@ class CohortComparison:
 
 
 @dataclass(frozen=True, slots=True)
+class CategoryTotal(CohortTotal):
+    group_id: str
+    group_label: str | None
+
+    @property
+    def dimension_id(self) -> Literal["category"]:
+        return "category"
+
+
+@dataclass(frozen=True, slots=True)
 class CohortInvestigation:
     scope_hash: str
     outcome: Literal["ready", "blocked_by_quality", "insufficient_evidence"]
@@ -29,16 +39,50 @@ class CohortInvestigation:
     quality: QualitySummary | None
     readiness: CohortReadiness | None = None
     comparison: CohortComparison | None = None
+    category_rows: tuple[CategoryTotal, ...] = ()
+
+
+def _checked_category_rows(rows, totals: tuple[CohortTotal, CohortTotal]) -> tuple[CategoryTotal, ...]:
+    groups = tuple(CategoryTotal(*row) for row in rows)
+    keys = {(row.window_index, row.group_id) for row in groups}
+    if len(keys) != len(groups) or any(
+        row.window_index not in (0, 1) or not row.group_id
+        or row.paid_orders <= 0 or not 0 <= row.refunded_orders <= row.paid_orders for row in groups
+    ):
+        raise ValueError("类别结果的窗口、分组身份或计数无效")
+    for total in totals:
+        window_groups = [row for row in groups if row.window_index == total.window_index]
+        if (sum(row.paid_orders for row in window_groups), sum(row.refunded_orders for row in window_groups)) != (
+            total.paid_orders, total.refunded_orders,
+        ):
+            raise ValueError("类别计数与同口径总体计数不守恒")
+    return groups
 
 
 def investigate_totals(
     request: Mapping, *, scope: ScopeSpec, authorization: AuthorizationContext | None, connect=connect_postgres,
 ) -> CohortInvestigation:
-    """以同一只读快照依次检查质量、可比前提并生成正式比较。"""
+    """以同一只读快照检查质量与可比前提，生成总体比较。"""
+    return _investigate(request, scope=scope, authorization=authorization, connect=connect, category=False)
+
+
+def investigate_category(
+    request: Mapping, *, scope: ScopeSpec, authorization: AuthorizationContext | None, connect=connect_postgres,
+) -> CohortInvestigation:
+    """使用已授权的类别 QuerySpec 发布类别行及同口径总体比较。"""
+    return _investigate(request, scope=scope, authorization=authorization, connect=connect, category=True)
+
+
+def _investigate(request, *, scope, authorization, connect, category) -> CohortInvestigation:
     def execute(spec: QuerySpec) -> CohortInvestigation:
         check_r0_scope(scope)
-        totals_query = compile_query(spec, with_latest_payment=True)
         scope_hash = spec.scope_hash
+        category_query = compile_category_query(spec) if category else None
+        totals_spec = build_query_spec(
+            {"template_id": "cohort_totals", "scope_hash": scope_hash},
+            scope=scope, authorization=authorization,
+        ) if category else spec
+        totals_query = compile_query(totals_spec, with_latest_payment=True)
         quality_spec = build_query_spec(
             {"template_id": "registered_quality_summary", "scope_hash": scope_hash},
             scope=scope, authorization=authorization,
@@ -68,6 +112,10 @@ def investigate_totals(
             assert baseline_rate is not None and current_rate is not None
             change = current_rate - baseline_rate
             comparison = CohortComparison(baseline, current, change, change / baseline_rate if baseline_rate else None)
-            return CohortInvestigation(scope_hash, "ready", (), quality, readiness, comparison)
+            groups = ()
+            if category_query is not None:
+                cursor.execute(category_query.statement, category_query.parameters)
+                groups = _checked_category_rows(cursor.fetchall(), (baseline, current))
+            return CohortInvestigation(scope_hash, "ready", (), quality, readiness, comparison, groups)
 
     return dispatch_query(request, scope=scope, authorization=authorization, execute=execute)

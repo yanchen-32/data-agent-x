@@ -26,12 +26,28 @@ SELECT domain_id, snapshot_id, relation_name, source_position,
        payload ->> 'status' AS refund_status,
        payload -> 'is_payment_valid' AS payment_flag,
        payload ->> 'region_id' AS region_id,
-       payload ->> 'channel_id' AS channel_id
+       payload ->> 'channel_id' AS channel_id,
+       CASE relation_name WHEN 'products' THEN payload -> 'category_id'
+            ELSE payload -> 'label' END AS dimension_value
 FROM dax_raw.rows
 CROSS JOIN LATERAL (VALUES (CASE relation_name
     WHEN 'orders' THEN payload ->> 'paid_at'
     WHEN 'refunds' THEN payload ->> 'refund_at'
 END)) AS timestamps(instant);
+
+CREATE OR REPLACE VIEW dax_raw.normalized_dimension_facts AS
+SELECT domain_id, snapshot_id, 'products'::text AS relation_name,
+       product_id AS business_id, source_row_id, to_jsonb(category_id) AS dimension_value
+FROM dax_normalized.products
+UNION ALL
+SELECT domain_id, snapshot_id, 'categories', category_id, source_row_id, to_jsonb(label)
+FROM dax_normalized.categories
+UNION ALL
+SELECT domain_id, snapshot_id, 'regions', region_id, source_row_id, to_jsonb(label)
+FROM dax_normalized.regions
+UNION ALL
+SELECT domain_id, snapshot_id, 'channels', channel_id, source_row_id, to_jsonb(label)
+FROM dax_normalized.channels;
 
 CREATE OR REPLACE VIEW dax_raw.quality_issues AS
 WITH failures AS (
@@ -55,6 +71,16 @@ WITH failures AS (
         ('INVALID_PAYMENT_FLAG', r.relation_name = 'orders' AND r.valid_payment_flag IS NOT TRUE),
         ('INVALID_REFUND_AT', r.relation_name = 'refunds' AND r.event_at IS NULL),
         ('MISSING_REFUND_STATUS', r.relation_name = 'refunds' AND nullif(btrim(r.refund_status), '') IS NULL),
+        ('INVALID_DIMENSION_VALUE', r.relation_name IN ('products', 'categories', 'regions', 'channels')
+            AND r.dimension_value IS NOT NULL AND r.dimension_value <> 'null'::jsonb
+            AND (jsonb_typeof(r.dimension_value) <> 'string' OR btrim(r.dimension_value #>> '{}') = '')),
+        ('DIMENSION_FACT_MISMATCH', r.relation_name IN ('products', 'categories', 'regions', 'channels')
+            AND r.scope_matches AND NOT EXISTS (
+                SELECT 1 FROM dax_raw.normalized_dimension_facts AS n
+                WHERE (n.domain_id, n.snapshot_id, n.relation_name, n.business_id, n.source_row_id) =
+                      (r.domain_id, r.snapshot_id, r.relation_name, r.business_id, r.source_row_id)
+                  AND n.dimension_value IS NOT DISTINCT FROM nullif(r.dimension_value, 'null'::jsonb)
+        )),
         ('MISSING_PRODUCT_JOIN', r.relation_name = 'orders' AND NOT EXISTS (
             SELECT 1 FROM dax_raw.quality_input AS p
             WHERE p.relation_name = 'products' AND p.scope_matches
@@ -137,7 +163,8 @@ SELECT c.domain_id, c.snapshot_id,
        ) AS complete
 FROM coverage AS c GROUP BY c.domain_id, c.snapshot_id;
 
-REVOKE ALL ON dax_raw.quality_input, dax_raw.quality_issues, dax_raw.quality_coverage FROM PUBLIC;
+REVOKE ALL ON dax_raw.quality_input, dax_raw.quality_issues, dax_raw.quality_coverage,
+    dax_raw.normalized_dimension_facts FROM PUBLIC;
 
 DO $$
 DECLARE
@@ -151,7 +178,8 @@ BEGIN
             'CREATE OR REPLACE VIEW %1$I.registered_quality_summary WITH (security_barrier = true) AS
              SELECT s.domain_id, s.snapshot_id, s.input_sha256, s.rule_version,
                     coalesce(c.complete, false) AS complete,
-                    coalesce(q.issues, ''[]''::jsonb) AS issues
+                    coalesce(q.issues, ''[]''::jsonb) AS issues,
+                    ''dd02-r0-v2''::text AS profile_version
              FROM %1$I.snapshots AS s
              LEFT JOIN dax_raw.quality_coverage AS c USING (domain_id, snapshot_id)
              LEFT JOIN LATERAL (

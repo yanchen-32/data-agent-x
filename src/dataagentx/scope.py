@@ -103,6 +103,7 @@ class SnapshotAccess:
     registered_regions: frozenset[str]
     allowed_regions: frozenset[str] | None
     status: str
+    rule_version: str | None = None
 
     def __post_init__(self):
         identifier(self.domain_id, "domain_id")
@@ -113,6 +114,8 @@ class SnapshotAccess:
                 raise ValueError("服务端快照指纹须为小写 SHA-256")
         if self.status not in ("staged", "approved", "quarantined"):
             raise ValueError("服务端快照状态无效")
+        if self.rule_version is not None:
+            identifier(self.rule_version, "rule_version")
         object.__setattr__(self, "payments_through", utc_instant(self.payments_through, "payments_through"))
         object.__setattr__(self, "refunds_through", utc_instant(self.refunds_through, "refunds_through"))
         if isinstance(self.registered_regions, str) or isinstance(self.allowed_regions, str):
@@ -230,9 +233,14 @@ class ScopeSpec:
     region_ids: tuple[str, ...]
     _principal_id: str = field(repr=False)
     _auth_version: int = field(repr=False)
+    _rule_version: str | None = field(repr=False)
 
     def __init__(self):
         raise TypeError("ScopeSpec 须由 freeze_scope 创建")
+
+    @property
+    def snapshot_rule_version(self) -> str | None:
+        return self._rule_version
 
     def _business_payload(self) -> dict:
         return {
@@ -339,6 +347,7 @@ def freeze_scope(
         "region_ids": region_ids,
         "_principal_id": context.principal_id,
         "_auth_version": context.auth_version,
+        "_rule_version": snapshot.rule_version,
     }
     for name, value in fields.items():
         object.__setattr__(scope, name, value)
@@ -354,6 +363,8 @@ def authorize_scope(scope: ScopeSpec, authorization: AuthorizationContext | None
         raise forbidden()
     snapshot = _approved_snapshot(context, scope.domain_id, scope.snapshot_id)
     _authorize_regions(snapshot, scope.region_ids)
+    if scope.snapshot_rule_version != snapshot.rule_version:
+        raise forbidden()
     if scope.metric_id != REFUND_RATE_METRIC or scope.metric_version != context.metric_version:
         raise forbidden()
     for name in ("snapshot_hash", "knowledge_snapshot_id", "knowledge_snapshot_hash", "payments_through", "refunds_through"):

@@ -3,6 +3,7 @@ from unittest.mock import Mock
 
 import pytest
 
+from dataagentx.cohort_investigation import investigate_category, investigate_totals
 from dataagentx.postgres_query import CohortTotal, execute_postgres
 from dataagentx.query_spec import build_query_spec
 from dataagentx.scope import (
@@ -106,4 +107,44 @@ def test_stale_authorization_stops_before_connection(authorized_scope):
             scope=scope, authorization=replace(auth, auth_version=2), connect=connect,
         )
     assert failure.value.status_code == 403
+    connect.assert_not_called()
+
+
+@pytest.mark.parametrize("template", ("cohort_totals", "cohort_by_dimension"))
+def test_formal_investigation_rejects_filter_override_before_connecting(authorized_scope, template):
+    auth, _, scope = authorized_scope
+    request = {"template_id": template, "scope_hash": scope.scope_hash, "filters": {"region_ids": []}}
+    entry = investigate_totals
+    if template == "cohort_by_dimension":
+        request["dimension"] = "category"
+        entry = investigate_category
+    connect = Mock()
+    with pytest.raises(BoundaryError) as failure:
+        entry(request, scope=scope, authorization=auth, connect=connect)
+    assert failure.value.status_code == 400
+    connect.assert_not_called()
+
+
+def test_changed_catalog_rule_version_invalidates_frozen_scope(authorized_scope):
+    auth, _, scope = authorized_scope
+    changed = replace(auth, snapshots=(replace(auth.snapshots[0], rule_version="new-version"),))
+    connect = Mock()
+    with pytest.raises(BoundaryError) as failure:
+        investigate_totals({"template_id": "cohort_totals", "scope_hash": scope.scope_hash},
+                           scope=scope, authorization=changed, connect=connect)
+    assert failure.value.status_code == 403
+    connect.assert_not_called()
+
+
+def test_category_requires_r0_horizon_and_registered_category_branch(authorized_scope):
+    auth, payload, original = authorized_scope
+    connect = Mock()
+    for horizon, dimension, code in ((86400, "category", "INVALID_REQUEST"),
+                                     (604800, "region", "UNSUPPORTED_TEMPLATE")):
+        scope = freeze_scope(payload | {"horizon_seconds": horizon, "dimensions": [dimension]},
+                             authorization=auth, domain_id=original.domain_id, snapshot_id=original.snapshot_id)
+        with pytest.raises(BoundaryError) as failure:
+            investigate_category({"template_id": "cohort_by_dimension", "scope_hash": scope.scope_hash,
+                                  "dimension": dimension}, scope=scope, authorization=auth, connect=connect)
+        assert failure.value.code == code
     connect.assert_not_called()

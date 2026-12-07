@@ -134,6 +134,10 @@ M02 回归使用两域冻结输入构造独立授权上下文。替身执行器�
 
 ### 登记质量规则与总体发布
 
-在域授权初始化后，由管理员将质量视图安装到 PostgreSQL 16 或以上版本，命令为 `psql -X -v ON_ERROR_STOP=1 -f sql/g1_registered_quality.sql`。每个运行时角色只获得本域 `registered_quality_summary` 的读取权，快照可见性继承本域 `approved` 视图。`query_quality_summary()` 使用已登记 `QuerySpec` 绑定域、快照和输入指纹，为服务端返回质量规则版本及异常来源。异常来源包含关系、原始行位置和来源 ID，代码覆盖重复业务键、域快照混入、必需时间、孤立和支付前退款及关键产品关联。覆盖校验要求有原始数据、各关系行数一致、订单及退款事实逐行相符。摘要保留快照级阻断证据，来源定位由服务端使用。[质量视图](../sql/g1_registered_quality.sql) · [查询入口](../src/dataagentx/quality_query.py)
+在域授权初始化后，由管理员在 PostgreSQL 16 或以上版本执行 `psql -X -v ON_ERROR_STOP=1 -f sql/g1_registered_quality.sql` 安装或更新质量视图。每个运行时角色只获得本域 `registered_quality_summary` 的读取权，快照可见性继承本域 `approved` 视图。`query_quality_summary()` 使用已登记 `QuerySpec` 绑定域、快照和输入指纹。服务端授权目录的 `SnapshotAccess.rule_version` 随 Scope 内部绑定，摘要只有在快照规则版本及质量规则版本 `dd02-r0-v2` 均匹配时可用。异常来源包含关系、原始行位置和来源 ID，供服务端使用。[质量视图](../sql/g1_registered_quality.sql) · [查询入口](../src/dataagentx/quality_query.py)
+
+质量规则覆盖重复业务键、域快照混入、必需时间、孤立和支付前退款及关键产品关联。覆盖校验要求有原始数据、各关系行数一致、订单及退款事实逐行相符。产品类别映射及类别、地区、渠道目录按完整键、来源 ID 和字段值逐行核验，行数相同而字段不同仍触发阻断。产品类别为空可进入 `__unknown__`。合法类别 ID 的展示资料缺失允许保留 ID，展示名为空。[G1-04c 维度质量回归](../reference/regression_checks/G1_04c_category_publication.txt)
 
 `investigate_totals()` 校验 R0 的固定 604800 秒观察期，复用已授权的全域或单地区过滤，并在同一只读事务先读取质量摘要。关键异常返回 `blocked_by_quality`，质量证据缺失或不完整返回 `insufficient_evidence`。质量通过后，用同一总体 SQL 取候选计数及各窗最晚有效支付。成熟期和退款水位须达到该订单观察期的截止时刻，支付水位须覆盖两个窗口末端。任一不足或空窗均返回 `insufficient_evidence`，并保留相应原因。仅 `ready` 时返回两窗 N/U/率及绝对、相对变化，基期率为零时相对变化为空。调查 HTTP 路由、正式 QueryEvidence 和运行时剩余预算仍待集成。[业务准入](../src/dataagentx/business_admission.py) · [受控发布](../src/dataagentx/cohort_investigation.py) · [发布控制回归](../reference/regression_checks/G1_04_postgres_r0_publication.txt)
+
+`investigate_category()` 接受 `cohort_by_dimension` 的 `category` 分支，复用同一授权事务、R0 准入、质量判定及支付和退款条件。按域、快照和产品 ID 关联产品，按类别 ID 聚合后再读取展示名。同名异 ID 保留为不同组，空类别进入 `__unknown__`，合法 ID 在无展示行时保留。按窗口校验组行唯一及 N/U 分别与总体守恒，通过后返回类别行和同口径总体比较。地区和渠道分组仍待实现。[类别 SQL](../src/dataagentx/sql_templates.py) · [类别回归](../reference/regression_checks/G1_04c_category_publication.txt)

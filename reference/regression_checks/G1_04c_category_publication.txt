@@ -1,0 +1,58 @@
+G1-04c R0 准入、维度质量与类别发布验收
+日期 2026-12-07（Asia/Shanghai）
+对照基线 2ce0c21。
+依据 SRS §4.1.1/4.4、DD02 v1.2 §1–4、指标目录与数据契约 v1.2。
+
+本地盘点与交付范围
+对照公开基线检查工作树中的 Scope、QuerySpec、总体候选与发布代码、质量视图及既有测试记录。
+盘点时以上代码和测试与 2ce0c21 一致。授权地区过滤、固定 604800 秒观察期、成熟期、水位、
+原始订单和退款 DQ、总体发布已经具备。SRS §4.1.1 允许 [] 表示已授权全域及单个授权地区，
+两条路径均保留。专项覆盖单地区通过、两地区拒绝、调用方过滤覆写拒绝、非登记观察期拒绝。
+实际缺口为维度映射和目录逐行核验、质量规则版本校验、cohort_by_dimension 的类别执行。
+增量保留现有总体 SQL、授权事务和 DQ 行为。地区和渠道分组、贡献发布与 HTTP 集成仍待实现。
+
+对照结果
+- 同数量维度反例分别替换规范化产品的 category_id，以及类别、地区和渠道的 label。
+  每个反例都返回 blocked_by_quality，关联到原始关系、行位置和来源 ID。
+- 可信快照目录的规则版本随 Scope 绑定。无版本、数据库快照规则版本不匹配和质量规则版本
+  不匹配均返回证据不足。目录变更使已冻结授权失效。质量视图实际版本为 dd02-r0-v2。
+- A3-07 同名“图书”的 category_a 和 category_b 独立。跨域使用同一快照 ID 和局部产品 ID，
+  同域另一快照也复用局部 ID，各自只使用本域本快照的产品映射与展示目录。越权请求返回 403。
+- A3-08 v2 的进入与退出类别按实际窗口发布。A3-09 的 __unknown__ 保留在两窗且计入 N/U。
+  A3-05 单地区分组匹配独立类别参考结果与冻结总体预期，A3-04 零分母时无类别发布行。
+  每个可发布窗口的分组 N、U 分别与同一 Scope 总体 N、U 一致。
+- 既有总体 DQ、授权探针、候选聚合及 A/B 合法比较全部通过。M02 冻结输入和 Oracle 指纹一致。
+
+实测环境和命令
+隔离 PostgreSQL 16.15、psycopg2 2.9.2。开发与提交候选各用一个临时库，先安装 G1-02 ACL、
+旧角色收尾及 2ce0c21 质量视图，再用 `psql -X -v ON_ERROR_STOP=1 -f sql/g1_registered_quality.sql`
+升级。合成 approved 对照只在临时库装载，A/B 注册的运行时角色用独立连接查询。
+
+$ DAX_G104_TEST=1 DAX_G104_R0_TEST=1 python -B -m pytest -q --tb=short -o addopts= -p no:cacheprovider tests/test_g1_postgres_publication.py tests/test_g1_postgres_totals.py tests/test_r0_business_admission.py tests/test_sql_templates.py
+开发工作树 60 passed in 1.45s
+提交候选 60 passed in 1.42s
+
+$ DAX_G104_TEST=1 DAX_G104_R0_TEST=1 python -B -m pytest -q --tb=short -o addopts= -p no:cacheprovider
+开发工作树 402 passed in 2.73s
+提交候选 397 passed in 3.18s
+
+$ python -B scripts/load_m02_business.py --verify-only
+两套工作树均核验 M02-A staged 11 条、M02-B staged 14 条。
+
+$ python -I -B reference/regression_checks/check_g0_development_manifest.py
+两套工作树均通过 89 个文件、11 个主例、65 个控制变体及 1 个衍生 Oracle 的核验。
+上述验收命令退出码均为 0。
+
+代码与冻结证据 SHA-256
+5c54c60fa841fa9b093bb23b1ab9b37f54f4f2ad5a3507c996429c345e2531be  sql/g1_registered_quality.sql
+7b5f285b4e0626d817e20601aa9691658a48be11ecd4c51eae59a802ba90c479  src/dataagentx/scope.py
+8607bee937b1b5e5051b3915c93d39cc51048ab190ce9a6ab13e5aba7332afe5  src/dataagentx/quality_query.py
+9ba54714c644ba194b4bb5eb282b171e6281028a8cb8e6122462fd539ac8bd52  src/dataagentx/sql_templates.py
+bb4d80d66adeda63ada2105dc4af5afd7f28f1145a8d8b520db354372581d454  src/dataagentx/cohort_investigation.py
+a56408ae9ac20429e2dcd319c1e95b66907e16d07b2ebd935c76807bc5db619e  tests/test_g1_postgres_publication.py
+7fd1c1c444bd7b64c4f064bdef3f91683669fb6903b6fc317c83aa2e22d56c7f  tests/test_sql_templates.py
+d9f621f17385f2b7dcf2e58da70f79627adbf850e56e419f17de7e8baa233da8  tests/fixtures/order_boundaries/05_single_region_filter.json
+e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac  tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json
+79912e4cec13c3ab34482b02c24deeda4ec443caf569839e4ee5572958550e58  tests/fixtures/order_boundaries/08_category_entry_exit.json
+d9677959c20e91b6965e984035742a6524592896fbf9ce40728192a43bd8439e  tests/fixtures/order_boundaries/09_unknown_category_preserved.json
+d6b831e08c943a259a56c4ed24db0dd153585c994c759685002dbc6be86ba8a6  reference/manual_checks/G0_M02_cross_domain_expected.json

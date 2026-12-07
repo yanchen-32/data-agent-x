@@ -13,6 +13,8 @@ ISSUE_REASONS = {
     "DUPLICATE_ORDER_KEY": "重复订单主键",
     "DUPLICATE_REFUND_KEY": "重复退款事件",
     "DUPLICATE_DIMENSION_KEY": "重复维度主键",
+    "DIMENSION_FACT_MISMATCH": "原始维度与规范化目录不一致",
+    "INVALID_DIMENSION_VALUE": "原始维度映射或展示字段无效",
     "MISSING_PRODUCT_JOIN": "订单产品复合键关联缺失",
     "ORPHAN_REFUND": "孤立退款",
     "REFUND_BEFORE_PAYMENT": "退款早于支付",
@@ -24,6 +26,8 @@ ISSUE_REASONS = {
     "INVALID_PAYMENT_FLAG": "支付有效性无效",
     "MISSING_REFUND_STATUS": "退款状态缺失",
 }
+
+QUALITY_PROFILE_VERSION = "dd02-r0-v2"
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,19 +57,24 @@ class QualitySummary:
     snapshot_id: str
     checked_snapshot_hash: str
     rule_version: str
+    profile_version: str
     complete: bool
     issues: tuple[QualityIssue, ...]
 
 
 def read_quality_summary(cursor, compiled: CompiledQuery, scope: ScopeSpec) -> QualitySummary | None:
+    if scope.snapshot_rule_version is None:
+        return None
     cursor.execute(compiled.statement, compiled.parameters)
     rows = cursor.fetchall()
     if not rows:
         return None
     if len(rows) != 1 or rows[0][:3] != (scope.domain_id, scope.snapshot_id, scope.snapshot_hash):
         raise forbidden()
-    _, _, _, rule_version, complete, raw_issues = rows[0]
-    if not rule_version or type(complete) is not bool or not isinstance(raw_issues, list):
+    _, _, _, rule_version, complete, raw_issues, profile_version = rows[0]
+    if (rule_version, profile_version) != (scope.snapshot_rule_version, QUALITY_PROFILE_VERSION):
+        return None
+    if type(complete) is not bool or not isinstance(raw_issues, list):
         raise ValueError("质量摘要格式无效")
     issues = []
     for issue in raw_issues:
@@ -76,7 +85,8 @@ def read_quality_summary(cursor, compiled: CompiledQuery, scope: ScopeSpec) -> Q
             tuple(QualitySource(*source) for source in issue["sources"]),
         ))
     return QualitySummary(
-        scope.scope_hash, scope.domain_id, scope.snapshot_id, scope.snapshot_hash, rule_version, complete, tuple(issues),
+        scope.scope_hash, scope.domain_id, scope.snapshot_id, scope.snapshot_hash, rule_version, profile_version,
+        complete, tuple(issues),
     )
 
 
