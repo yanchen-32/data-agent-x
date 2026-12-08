@@ -3,13 +3,13 @@ from unittest.mock import Mock
 
 import pytest
 
-from dataagentx.cohort_investigation import investigate_category, investigate_totals
+from dataagentx.cohort_investigation import investigate_category, investigate_dimension, investigate_totals
 from dataagentx.postgres_query import CohortTotal, execute_postgres
 from dataagentx.query_spec import build_query_spec
 from dataagentx.scope import (
     REFUND_RATE_METRIC, AuthorizationContext, BoundaryError, DatabaseTarget, SnapshotAccess, freeze_scope,
 )
-from dataagentx.sql_templates import compile_query
+from dataagentx.sql_templates import compile_dimension_query, compile_query
 
 
 @pytest.fixture
@@ -147,4 +147,47 @@ def test_category_requires_r0_horizon_and_registered_category_branch(authorized_
             investigate_category({"template_id": "cohort_by_dimension", "scope_hash": scope.scope_hash,
                                   "dimension": dimension}, scope=scope, authorization=auth, connect=connect)
         assert failure.value.code == code
+    connect.assert_not_called()
+
+
+@pytest.mark.parametrize(("dimension", "catalog", "order_key"), (
+    ("category", "categories", "product_id"),
+    ("region", "regions", "region_id"),
+    ("channel", "channels", "channel_id"),
+))
+def test_registered_dimension_templates_share_payment_and_refund_scope(authorized_scope, dimension, catalog, order_key):
+    auth, payload, original = authorized_scope
+    scope = freeze_scope(payload | {"dimensions": [dimension]}, authorization=auth,
+                         domain_id=original.domain_id, snapshot_id=original.snapshot_id)
+    request = {"template_id": "cohort_by_dimension", "dimension": dimension, "scope_hash": scope.scope_hash}
+    totals = compile_query(build_query_spec({"template_id": "cohort_totals", "scope_hash": scope.scope_hash},
+                                            scope=scope, authorization=auth))
+    grouped = compile_dimension_query(build_query_spec(request, scope=scope, authorization=auth))
+    assert grouped.parameters == totals.parameters
+    assert grouped.snapshot_check == totals.snapshot_check
+    assert f'LEFT JOIN "domain_a_views".{catalog} AS d' in grouped.statement
+    assert f"(o.domain_id, o.snapshot_id, o.{order_key})" in grouped.statement
+    assert "(r.domain_id, r.snapshot_id, r.order_id)" in grouped.statement
+    assert "%(region_id)s" in grouped.statement
+    assert "o.paid_at >= w.start_at AND o.paid_at < w.end_at" in grouped.statement
+
+
+@pytest.mark.parametrize("dimension", ("product", "region_id", None, ["region", "channel"]))
+def test_dimension_entry_rejects_unregistered_or_multiple_dimensions(authorized_scope, dimension):
+    auth, _, scope = authorized_scope
+    connect = Mock()
+    request = {"template_id": "cohort_by_dimension", "dimension": dimension, "scope_hash": scope.scope_hash}
+    with pytest.raises(BoundaryError) as failure:
+        investigate_dimension(request, scope=scope, authorization=auth, connect=connect)
+    assert failure.value.status_code == 400
+    connect.assert_not_called()
+
+
+def test_registered_dimension_still_requires_membership_in_frozen_scope(authorized_scope):
+    auth, _, scope = authorized_scope
+    connect = Mock()
+    request = {"template_id": "cohort_by_dimension", "dimension": "channel", "scope_hash": scope.scope_hash}
+    with pytest.raises(BoundaryError) as failure:
+        investigate_dimension(request, scope=scope, authorization=auth, connect=connect)
+    assert failure.value.status_code == 400
     connect.assert_not_called()

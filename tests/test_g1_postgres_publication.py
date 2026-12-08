@@ -11,7 +11,7 @@ from uuid import uuid4
 
 import pytest
 
-from dataagentx.cohort_investigation import investigate_category, investigate_totals
+from dataagentx.cohort_investigation import CategoryTotal, investigate_category, investigate_dimension, investigate_totals
 from dataagentx.quality_query import query_quality_summary
 from dataagentx.scope import AuthorizationContext, BoundaryError, DatabaseTarget, SnapshotAccess, freeze_scope
 
@@ -44,7 +44,7 @@ def install_control(admin):
     installed = []
 
     def install(path, *, side="a", variant=None, normalized=None, drop_raw_relation=None, context_changes=None,
-                raw_change=None, snapshot_id=None, catalog_rule_version="r0-test-rules"):
+                raw_change=None, input_change=None, snapshot_id=None, catalog_rule_version="r0-test-rules"):
         fixture_bytes = path.read_bytes()
         fixture = json.loads(fixture_bytes)
         data = fixture["input"]
@@ -60,6 +60,8 @@ def install_control(admin):
                 target[field] = value
         if context_changes:
             data["context"].update(context_changes)
+        if input_change is not None:
+            input_change(data)
         clean_input = deepcopy(data) if normalized is None else normalized(deepcopy(data))
         if raw_change:
             raw_change(data)
@@ -358,21 +360,36 @@ def test_mismatched_quality_profile_cannot_release(install_control, monkeypatch)
     assert (result.outcome, result.quality, result.comparison) == ("insufficient_evidence", None, None)
 
 
+def dimension_request(scope, dimension):
+    return {**request_for(scope, "cohort_by_dimension"), "dimension": dimension}
+
+
 def category_request(scope):
-    return {**request_for(scope, "cohort_by_dimension"), "dimension": "category"}
+    return dimension_request(scope, "category")
 
 
-def assert_category_oracle(result, expected):
+def assert_dimension_oracle(result, expected, dimension):
     assert_comparison(result, expected)
     assert not result.quality.issues
-    expected_rows = [row for row in expected["aggregate_rows"] if row["dimension_id"] == "category"]
+    expected_rows = [row for row in expected["aggregate_rows"] if row["dimension_id"] == dimension]
     assert [
         (row.window_index, row.dimension_id, row.group_id, row.group_label,
-         row.paid_orders, row.refunded_orders, row.candidate_rate) for row in result.category_rows
+         row.paid_orders, row.refunded_orders, row.candidate_rate) for row in result.dimension_rows
     ] == [
         (row["window_index"], row["dimension_id"], row["group_id"], row["group_label"],
          row["paid_orders"], row["refunded_orders"], Fraction(row["rate"])) for row in expected_rows
     ]
+    for total in (result.comparison.baseline, result.comparison.current):
+        rows = [row for row in result.dimension_rows if row.window_index == total.window_index]
+        assert (sum(row.paid_orders for row in rows), sum(row.refunded_orders for row in rows)) == (
+            total.paid_orders, total.refunded_orders,
+        )
+
+
+def assert_category_oracle(result, expected):
+    assert_dimension_oracle(result, expected, "category")
+    assert result.dimension_rows == result.category_rows
+    assert all(type(row) is CategoryTotal for row in result.category_rows)
 
 
 @pytest.mark.parametrize("name", ("08_category_entry_exit.json", "09_unknown_category_preserved.json"))
@@ -380,6 +397,7 @@ def test_category_groups_match_frozen_oracle(install_control, name):
     auth, scope, expected = install_control(FIXTURES / name, context_changes={"dimensions": ["category"]})
     result = investigate_category(category_request(scope), authorization=auth, scope=scope)
     assert_category_oracle(result, expected)
+    assert investigate_dimension(category_request(scope), authorization=auth, scope=scope) == result
 
 
 def test_category_complete_joins_isolate_same_ids_across_domains_and_snapshots(install_control):
@@ -417,3 +435,118 @@ def test_category_single_region_shares_total_filter_and_blocks_if_empty(install_
     result = investigate_category(category_request(scope), authorization=auth, scope=scope)
     assert_comparison(result, expected)
     assert result.category_rows == ()
+
+
+CHANNEL_FIXTURE = FIXTURES / "11_single_region_channel_grouping.json"
+REGION_ORACLE = ROOT / "reference/manual_checks/G0_M01_region_expected.json"
+
+
+@pytest.mark.parametrize(("case_id", "selected"), (("RG01.W", ["region_northwest"]), ("RG02.A", [])))
+def test_region_grouping_matches_frozen_totals_and_groups(install_control, case_id, selected):
+    oracle = json.loads(REGION_ORACLE.read_bytes())
+    expected = oracle["cases"][case_id]["expected"]
+    auth, scope, _ = install_control(CHANNEL_FIXTURE, context_changes={
+        "filters": {"region_ids": selected}, "dimensions": ["region"],
+    })
+    result = investigate_dimension(dimension_request(scope, "region"), authorization=auth, scope=scope)
+    assert_dimension_oracle(result, expected, "region")
+    assert result.category_rows == ()
+
+
+def test_all_region_channel_grouping_matches_frozen_counterexample(install_control):
+    auth, scope, expected = install_control(CHANNEL_FIXTURE, context_changes={
+        "filters": {"region_ids": []}, "dimensions": ["channel"],
+    })
+    result = investigate_dimension(dimension_request(scope, "channel"), authorization=auth, scope=scope)
+    oracle = json.loads(REGION_ORACLE.read_bytes())
+    assert_comparison(result, oracle["cases"]["RG02.A"]["expected"])
+    names = {row["channel_id"]: row["label"]
+             for row in json.loads(CHANNEL_FIXTURE.read_bytes())["input"]["dimensions"]["channels"]}
+    frozen_groups = expected["unfiltered_counterexample"]["group_metrics"]
+    assert {
+        (row.window_index, row.group_id): (row.group_label, row.paid_orders, row.refunded_orders, row.candidate_rate)
+        for row in result.dimension_rows
+    } == {
+        (index, key): (names[key], row["N"], row["U"], Fraction(row["rate_fraction"]))
+        for index, window in enumerate(("baseline", "current"))
+        for key, row in frozen_groups[window].items()
+    }
+
+
+@pytest.mark.parametrize("dimension", ("region", "channel"))
+def test_region_and_channel_join_keys_ignore_other_snapshots_and_domains(install_control, dimension):
+    fixture = json.loads(CHANNEL_FIXTURE.read_bytes())
+    if dimension == "region":
+        oracle = json.loads(REGION_ORACLE.read_bytes())
+        expected = oracle["cases"]["RG01.W"]["expected"]
+    else:
+        expected = fixture["expected"]
+    selection = {"dimensions": [dimension]}
+
+    def relabel_catalog(data):
+        for row in data["dimensions"][f"{dimension}s"]:
+            row["label"] = "另一快照的展示名"
+
+    auth, scope, _ = install_control(CHANNEL_FIXTURE, context_changes=selection)
+    other_auth, other_scope, _ = install_control(
+        CHANNEL_FIXTURE, side="b", snapshot_id=scope.snapshot_id, context_changes=selection,
+        input_change=relabel_catalog,
+    )
+    install_control(CHANNEL_FIXTURE, context_changes=selection, input_change=relabel_catalog)
+
+    result = investigate_dimension(dimension_request(scope, dimension), authorization=auth, scope=scope)
+    assert_dimension_oracle(result, expected, dimension)
+    other = investigate_dimension(dimension_request(other_scope, dimension), authorization=other_auth, scope=other_scope)
+    assert_comparison(other, expected)
+    assert other.dimension_rows and {row.group_label for row in other.dimension_rows} == {"另一快照的展示名"}
+    with pytest.raises(BoundaryError) as failure:
+        investigate_dimension(dimension_request(other_scope, dimension), authorization=auth, scope=other_scope)
+    assert failure.value.status_code == 403
+
+
+@pytest.mark.parametrize("dimension", ("region", "channel"))
+def test_registered_group_keeps_id_without_display_name(install_control, dimension):
+    from reference.channel_cohort import calculate_channel_reference
+    from reference.region_cohort import calculate_region_reference
+
+    def remove_label(data):
+        data["dimensions"][f"{dimension}s"][0]["label"] = None
+
+    input_data = json.loads(CHANNEL_FIXTURE.read_bytes())["input"]
+    remove_label(input_data)
+    calculate = calculate_region_reference if dimension == "region" else calculate_channel_reference
+    auth, scope, _ = install_control(CHANNEL_FIXTURE, context_changes={"dimensions": [dimension]},
+                                     input_change=remove_label)
+    result = investigate_dimension(dimension_request(scope, dimension), authorization=auth, scope=scope)
+    assert_dimension_oracle(result, calculate(input_data), dimension)
+    assert any(row.group_label is None and row.group_id != "__unknown__" for row in result.dimension_rows)
+
+
+@pytest.mark.parametrize("dimension", ("region", "channel"))
+def test_noncatalog_order_dimension_is_retained_in_unknown_group(install_control, dimension):
+    def change_order(data):
+        order, = [row for row in data["orders"] if row["order_id"] == "K11-S-C-A1"]
+        order[f"{dimension}_id"] = "unregistered_control"
+
+    auth, scope, _ = install_control(CHANNEL_FIXTURE, context_changes={
+        "dimensions": [dimension], "filters": {"region_ids": []},
+    }, input_change=change_order)
+    result = investigate_dimension(dimension_request(scope, dimension), authorization=auth, scope=scope)
+    oracle = json.loads(REGION_ORACLE.read_bytes())
+    assert_comparison(result, oracle["cases"]["RG02.A"]["expected"])
+    unknown, = [row for row in result.dimension_rows if row.group_id == "__unknown__"]
+    assert (unknown.window_index, unknown.group_label, unknown.paid_orders, unknown.refunded_orders) == (1, None, 1, 1)
+    assert not result.quality.issues
+
+
+@pytest.mark.parametrize("dimension", ("region", "channel"))
+def test_quality_block_hides_dimension_rows(install_control, dimension):
+    def drift(data):
+        data["dimensions"][f"{dimension}s"][0]["label"] = "目录不一致"
+        return data
+
+    auth, scope, _ = install_control(CHANNEL_FIXTURE, context_changes={"dimensions": [dimension]}, normalized=drift)
+    result = investigate_dimension(dimension_request(scope, dimension), authorization=auth, scope=scope)
+    assert result.outcome == "blocked_by_quality" and result.comparison is None
+    assert result.dimension_rows == ()
+    assert {issue.code for issue in result.quality.issues} == {"DIMENSION_FACT_MISMATCH"}

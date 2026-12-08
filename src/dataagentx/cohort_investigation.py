@@ -1,7 +1,7 @@
-"""通过 R0 业务准入和已登记 DQ 后发布总体退款率比较。"""
+"""通过 R0 业务准入和已登记 DQ 后发布总体比较及单维度分组。"""
 
-from collections.abc import Mapping
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Literal
 
@@ -10,7 +10,7 @@ from .postgres_query import CohortTotal, authorized_cursor, checked_totals, conn
 from .quality_query import QualitySummary, read_quality_summary
 from .query_spec import QuerySpec, build_query_spec, dispatch_query
 from .scope import AuthorizationContext, ScopeSpec
-from .sql_templates import compile_category_query, compile_quality_summary, compile_query
+from .sql_templates import CompiledQuery, compile_category_query, compile_dimension_query, compile_quality_summary, compile_query
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,13 +22,15 @@ class CohortComparison:
 
 
 @dataclass(frozen=True, slots=True)
-class CategoryTotal(CohortTotal):
+class DimensionTotal(CohortTotal):
     group_id: str
     group_label: str | None
+    dimension_id: str
 
-    @property
-    def dimension_id(self) -> Literal["category"]:
-        return "category"
+
+@dataclass(frozen=True, slots=True)
+class CategoryTotal(DimensionTotal):
+    dimension_id: Literal["category"] = field(init=False, default="category")
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,48 +42,64 @@ class CohortInvestigation:
     readiness: CohortReadiness | None = None
     comparison: CohortComparison | None = None
     category_rows: tuple[CategoryTotal, ...] = ()
+    _other_dimension_rows: tuple[DimensionTotal, ...] = field(default=(), repr=False)
+
+    @property
+    def dimension_rows(self) -> tuple[DimensionTotal, ...]:
+        return self.category_rows or self._other_dimension_rows
 
 
-def _checked_category_rows(rows, totals: tuple[CohortTotal, CohortTotal]) -> tuple[CategoryTotal, ...]:
-    groups = tuple(CategoryTotal(*row) for row in rows)
+def _checked_dimension_rows(
+    groups: tuple[DimensionTotal, ...], totals: tuple[CohortTotal, CohortTotal],
+) -> None:
     keys = {(row.window_index, row.group_id) for row in groups}
     if len(keys) != len(groups) or any(
         row.window_index not in (0, 1) or not row.group_id
         or row.paid_orders <= 0 or not 0 <= row.refunded_orders <= row.paid_orders for row in groups
     ):
-        raise ValueError("类别结果的窗口、分组身份或计数无效")
+        raise ValueError("维度结果的窗口、分组身份或计数无效")
     for total in totals:
         window_groups = [row for row in groups if row.window_index == total.window_index]
         if (sum(row.paid_orders for row in window_groups), sum(row.refunded_orders for row in window_groups)) != (
             total.paid_orders, total.refunded_orders,
         ):
-            raise ValueError("类别计数与同口径总体计数不守恒")
-    return groups
+            raise ValueError("分组计数与同口径总体计数不守恒")
 
 
 def investigate_totals(
     request: Mapping, *, scope: ScopeSpec, authorization: AuthorizationContext | None, connect=connect_postgres,
 ) -> CohortInvestigation:
     """以同一只读快照检查质量与可比前提，生成总体比较。"""
-    return _investigate(request, scope=scope, authorization=authorization, connect=connect, category=False)
+    return _investigate(request, scope=scope, authorization=authorization, connect=connect)
 
 
 def investigate_category(
     request: Mapping, *, scope: ScopeSpec, authorization: AuthorizationContext | None, connect=connect_postgres,
 ) -> CohortInvestigation:
     """使用已授权的类别 QuerySpec 发布类别行及同口径总体比较。"""
-    return _investigate(request, scope=scope, authorization=authorization, connect=connect, category=True)
+    return _investigate(request, scope=scope, authorization=authorization, connect=connect,
+                        compile_grouping=compile_category_query)
 
 
-def _investigate(request, *, scope, authorization, connect, category) -> CohortInvestigation:
+def investigate_dimension(
+    request: Mapping, *, scope: ScopeSpec, authorization: AuthorizationContext | None, connect=connect_postgres,
+) -> CohortInvestigation:
+    """发布受信 QuerySpec 选定的单维度分组及同口径总体比较。"""
+    return _investigate(request, scope=scope, authorization=authorization, connect=connect,
+                        compile_grouping=compile_dimension_query)
+
+
+def _investigate(
+    request, *, scope, authorization, connect, compile_grouping: Callable[[QuerySpec], CompiledQuery] | None = None,
+) -> CohortInvestigation:
     def execute(spec: QuerySpec) -> CohortInvestigation:
         check_r0_scope(scope)
         scope_hash = spec.scope_hash
-        category_query = compile_category_query(spec) if category else None
+        grouping_query = compile_grouping(spec) if compile_grouping is not None else None
         totals_spec = build_query_spec(
             {"template_id": "cohort_totals", "scope_hash": scope_hash},
             scope=scope, authorization=authorization,
-        ) if category else spec
+        ) if grouping_query is not None else spec
         totals_query = compile_query(totals_spec, with_latest_payment=True)
         quality_spec = build_query_spec(
             {"template_id": "registered_quality_summary", "scope_hash": scope_hash},
@@ -112,10 +130,18 @@ def _investigate(request, *, scope, authorization, connect, category) -> CohortI
             assert baseline_rate is not None and current_rate is not None
             change = current_rate - baseline_rate
             comparison = CohortComparison(baseline, current, change, change / baseline_rate if baseline_rate else None)
-            groups = ()
-            if category_query is not None:
-                cursor.execute(category_query.statement, category_query.parameters)
-                groups = _checked_category_rows(cursor.fetchall(), (baseline, current))
-            return CohortInvestigation(scope_hash, "ready", (), quality, readiness, comparison, groups)
+            category_rows = ()
+            other_rows = ()
+            if grouping_query is not None:
+                cursor.execute(grouping_query.statement, grouping_query.parameters)
+                group_rows = cursor.fetchall()
+                if spec.dimension == "category":
+                    category_rows = tuple(CategoryTotal(*row) for row in group_rows)
+                else:
+                    other_rows = tuple(DimensionTotal(*row, dimension_id=spec.dimension) for row in group_rows)
+                _checked_dimension_rows(category_rows or other_rows, (baseline, current))
+            return CohortInvestigation(
+                scope_hash, "ready", (), quality, readiness, comparison, category_rows, other_rows,
+            )
 
     return dispatch_query(request, scope=scope, authorization=authorization, execute=execute)

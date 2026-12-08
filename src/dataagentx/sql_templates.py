@@ -41,24 +41,34 @@ GROUP BY w.window_index
 ORDER BY w.window_index
 """.strip()
 
-_CATEGORY = """
+_GROUPED = """
 WITH {windows}, counts AS (
     SELECT w.window_index, o.domain_id, o.snapshot_id,
-           coalesce(p.category_id, '__unknown__') AS group_id,
+           coalesce({group_key}, '__unknown__') AS group_id,
            count(*) AS paid_orders, count(*) FILTER (WHERE {refund}) AS refunded_orders
     FROM windows AS w
-    JOIN {payment}
-    JOIN {schema}.products AS p ON (p.domain_id, p.snapshot_id, p.product_id) =
-                                    (o.domain_id, o.snapshot_id, o.product_id)
-    GROUP BY w.window_index, o.domain_id, o.snapshot_id, coalesce(p.category_id, '__unknown__')
+    JOIN {payment}{group_join}
+    GROUP BY w.window_index, o.domain_id, o.snapshot_id, group_id
 )
 SELECT c.window_index, c.paid_orders, c.refunded_orders, c.group_id, d.label
 FROM counts AS c
-LEFT JOIN {schema}.categories AS d
-       ON (d.domain_id, d.snapshot_id, d.category_id) = (c.domain_id, c.snapshot_id, c.group_id)
+LEFT JOIN {schema}.{catalog} AS d
+       ON (d.domain_id, d.snapshot_id, d.{catalog_key}) = (c.domain_id, c.snapshot_id, c.group_id)
       AND c.group_id <> '__unknown__'
 ORDER BY c.window_index, c.group_id COLLATE "C"
 """.strip()
+
+_GROUPING = {
+    "category": ("p.category_id", "categories", "category_id", """
+    JOIN {schema}.products AS p
+      ON (p.domain_id, p.snapshot_id, p.product_id) = (o.domain_id, o.snapshot_id, o.product_id)"""),
+    "region": ("g.region_id", "regions", "region_id", """
+    LEFT JOIN {schema}.regions AS g
+      ON (g.domain_id, g.snapshot_id, g.region_id) = (o.domain_id, o.snapshot_id, o.region_id)"""),
+    "channel": ("g.channel_id", "channels", "channel_id", """
+    LEFT JOIN {schema}.channels AS g
+      ON (g.domain_id, g.snapshot_id, g.channel_id) = (o.domain_id, o.snapshot_id, o.channel_id)"""),
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,14 +94,14 @@ def _snapshot_check(schema: str) -> str:
     )
 
 
-def _compile_cohort(spec: QuerySpec, schema: str, template: str, *, with_latest_payment=False) -> CompiledQuery:
+def _compile_cohort(spec: QuerySpec, schema: str, template: str, **fragments: str) -> CompiledQuery:
     scope = spec.scope
     baseline, current = scope.windows
     return CompiledQuery(
         statement=template.format(
             schema=schema, windows=_WINDOWS, refund=_QUALIFYING_REFUND.format(schema=schema),
             payment=_PAYMENT_JOIN.format(schema=schema),
-            latest_payment=",\n       max(o.paid_at) AS latest_payment" if with_latest_payment else "",
+            **fragments,
         ),
         snapshot_check=_snapshot_check(schema),
         parameters={
@@ -113,14 +123,29 @@ def compile_query(spec: QuerySpec, *, with_latest_payment: bool = False) -> Comp
     schema = _authorized_schema(spec)
     if spec.template_id != "cohort_totals":
         raise BoundaryError(400, "UNSUPPORTED_TEMPLATE", "该入口仅执行总体队列模板", "template_id")
-    return _compile_cohort(spec, schema, _TOTALS, with_latest_payment=with_latest_payment)
+    return _compile_cohort(spec, schema, _TOTALS, latest_payment=(
+        ",\n       max(o.paid_at) AS latest_payment" if with_latest_payment else ""
+    ))
+
+
+def compile_dimension_query(spec: QuerySpec) -> CompiledQuery:
+    schema = _authorized_schema(spec)
+    grouping = _GROUPING.get(spec.dimension)
+    if spec.template_id != "cohort_by_dimension" or grouping is None:
+        raise BoundaryError(400, "UNSUPPORTED_TEMPLATE", "该入口仅执行已登记的单维度分组模板", "dimension")
+    group_key, catalog, catalog_key, group_join = grouping
+    return _compile_cohort(
+        spec, schema, _GROUPED, group_key=group_key, catalog=catalog, catalog_key=catalog_key,
+        group_join=group_join.format(schema=schema),
+    )
 
 
 def compile_category_query(spec: QuerySpec) -> CompiledQuery:
-    schema = _authorized_schema(spec)
+    if type(spec) is not QuerySpec:
+        raise invalid("需要可信 QuerySpec", "query_spec")
     if (spec.template_id, spec.dimension) != ("cohort_by_dimension", "category"):
         raise BoundaryError(400, "UNSUPPORTED_TEMPLATE", "该入口仅执行类别分组模板", "dimension")
-    return _compile_cohort(spec, schema, _CATEGORY)
+    return compile_dimension_query(spec)
 
 
 def compile_quality_summary(spec: QuerySpec) -> CompiledQuery:

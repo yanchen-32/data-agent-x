@@ -1,0 +1,76 @@
+G1-04c 通用单维度查询、真实 PostgreSQL 回归与阶段门盘点
+日期 2026-12-08（Asia/Shanghai）
+基线 01bb42f，沿用类别查询、维度 DQ 与授权事务。
+
+冻结契约核对
+- SRS §4.1.1、DD02 §2、指标目录。filters.region_ids=[] 表示已授权全域，单元素表示一个已
+  注册且获授权的地区。省略仅在服务端登记全域默认且权限允许时合法。多地区、地区名称作
+  原始 ID、未登记或越权 ID 均按结构和授权契约处置。未知组 __unknown__ 不可作为过滤 ID。
+- DD02 §2–3、指标目录、对象 Schema 的 AggregateRow。一次查询只选一个已登记维度
+  category、region 或 channel，并须属于冻结 Scope。组身份使用 (dimension_id, group_id)，
+  window_index 标记窗口，group_label 仅作展示。过滤、有效支付和半开窗先于聚合，同单
+  成功退款按完整订单键 EXISTS 去重。
+- category 由订单通过域、快照和 product_id 关联至产品的 category_id。合法产品无类别时
+  进入 __unknown__，已有类别 ID 可在展示名缺失时保留。关键产品关联缺失触发 DQ。
+- region 和 channel 分别使用订单的 region_id 和 channel_id，通过域、快照和对应 ID 查询
+  本域目录。已登记 ID 缺展示名时保留 ID，合法的未登记维度值进入 __unknown__，其 N/U
+  仍计入总体。渠道的独立 G0 参考函数仅覆盖已登记的渠道输入，渠道未知组用独立单订单
+  控制核对。三维均以冻结契约处理未知值，运行时输入不能更改目录或质量规则。
+
+源文件
+- docs/engineering/01_需求基线/DataAgentX_SRS_v1.2.md §4.1.1、§9.3
+- docs/engineering/04_详细设计与实现准备/DataAgentX_DD02_指标数据与SQL工具_v1.2.md §1–4
+- docs/engineering/02_总体设计与方案验证/DataAgentX_指标目录与数据契约_v1.2.md
+- docs/engineering/06_评测与验收/DataAgentX_DD06_评测与验收设计_v1.2.1.md §4
+
+实现与验收
+- 受信 QuerySpec 只在服务端固定表列映射中选择。未登记、多维及不在当前 Scope 中的维度
+  被拒绝。既有类别入口、CategoryTotal 和 category_rows 与通用入口的类别结果一致。
+- RG01.W 单地区 N/U 为 3/1、4/3，RG02.A 全域 N/U 为 5/2、6/4。地区组行逐项匹配 M01
+  冻结 Oracle。A3-11 单地区渠道组行及全域反例逐项匹配冻结预期，包括分窗率。
+- 地区、渠道缺展示名时按独立参考函数核对，已登记组 ID 保留。未登记值的合成对照将
+  一笔当前窗的有效退款订单归入未知组，该组 N=1、U=1，两个窗口的总体均未受影响。
+- 在本域另一快照和另一域同 ID 快照装载同局部目录键、不同展示名，两个运行角色各取
+  本域本快照展示名。组计数与总体逐窗守恒。越权请求 403，目录漂移触发质量阻断，
+  同时不发布总体比较或分组结果。类别与既有总体基线继续通过。
+
+执行
+隔离 PostgreSQL 16.15、psycopg2 2.9.2。按既有 G1-04c 回归先装载 G1-01 M02 输入、
+G1-02 权限与收尾 SQL、g1_registered_quality.sql 和候选聚合 Fixture，再启用真实 A/B 连接。
+$ DAX_G104_TEST=1 DAX_G104_R0_TEST=1 python -B -m pytest -q --tb=short -o addopts= -p no:cacheprovider tests/test_g1_postgres_publication.py tests/test_g1_postgres_totals.py tests/test_r0_business_admission.py tests/test_sql_templates.py
+79 passed in 2.22s
+$ DAX_G104_TEST=1 DAX_G104_R0_TEST=1 python -B -m pytest -q --tb=short -o addopts= -p no:cacheprovider
+421 passed in 3.52s
+$ python -B scripts/load_m02_business.py --verify-only
+M02-A staged 11 条、M02-B staged 14 条。临时对照及测试库已清理。
+$ python -I -B reference/regression_checks/check_g0_development_manifest.py
+89 个文件、11 个主例、65 个控制变体、1 个衍生 Oracle 核验通过。上述命令均以 0 退出。
+
+阶段门剩余条件
+- T02。真实 PG 已覆盖单地区三维、全域地区和渠道、跨域与跨快照同键、同名分组、未知组
+  及选错维度拒绝。尚缺正式 ≥40 个标注选择样本、≥90% 的分层评分和合法完成/误拒独立统计，
+  以及按完整矩阵逐项登记真实执行硬例。仍需绑定 UTC/offset 等价和分组结果超限等运行证据。
+- T03。现有真实 PG 有重复、关键时间、孤立退款、目录漂移、空窗及成熟/水位不足等控制。
+  尚缺 ≥24 个冻结质量案例的逐例处置清单、联接膨胀及延迟/恢复端到端证据，以及阻断或修复
+  与调查终态的绑定。应用层返回值只核验到比较和组行发布边界。
+- QueryEvidence。当前可返回内存中的 Scope 哈希、快照、DQ 摘要和分组结果。尚缺持久化
+  task/call 关联、模板/指标/策略版本、执行 SQL 指纹、安全参数摘要、DQ 证据引用、结果列型、
+  行数和耗时。DD02 §4 的 1001 行限额探针、truncated 语义、剩余预算超时及取消生命周期
+  尚待集成。T02/T03 及上游发布门保持待验收。
+
+变更与冻结来源 SHA-256
+834e7c05ada7bb698bcd2ebad110ad70be6679f9abf2b9cb904857fe7ef5bbd7  src/dataagentx/cohort_investigation.py
+4429904f99a513132b27be3f5952fd531eb95e77135ee0cb9bcd6f016c204fc9  src/dataagentx/sql_templates.py
+4485f1df23fbc55718fca28bec482d6dfab6c4ee2c3c6b3b27b1447b5bb711b0  tests/test_g1_postgres_publication.py
+1057819c4a82e3ec65efa41a65daf5ec63be66c9da13e96e2fad277521c625e0  tests/test_sql_templates.py
+d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8  tests/fixtures/order_boundaries/11_single_region_channel_grouping.json
+50bca606d29077276d7a5d39c0c55dc0fbd57cfa5a0ff836db953bd9e301b1ce  reference/manual_checks/G0_M01_region_expected.json
+c0e82fc22fb028235f249d524e516920b733636f7ad22ecbb53d7a7b6e811a7e  reference/manual_checks/A3-11_expected.json
+8440318ebaea1565dc02fd9096e09cbe23e10f0c961dad4762ea74d605fc7950  docs/engineering/01_需求基线/DataAgentX_SRS_v1.2.md
+51b2d179259c7e6d077491d319bf5da7b0f477c817d55db90dcb10861c0a2bce  docs/engineering/02_总体设计与方案验证/DataAgentX_指标目录与数据契约_v1.2.md
+3c5452e0121db488da05686bdbda8d8ec38dc4107ed71837862943e518fc83b0  docs/engineering/04_详细设计与实现准备/DataAgentX_DD02_指标数据与SQL工具_v1.2.md
+
+公开候选复验
+基于公开提交 01bb42f，在独立工作树与隔离 PostgreSQL 16.15 实例使用上述命令复验。
+专项 79 passed in 2.13s，全量 416 passed in 3.91s，退出码均为 0。
+G0 完整性检查通过，两域原始快照仍为 staged，行数分别为 11 和 14。
