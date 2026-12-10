@@ -7,6 +7,9 @@ from .query_spec import QuerySpec
 from .scope import BoundaryError, invalid
 
 
+MAX_RESULT_ROWS = 1000
+RESULT_PROBE_ROWS = MAX_RESULT_ROWS + 1
+
 _WINDOWS = """windows(window_index, start_at, end_at) AS (
     VALUES
         (0, %(baseline_start)s::timestamptz, %(baseline_end)s::timestamptz),
@@ -76,6 +79,7 @@ class CompiledQuery:
     statement: str
     snapshot_check: str
     parameters: dict[str, str | int | None]
+    template_version: str
 
 
 def _authorized_schema(spec: QuerySpec) -> str:
@@ -102,7 +106,7 @@ def _compile_cohort(spec: QuerySpec, schema: str, template: str, **fragments: st
             schema=schema, windows=_WINDOWS, refund=_QUALIFYING_REFUND.format(schema=schema),
             payment=_PAYMENT_JOIN.format(schema=schema),
             **fragments,
-        ),
+        ) + f"\nLIMIT {RESULT_PROBE_ROWS}",
         snapshot_check=_snapshot_check(schema),
         parameters={
             "domain_id": scope.domain_id,
@@ -115,6 +119,7 @@ def _compile_cohort(spec: QuerySpec, schema: str, template: str, **fragments: st
             "as_of": scope.as_of,
             "horizon_seconds": scope.horizon_seconds,
         },
+        template_version=f"{spec.template_id}-r0-v2",
     )
 
 
@@ -160,4 +165,5 @@ def compile_quality_summary(spec: QuerySpec) -> CompiledQuery:
         ),
         snapshot_check=_snapshot_check(schema),
         parameters={"domain_id": spec.scope.domain_id, "snapshot_id": spec.scope.snapshot_id},
+        template_version="registered_quality_summary-r0-v1",
     )

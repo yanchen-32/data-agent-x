@@ -138,8 +138,14 @@ M02 回归使用两域冻结输入构造独立授权上下文。替身执行器�
 
 质量规则覆盖重复业务键、域快照混入、必需时间、孤立和支付前退款及关键产品关联。覆盖校验要求有原始数据、各关系行数一致、订单及退款事实逐行相符。产品类别映射及类别、地区、渠道目录按完整键、来源 ID 和字段值逐行核验，行数相同而字段不同仍触发阻断。产品类别为空可进入 `__unknown__`。合法类别 ID 的展示资料缺失允许保留 ID，展示名为空。[G1-04c 维度质量回归](../reference/regression_checks/G1_04c_category_publication.txt)
 
-`investigate_totals()` 校验 R0 的固定 604800 秒观察期，复用已授权的全域或单地区过滤，并在同一只读事务先读取质量摘要。关键异常返回 `blocked_by_quality`，质量证据缺失或不完整返回 `insufficient_evidence`。质量通过后，用同一总体 SQL 取候选计数及各窗最晚有效支付。成熟期和退款水位须达到该订单观察期的截止时刻，支付水位须覆盖两个窗口末端。任一不足或空窗均返回 `insufficient_evidence`，并保留相应原因。仅 `ready` 时返回两窗 N/U/率及绝对、相对变化，基期率为零时相对变化为空。调查 HTTP 路由、正式 QueryEvidence 和运行时剩余预算仍待集成。[业务准入](../src/dataagentx/business_admission.py) · [受控发布](../src/dataagentx/cohort_investigation.py) · [发布控制回归](../reference/regression_checks/G1_04_postgres_r0_publication.txt)
+`investigate_totals()` 校验 R0 的固定 604800 秒观察期，复用已授权的全域或单地区过滤，并在同一只读事务先读取质量摘要。关键异常返回 `blocked_by_quality`，质量证据缺失或不完整返回 `insufficient_evidence`。质量通过后，用同一总体 SQL 取候选计数及各窗最晚有效支付。成熟期和退款水位须达到该订单观察期的截止时刻，支付水位须覆盖两个窗口末端。任一不足或空窗均返回 `insufficient_evidence`，并保留相应原因。仅 `ready` 时返回两窗 N/U/率及绝对、相对变化，基期率为零时相对变化为空。调查 HTTP 路由、证据持久化和运行时剩余预算仍待集成。[业务准入](../src/dataagentx/business_admission.py) · [受控发布](../src/dataagentx/cohort_investigation.py) · [发布控制回归](../reference/regression_checks/G1_04_postgres_r0_publication.txt)
 
 `investigate_dimension()` 接受 `cohort_by_dimension` 的 `category`、`region`、`channel`，一次执行 Scope 已登记的单个维度。三个分支复用总体的域、快照、地区过滤、支付窗及退款判定，并在同一只读授权事务内先通过 R0 准入和 DQ。类别用完整订单产品键取得 `category_id`，地区和渠道用订单对应 ID 与同域同快照目录匹配。分组身份使用维度和组 ID，展示名缺失时保留合法组 ID。空类别以及未登记的合法地区或渠道归入 `__unknown__`，并通过组行披露其计数。[单维度 SQL](../src/dataagentx/sql_templates.py)
 
 通过窗口内组键唯一及 N/U 分别与总体守恒的校验后，`dimension_rows` 返回分组，`comparison` 返回同口径总体结果。质量阻断或证据不足时分组为空。原有 `investigate_category()`、`CategoryTotal` 与 `category_rows` 继续适用。[分组执行器](../src/dataagentx/cohort_investigation.py) · [真实 PostgreSQL 回归与阶段门盘点](../reference/regression_checks/G1_04c_dimension_publication.txt)
+
+### 聚合结果限额与执行证据
+
+固定总体与分组 SQL 在聚合和排序后应用 `LIMIT 1001`，执行器最多读取 1001 行并至多保留 1000 行。1000 行为完整结果。读到第 1001 行时设置 `truncated=true`，只记录探针和留存行数，调查返回 `insufficient_evidence`，比较及正式组行均不发布。上限以上的精确总行数不在探针中计算。[限额 SQL](../src/dataagentx/sql_templates.py)
+
+受控调查的 `query_evidence` 逐条记录已完成的聚合 SQL，包括 Scope 和快照、水位、模板及指标版本、同事务 DQ 绑定、驱动实际执行文的 SHA-256、绑定参数名及规范摘要、PostgreSQL 列名和类型 OID、探针行数和执行耗时。记录只保留 SQL 与参数的摘要。聚合前 DQ 阻断时集合为空。完成总体探针后若成熟期或水位不满足，保留总体执行证据并沿用证据不足状态。任务、调用和证据 ID 由后续持久化层分配。[执行证据](../src/dataagentx/query_evidence.py) · [字段映射与验收记录](../reference/regression_checks/G1_04d_query_evidence.txt)

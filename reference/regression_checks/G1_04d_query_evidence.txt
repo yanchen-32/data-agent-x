@@ -1,0 +1,77 @@
+G1-04d QueryEvidence 字段映射与 PostgreSQL 限额验收
+日期 2026-12-10（Asia/Shanghai）
+基线 bd4186f
+依据 DD02 §4、SRS §4.4 与 IF02、DD04 证据约束、DD05 v1.2.1 §1–4、冻结对象 Schema v1.2.1。
+
+字段与来源
+冻结 QueryPayload 必填 query_id、template_id、executed_sql_hash、rows、truncated、reused_from。
+冻结 EvidenceEnvelope 的 query 分支必填 schema_version、evidence_id、task_id、domain_id、
+scope_hash、scope_version、source、upstream_ids、complete、content_hash、kind、payload。
+source 沿用 SourceRef 的 source_id、version、content_hash，rows 沿用 AggregateRow，最多 1000 行。
+本轮 QueryEvidence 是执行期内存记录。可序列化核对执行事实，待接入服务端后再组装冻结对象。
+
+字段/字段组                         来源与当前状态
+domain_id、scope_hash、scope_version   已校验 Scope，沿用原 Scope 指纹与版本
+snapshot_id、snapshot_hash、水位       同一只读事务中的授权快照元数据，执行前与 Scope 核对
+snapshot_rule_version                 服务端目录绑定，同事务质量摘要确认规则版本
+metric_id、metric_version              冻结 Scope 及可信指标目录
+template_id、dimension、template_version  已验证 QuerySpec 及 SQL 编译器登记版本
+executed_sql_hash                     psycopg2 cursor.query 的执行字节 SHA-256，原文不进入记录
+parameter_names、parameters_sha256      固定模板绑定键与规范 JSON 摘要，仅保存键名和 SHA-256
+quality_profile_version、quality_checked_snapshot_hash  同一事务已通过的 DQ 摘要与快照绑定
+columns                              psycopg2 cursor.description 的原始列名与 PostgreSQL 类型 OID
+elapsed_ms                           单调时钟测量该 SQL 执行及取行时间，单位为毫秒
+probed_row_count、row_count            探针实际行数、执行器至多保留的行数，截断时总量只知下界
+complete、truncated                   SQL 行集执行状态，来自是否读到第 1001 行
+rows                                 完整时从已有总体/分组结果映射 AggregateRow。正式结果序列化待接入
+schema_version、kind                  组装冻结 Envelope 时取常量 1.2、query
+source                               快照 ID、已绑定规则版本和数据指纹可供 SourceRef 映射，
+                                     持久化来源身份及与调用的绑定仍待接入
+query_id、evidence_id、task_id、call_id   调用登记及 DD05 应用库。当前记录省略这四个字段
+upstream_ids、reused_from、content_hash  持久化质量证据、实际复用关系及最终 Envelope 内容哈希。
+                                     Scope/SQL/参数哈希分别保留各自语义
+
+状态与限制
+- 成功完整。完整聚合并按既有顺序排序后，SQL 最多返回 1001 行。读到不超过 1000 行时
+  complete=true、truncated=false。R0 准入、DQ、总体计数和分组守恒通过后发布。
+- 截断。第 1001 行只用于判断超限。内存探针至多保留前 1000 行，应用返回
+  insufficient_evidence、truncated=true，仅保留执行证据。正式总体比较及组行均为空，
+  贡献分解没有可消费的完整分组。SQL 能执行成功与完整业务比较分别由执行和调查状态表达。
+- 阻断。DQ 在主体聚合前阻断时保留已有质量信息，query_evidence 为空。成熟期、水位
+  或空窗在总体 SQL 后导致不足时，保留实际总体执行记录及阻断原因。权限或执行错误沿用
+  既有异常边界，由事务回滚和关闭连接。
+- 后续缺口。task/call/backend/generation 登记及应用库存储、完整 Envelope、上游 DQ 证据
+  ID、运行策略版本、语义复用关系、读取时重授权和报告引用。DD02 的剩余预算期限与取消
+  生命周期仍开放。此次局部验收未关闭 T02/T03。
+
+真实 PostgreSQL 16.15 回归
+G1-01 M02 装载、G1-02 授权与收尾、G1-04 质量视图和既有候选对照按回归环境初始化。
+在隔离库由 A 域真实运行角色查询三批合成 approved 快照，复用 A3-11 Scope，测试后清理。
+数据组行数 | 探针行数 | 留存行数 | 正式组行数 | truncated | 结果
+1000       | 1000     | 1000     | 1000       | false     | ready
+1001       | 1001     | 1000     | 0          | true      | insufficient_evidence
+1002       | 1001     | 1000     | 0          | true      | insufficient_evidence
+1000 行对照每窗 N=500、U=1，与总体分别守恒。三个对照的 SQL 指纹均与真实驱动 mogrify
+复核值相符，结果列型、模板和 Scope 绑定通过。原有总体、类别、地区、渠道与 DQ 回归通过。
+
+$ DAX_G104_TEST=1 DAX_G104_R0_TEST=1 python -B -m pytest -q --tb=short -o addopts= -p no:cacheprovider tests/test_g1_postgres_publication.py tests/test_g1_postgres_totals.py tests/test_r0_business_admission.py tests/test_sql_templates.py
+84 passed in 11.46s
+$ DAX_G104_TEST=1 DAX_G104_R0_TEST=1 python -B -m pytest -q --tb=short -o addopts= -p no:cacheprovider
+426 passed in 12.11s
+$ python -B scripts/load_m02_business.py --verify-only
+M02-A staged 11 条、M02-B staged 14 条。
+$ python -I -B reference/regression_checks/check_g0_development_manifest.py
+89 个文件、11 个主例、65 个控制变体、1 个衍生 Oracle 核验通过。以上命令均以 0 退出。
+
+变更 SHA-256
+c012677abec3a0d76630469cdf95f1918aa627d192336337d505e69618759eb4  src/dataagentx/cohort_investigation.py
+5986a2dc201bb72e446ec4863d6f3ee5161ec0999bde5ee666ac3a4464f04649  src/dataagentx/postgres_query.py
+5e728a5eeec7ffb4cce1298835c8cb6869c9dacbbd31094f3d0251d5f35c1293  src/dataagentx/query_evidence.py
+a87d3161bcaff023f7fb31b0279f0222633a31873ab1bac74075c76975f1815d  src/dataagentx/sql_templates.py
+2bfcd8aa5931218feafbb23543fe1403b7f52a69f66e29e57e0bdd60cfce1e71  tests/test_g1_postgres_publication.py
+68bbcd8f661c5abcddd97cf454ab45eb68b651cfd73e91d2fcef8c08394f177e  tests/test_sql_templates.py
+
+公开候选复验
+基于公开提交 bd4186f，在独立工作树与隔离 PostgreSQL 16.15 实例使用上述命令复验。
+专项 84 passed in 11.51s，全量 421 passed in 12.82s，退出码均为 0。
+G0 完整性检查通过，两域原始快照仍为 staged，行数分别为 11 和 14。

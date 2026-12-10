@@ -1,10 +1,14 @@
 from dataclasses import replace
+from hashlib import sha256
+import json
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
 
 from dataagentx.cohort_investigation import investigate_category, investigate_dimension, investigate_totals
 from dataagentx.postgres_query import CohortTotal, execute_postgres
+from dataagentx.query_evidence import execute_aggregate
 from dataagentx.query_spec import build_query_spec
 from dataagentx.scope import (
     REFUND_RATE_METRIC, AuthorizationContext, BoundaryError, DatabaseTarget, SnapshotAccess, freeze_scope,
@@ -191,3 +195,36 @@ def test_registered_dimension_still_requires_membership_in_frozen_scope(authoriz
         investigate_dimension(request, scope=scope, authorization=auth, connect=connect)
     assert failure.value.status_code == 400
     connect.assert_not_called()
+
+
+@pytest.mark.parametrize(("probed", "truncated"), ((1000, False), (1001, True)))
+def test_sql_probe_and_evidence_use_driver_metadata(authorized_scope, probed, truncated):
+    auth, _, scope = authorized_scope
+    request = {"template_id": "cohort_by_dimension", "dimension": "category", "scope_hash": scope.scope_hash}
+    spec = build_query_spec(request, scope=scope, authorization=auth)
+    compiled = compile_dimension_query(spec)
+    executed_sql = b"driver statement with bound values"
+    cursor = Mock()
+    cursor.query = executed_sql
+    cursor.description = [SimpleNamespace(name="paid_orders", type_code=20)]
+    cursor.fetchmany.return_value = [(i,) for i in range(probed)]
+
+    rows, evidence = execute_aggregate(cursor, spec, compiled, quality_profile_version="dq-test")
+
+    cursor.execute.assert_called_once_with(compiled.statement, compiled.parameters)
+    cursor.fetchmany.assert_called_once_with(1001)
+    assert compiled.statement.endswith('ORDER BY c.window_index, c.group_id COLLATE "C"\nLIMIT 1001')
+    assert evidence.probed_row_count == probed
+    assert len(rows) == evidence.row_count == 1000
+    assert evidence.truncated is truncated and evidence.complete is not truncated
+    assert evidence.executed_sql_hash == sha256(executed_sql).hexdigest()
+    assert evidence.parameter_names == tuple(sorted(compiled.parameters))
+    canonical = json.dumps(compiled.parameters, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
+    assert evidence.parameters_sha256 == sha256(canonical).hexdigest()
+    assert evidence.quality_checked_snapshot_hash == scope.snapshot_hash
+    assert evidence.elapsed_ms >= 0
+    record = evidence.as_record()
+    assert record["columns"] == ({"name": "paid_orders", "postgres_type_oid": 20},)
+    assert "region_value" not in json.dumps(record)
+    assert "driver statement with bound values" not in json.dumps(record)
+    assert not {"task_id", "call_id", "query_id", "evidence_id"} & record.keys()

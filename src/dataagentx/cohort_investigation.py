@@ -8,6 +8,7 @@ from typing import Literal
 from .business_admission import CohortReadiness, check_r0_scope, check_readiness
 from .postgres_query import CohortTotal, authorized_cursor, checked_totals, connect_postgres
 from .quality_query import QualitySummary, read_quality_summary
+from .query_evidence import QueryEvidence, execute_aggregate
 from .query_spec import QuerySpec, build_query_spec, dispatch_query
 from .scope import AuthorizationContext, ScopeSpec
 from .sql_templates import CompiledQuery, compile_category_query, compile_dimension_query, compile_quality_summary, compile_query
@@ -43,10 +44,15 @@ class CohortInvestigation:
     comparison: CohortComparison | None = None
     category_rows: tuple[CategoryTotal, ...] = ()
     _other_dimension_rows: tuple[DimensionTotal, ...] = field(default=(), repr=False)
+    query_evidence: tuple[QueryEvidence, ...] = field(default=(), compare=False)
 
     @property
     def dimension_rows(self) -> tuple[DimensionTotal, ...]:
         return self.category_rows or self._other_dimension_rows
+
+    @property
+    def truncated(self) -> bool:
+        return any(evidence.truncated for evidence in self.query_evidence)
 
 
 def _checked_dimension_rows(
@@ -114,8 +120,10 @@ def _investigate(
             if quality is None or not quality.complete:
                 return CohortInvestigation(scope_hash, "insufficient_evidence", ("缺少完整质量证据",), quality)
 
-            cursor.execute(totals_query.statement, totals_query.parameters)
-            rows = cursor.fetchall()
+            rows, totals_evidence = execute_aggregate(
+                cursor, totals_spec, totals_query, quality_profile_version=quality.profile_version,
+            )
+            evidence = (totals_evidence,)
             baseline, current = checked_totals(rows)
             latest_payments = (rows[0][3], rows[1][3])
             if any((total.paid_orders == 0) != (paid_at is None)
@@ -123,7 +131,9 @@ def _investigate(
                 raise ValueError("总体队列结果的支付时间与样本量不一致")
             readiness = check_readiness(scope, latest_payments)
             if readiness.reasons:
-                return CohortInvestigation(scope_hash, "insufficient_evidence", readiness.reasons, quality, readiness)
+                return CohortInvestigation(
+                    scope_hash, "insufficient_evidence", readiness.reasons, quality, readiness, query_evidence=evidence,
+                )
 
             baseline_rate = baseline.candidate_rate
             current_rate = current.candidate_rate
@@ -133,8 +143,15 @@ def _investigate(
             category_rows = ()
             other_rows = ()
             if grouping_query is not None:
-                cursor.execute(grouping_query.statement, grouping_query.parameters)
-                group_rows = cursor.fetchall()
+                group_rows, grouping_evidence = execute_aggregate(
+                    cursor, spec, grouping_query, quality_profile_version=quality.profile_version,
+                )
+                evidence += (grouping_evidence,)
+                if grouping_evidence.truncated:
+                    return CohortInvestigation(
+                        scope_hash, "insufficient_evidence", ("分组结果超出查询行数上限",), quality, readiness,
+                        query_evidence=evidence,
+                    )
                 if spec.dimension == "category":
                     category_rows = tuple(CategoryTotal(*row) for row in group_rows)
                 else:
@@ -142,6 +159,7 @@ def _investigate(
                 _checked_dimension_rows(category_rows or other_rows, (baseline, current))
             return CohortInvestigation(
                 scope_hash, "ready", (), quality, readiness, comparison, category_rows, other_rows,
+                query_evidence=evidence,
             )
 
     return dispatch_query(request, scope=scope, authorization=authorization, execute=execute)

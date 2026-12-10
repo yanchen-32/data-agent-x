@@ -7,6 +7,7 @@ from fractions import Fraction
 from typing import TYPE_CHECKING
 
 from .business_admission import scope_instant
+from .query_evidence import execute_aggregate
 from .query_spec import QuerySpec, dispatch_query
 from .scope import AuthorizationContext, DatabaseTarget, ScopeSpec, forbidden
 from .sql_templates import CompiledQuery, compile_query
@@ -68,7 +69,7 @@ def execute_postgres(
     def execute(spec: QuerySpec) -> tuple[CohortTotal, CohortTotal]:
         compiled = compile_query(spec)
         with authorized_cursor(spec, compiled, connect) as cursor:
-            cursor.execute(compiled.statement, compiled.parameters)
-            return checked_totals(cursor.fetchall())
+            rows, _ = execute_aggregate(cursor, spec, compiled)
+            return checked_totals(rows)
 
     return dispatch_query(request, scope=scope, authorization=authorization, execute=execute)

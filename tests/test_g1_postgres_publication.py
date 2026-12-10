@@ -13,7 +13,9 @@ import pytest
 
 from dataagentx.cohort_investigation import CategoryTotal, investigate_category, investigate_dimension, investigate_totals
 from dataagentx.quality_query import query_quality_summary
+from dataagentx.query_spec import build_query_spec
 from dataagentx.scope import AuthorizationContext, BoundaryError, DatabaseTarget, SnapshotAccess, freeze_scope
+from dataagentx.sql_templates import compile_dimension_query
 
 
 pytestmark = pytest.mark.skipif(os.environ.get("DAX_G104_R0_TEST") != "1", reason="需要独立 PostgreSQL 合成测试库")
@@ -549,4 +551,71 @@ def test_quality_block_hides_dimension_rows(install_control, dimension):
     result = investigate_dimension(dimension_request(scope, dimension), authorization=auth, scope=scope)
     assert result.outcome == "blocked_by_quality" and result.comparison is None
     assert result.dimension_rows == ()
+    assert result.query_evidence == () and not result.truncated
     assert {issue.code for issue in result.quality.issues} == {"DIMENSION_FACT_MISMATCH"}
+
+
+@pytest.mark.parametrize("group_count", (1000, 1001, 1002))
+def test_postgres_group_result_probe_and_execution_evidence(install_control, admin, group_count):
+    def boundary_fixture(data):
+        data["orders"] = []
+        data["refunds"] = []
+        data["dimensions"]["channels"] = []
+        context = data["context"]
+        for index in range(group_count):
+            window = "baseline" if index < 500 else "current"
+            at = context["windows"][window]["start"]
+            order_id, channel_id = f"probe_order_{index:04}", f"probe_channel_{index:04}"
+            data["dimensions"]["channels"].append({"channel_id": channel_id, "label": None})
+            data["orders"].append({
+                "order_id": order_id, "source_row_id": f"order_source_{index}", "product_id": "product_book",
+                "paid_at": at, "is_payment_valid": True, "channel_id": channel_id, "region_id": "region_northwest",
+            })
+            if index in (0, 500):
+                data["refunds"].append({
+                    "refund_id": f"probe_refund_{index}", "source_row_id": f"refund_source_{index}",
+                    "order_id": order_id, "refund_at": at, "status": "success",
+                })
+
+    auth, scope, _ = install_control(
+        CHANNEL_FIXTURE, context_changes={"dimensions": ["channel"]}, input_change=boundary_fixture,
+    )
+    request = dimension_request(scope, "channel")
+    result = investigate_dimension(request, authorization=auth, scope=scope)
+    totals, grouped = result.query_evidence
+    assert totals.template_id == "cohort_totals" and totals.row_count == totals.probed_row_count == 2
+    assert totals.complete and not totals.truncated
+    assert grouped.template_id == "cohort_by_dimension" and grouped.dimension == "channel"
+    assert grouped.template_version == "cohort_by_dimension-r0-v2"
+    assert grouped.scope_hash == scope.scope_hash and grouped.scope_version == scope.scope_version
+    assert grouped.metric_id == scope.metric_id and grouped.metric_version == scope.metric_version
+    assert grouped.domain_id == scope.domain_id and grouped.snapshot_id == scope.snapshot_id
+    assert grouped.snapshot_hash == grouped.quality_checked_snapshot_hash == scope.snapshot_hash
+    assert grouped.snapshot_rule_version == scope.snapshot_rule_version
+    assert grouped.quality_profile_version == result.quality.profile_version
+    assert grouped.row_count == 1000 and grouped.probed_row_count == min(group_count, 1001)
+    assert grouped.elapsed_ms >= 0
+    assert [(column.name, column.postgres_type_oid) for column in grouped.columns] == [
+        ("window_index", 23), ("paid_orders", 20), ("refunded_orders", 20), ("group_id", 25), ("label", 25),
+    ]
+
+    with admin, admin.cursor() as cursor:
+        compiled = compile_dimension_query(build_query_spec(request, scope=scope, authorization=auth))
+        sent = cursor.mogrify(compiled.statement, compiled.parameters)
+    assert grouped.executed_sql_hash == sha256(sent).hexdigest()
+
+    assert result.truncated is grouped.truncated is (group_count > 1000)
+    if result.truncated:
+        assert result.outcome == "insufficient_evidence"
+        assert result.comparison is None and result.dimension_rows == ()
+        assert result.reasons == ("分组结果超出查询行数上限",)
+        assert not grouped.complete
+    else:
+        assert result.outcome == "ready" and grouped.complete
+        assert len(result.dimension_rows) == 1000
+        for index, total in enumerate((result.comparison.baseline, result.comparison.current)):
+            rows = [row for row in result.dimension_rows if row.window_index == index]
+            assert sum(row.paid_orders for row in rows) == total.paid_orders == 500
+            assert sum(row.refunded_orders for row in rows) == total.refunded_orders == 1
+    print(f"分组总数 {group_count}，探针 {grouped.probed_row_count}，"
+          f"可发布组行 {len(result.dimension_rows)}，truncated={result.truncated}")
