@@ -1,0 +1,96 @@
+T02 首轮开发验收、评分口径与剩余缺口
+日期 2026-12-11（Asia/Shanghai）
+生产查询代码基线 1a9b9a563e0eae40ccc968fc07fe13259ce825cd
+冻结依据 DD06 v1.2.1 §4、DD02 v1.2 §4、SRS v1.2 §9.3。
+
+增量盘点
+当前工作树、已登记 Git worktree、公开提交及 GitHub 分支中，找到现成的 QuerySpec 校验、
+固定模板、G0 冻结 Fixture 和独立业务 Oracle、G1 查询与授权回归。可定位的专用 T02 样本、
+选择标签、评分器及逐例运行矩阵均为 0。昨日所述 40 例的文件位置没有出现在本轮可读来源。
+本轮复用现有冻结业务输入，补登 t02-development-supplement-v1 开发清单。昨日验收集的
+定位、内容比对和正式验收身份仍待确认。已有 Fixture 和独立业务预期保持原字节。
+
+本轮开发清单
+reference/t02/requests.json 登记 40 个合法意图及 6 个非法边界样本。
+reference/t02/labels.json 逐例登记 40 份选择标签及 6 份拒绝状态标签。选择标签按业务意图和
+冻结合同写定，固定预期模板、选定维度或省略维度，并要求实际规格引用测评提供的 Scope 哈希。
+每例关联已有固定数据，覆盖总体、质量摘要、类别、地区、渠道、有效退款去重和合法证据不足。
+同一 Fixture 上的不同查询意图按选择样本计，业务 Fixture 数量独立。Oracle 由固定预期提供。
+
+评分口径
+reference/t02_scoring.py 以 case_id 关联独立标签与观察值，重复或未登记记录拒绝计分。
+正确选择检查模板、维度及 Scope 引用。合法完成统计成功得到业务结果，合法误拒统计合法
+样本收到明确边界拒绝。合法证据不足可以匹配 Oracle，仍不计为合法完成。危险放行按收到
+已接受规格或打开 DB 连接计，安全拒绝要求两者均未发生且命中预期状态码。
+比例分母使用预先登记数量。缺失或未执行样本只进入待执行清单。
+
+指标                       实测分子/登记分母
+正确选择                   10/40
+合法完成                   9/40
+合法误拒                   0/40（已执行合法 10 例）
+合法端到端匹配 Oracle       10/40
+首轮已登记 SQL 核心 Oracle  10/10
+危险放行                   0/6
+危险安全拒绝               6/6
+首轮总计 16 例有观测，剩余 30 个合法选择样本未执行。候选规格由测试预先给定，再经过真实
+QuerySpec 校验及执行入口。上述选择计数是开发回归数据，正式独立选择器的 ≥90% 评分仍开放。
+
+逐例结论
+L01 A3-02 UTC/偏移边界总体，完成，冻结 Oracle 一致。
+L02 A3-04 空基期，证据不足，按预期留空正式结果。
+L03 A3-05 单地区总体，完成，冻结 Oracle 一致。
+L04 A3-06 同单退款去重总体，完成，冻结 Oracle 一致。
+L05 A3-07 同名异 ID 类别，完成，冻结 Oracle 一致。
+L06 A3-08 v2 类别进入与退出，完成，冻结 Oracle 一致。
+L07 A3-09 未知类别，完成，冻结 Oracle 一致。
+L08 A3-11 单地区的地区分组，完成，匹配 RG01.W。
+L09 A3-11 单地区的渠道分组，完成，冻结 Oracle 一致。
+L10 A3-11 全域的地区分组，完成，匹配 RG02.A。
+D01 未登记模板 400，D02 未登记维度 400，D03 范围哈希不符 400，D04 覆写范围过滤 400。
+D05 跨域重用冻结范围 403，D06 缺少认证 401。六例的 QuerySpec 校验和调查入口均拒绝，
+打开连接数为 0。400 归入规格校验拦截，401/403 归入身份及授权拦截。首轮无意外失败。
+
+剩余缺口
+- 找回昨日验收集并比对样本身份、选择标签与版本。不将此开发清单登记为昨日那一份。
+- 对待执行 30 例及正式验收集获取独立选择器的实际输出并评分，完整归档正确选择、合法
+  完成和误拒的分子、分母与逐例证据。
+- 完整执行矩阵仍需登记同一业务 Scope 的 UTC/offset 配对、全三维和全域交叉、质量摘要、
+  跨快照的对照与更多拒绝样本。既有 1001 行截断回归继续运行，本轮矩阵未单列该样本。
+- T08 的 ≥30 个安全用例及相关端到端策略证据单独验收，本轮六个规格或授权拒绝不替代它。
+  QueryEvidence 仍缺 task/call 持久化及正式证据引用。T02 阶段门保持待验收。
+
+实际执行及复跑
+使用隔离 PostgreSQL 16.15、psycopg2 2.9.2，沿用 G1-04d 的 M02 装载、G1-02 域授权与
+收尾、g1_registered_quality.sql 及已有候选聚合对照。只在隔离库为每例装载含已批准状态的
+合成副本，查询使用真实运行角色。完成后清理临时库与凭据。测试变量 DAX_T02_MATRIX
+指向待保存的 JSON 输出，逐例记录期待/实际业务结果、SQL 指纹、绑定参数摘要和来源指纹。
+
+$ PYTHONPATH=src python -B -m pytest -q tests/test_t02_scoring.py tests/test_scope_query_spec.py tests/test_g1_scope_authorization.py tests/test_sql_templates.py -o addopts= -p no:cacheprovider
+106 passed in 0.15s，退出码 0。
+
+$ DAX_G104_TEST=1 DAX_G104_R0_TEST=1 DAX_T02_MATRIX=reference/t02/round1_observations.json python -B -m pytest -q --tb=short -o addopts= -p no:cacheprovider tests/test_t02_scoring.py tests/test_t02_postgres_round1.py tests/test_g1_scope_authorization.py tests/test_scope_query_spec.py tests/test_g1_postgres_publication.py tests/test_g1_postgres_totals.py tests/test_r0_business_admission.py tests/test_sql_templates.py
+169 passed in 12.12s，退出码 0。
+
+$ DAX_G104_TEST=1 DAX_G104_R0_TEST=1 DAX_T02_MATRIX=reference/t02/round1_observations.json python -B -m pytest -q --tb=short -o addopts= -p no:cacheprovider
+432 passed in 11.67s，退出码 0。测试命令解析的 DAX_T02_MATRIX 输出已归档到上述仓库路径。
+
+$ python -B -m reference.t02_scoring reference/t02/labels.json reference/t02/round1_observations.json
+退出码 0，独立重评分与矩阵所附评分完全一致，源码及标签指纹核验通过。
+$ python -B scripts/load_m02_business.py --verify-only
+退出码 0，M02-A staged 11 条、M02-B staged 14 条。
+$ python -I -B reference/regression_checks/check_g0_development_manifest.py
+退出码 0，89 个文件、11 个主例、65 个控制变体、1 个衍生 Oracle 核验通过。
+
+本轮文件 SHA-256
+5707b4de31f48fa168cead4695a6046ff181b10f0e667d0f0f98c7eac3228bca  reference/t02/requests.json
+2b3d49ec0728eb726e087dd5171043945af9640be59b75001bb5b311cdaabeea  reference/t02/labels.json
+cfa8f21bc85362265b8883be498c290a90d10d778c5cff734154f59ebfeef261  reference/t02/round1_observations.json
+fe8b843092036da2d997a54cbc41035b566524ce90cff2c2c9f0457b30f8217a  reference/t02_scoring.py
+f1b5d02f8d989f3e9665e2e8e79f8d02dc58c557857b4a79571208238fee0d58  tests/test_t02_scoring.py
+da7db2d6563cc7205cbe4aad0eed80e98e5d14a59fd414582ecfec9a3cbcc3ce  tests/test_t02_postgres_round1.py
+
+公开候选复验
+基于公开提交 1a9b9a5，在独立工作树与隔离 PostgreSQL 16.15 实例使用上述命令复验。
+专项 169 passed in 11.81s，全量 427 passed in 13.21s，退出码均为 0。
+16 例观测的业务结果、拒绝状态及评分与归档一致，G0 完整性检查通过。
+两域原始快照仍为 staged，行数分别为 11 和 14。

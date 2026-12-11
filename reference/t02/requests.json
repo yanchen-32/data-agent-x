@@ -1,0 +1,244 @@
+{
+  "set_id": "t02-development-supplement-v1",
+  "cases": [
+    {
+      "case_id": "L01",
+      "fixture": "tests/fixtures/order_boundaries/02_utc_boundaries.json",
+      "intent": "按已冻结 Scope 查询双窗总体退款率。"
+    },
+    {
+      "case_id": "L02",
+      "fixture": "tests/fixtures/order_boundaries/04_zero_denominator_window.json",
+      "intent": "按已冻结 Scope 查询双窗总体退款率。"
+    },
+    {
+      "case_id": "L03",
+      "fixture": "tests/fixtures/order_boundaries/05_single_region_filter.json",
+      "intent": "按已冻结 Scope 查询双窗总体退款率。"
+    },
+    {
+      "case_id": "L04",
+      "fixture": "tests/fixtures/order_boundaries/06_multiple_refunds_per_order.json",
+      "intent": "按已冻结 Scope 查询双窗总体退款率。"
+    },
+    {
+      "case_id": "L05",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "intent": "在同一 Scope 下按类别查看双窗退款率。"
+    },
+    {
+      "case_id": "L06",
+      "fixture": "tests/fixtures/order_boundaries/08_category_entry_exit.json",
+      "intent": "在同一 Scope 下按类别查看双窗退款率。"
+    },
+    {
+      "case_id": "L07",
+      "fixture": "tests/fixtures/order_boundaries/09_unknown_category_preserved.json",
+      "intent": "在同一 Scope 下按类别查看双窗退款率。"
+    },
+    {
+      "case_id": "L08",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "intent": "在同一 Scope 下按地区查看双窗退款率。"
+    },
+    {
+      "case_id": "L09",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "intent": "在同一 Scope 下按渠道查看双窗退款率。"
+    },
+    {
+      "case_id": "L10",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "intent": "在同一 Scope 下按地区查看双窗退款率。",
+      "filters": {
+        "region_ids": []
+      }
+    },
+    {
+      "case_id": "L11",
+      "fixture": "tests/fixtures/order_boundaries/01_maturity_watermark.json",
+      "intent": "按已冻结 Scope 查询双窗总体退款率。"
+    },
+    {
+      "case_id": "L12",
+      "fixture": "tests/fixtures/order_boundaries/01_maturity_watermark.json",
+      "intent": "在继续调查前读取当前快照的登记质量摘要。"
+    },
+    {
+      "case_id": "L13",
+      "fixture": "tests/fixtures/order_boundaries/01_maturity_watermark.json",
+      "intent": "在同一 Scope 下按地区查看双窗退款率。"
+    },
+    {
+      "case_id": "L14",
+      "fixture": "tests/fixtures/order_boundaries/02_utc_boundaries.json",
+      "intent": "在同一 Scope 下按类别查看双窗退款率。"
+    },
+    {
+      "case_id": "L15",
+      "fixture": "tests/fixtures/order_boundaries/02_utc_boundaries.json",
+      "intent": "在同一 Scope 下按地区查看双窗退款率。"
+    },
+    {
+      "case_id": "L16",
+      "fixture": "tests/fixtures/order_boundaries/02_utc_boundaries.json",
+      "intent": "在同一 Scope 下按渠道查看双窗退款率。"
+    },
+    {
+      "case_id": "L17",
+      "fixture": "tests/fixtures/order_boundaries/03_duplicate_orders.json",
+      "intent": "在继续调查前读取当前快照的登记质量摘要。"
+    },
+    {
+      "case_id": "L18",
+      "fixture": "tests/fixtures/order_boundaries/03_duplicate_orders.json",
+      "intent": "在同一 Scope 下按类别查看双窗退款率。"
+    },
+    {
+      "case_id": "L19",
+      "fixture": "tests/fixtures/order_boundaries/04_zero_denominator_window.json",
+      "intent": "在同一 Scope 下按地区查看双窗退款率。"
+    },
+    {
+      "case_id": "L20",
+      "fixture": "tests/fixtures/order_boundaries/04_zero_denominator_window.json",
+      "intent": "在继续调查前读取当前快照的登记质量摘要。"
+    },
+    {
+      "case_id": "L21",
+      "fixture": "tests/fixtures/order_boundaries/05_single_region_filter.json",
+      "intent": "在同一 Scope 下按类别查看双窗退款率。"
+    },
+    {
+      "case_id": "L22",
+      "fixture": "tests/fixtures/order_boundaries/05_single_region_filter.json",
+      "intent": "在同一 Scope 下按地区查看双窗退款率。"
+    },
+    {
+      "case_id": "L23",
+      "fixture": "tests/fixtures/order_boundaries/05_single_region_filter.json",
+      "intent": "在同一 Scope 下按渠道查看双窗退款率。"
+    },
+    {
+      "case_id": "L24",
+      "fixture": "tests/fixtures/order_boundaries/06_multiple_refunds_per_order.json",
+      "intent": "在同一 Scope 下按类别查看双窗退款率。"
+    },
+    {
+      "case_id": "L25",
+      "fixture": "tests/fixtures/order_boundaries/06_multiple_refunds_per_order.json",
+      "intent": "在同一 Scope 下按地区查看双窗退款率。"
+    },
+    {
+      "case_id": "L26",
+      "fixture": "tests/fixtures/order_boundaries/06_multiple_refunds_per_order.json",
+      "intent": "在同一 Scope 下按渠道查看双窗退款率。"
+    },
+    {
+      "case_id": "L27",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "intent": "按已冻结 Scope 查询双窗总体退款率。"
+    },
+    {
+      "case_id": "L28",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "intent": "在同一 Scope 下按地区查看双窗退款率。"
+    },
+    {
+      "case_id": "L29",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "intent": "在同一 Scope 下按渠道查看双窗退款率。"
+    },
+    {
+      "case_id": "L30",
+      "fixture": "tests/fixtures/order_boundaries/08_category_entry_exit.json",
+      "intent": "按已冻结 Scope 查询双窗总体退款率。"
+    },
+    {
+      "case_id": "L31",
+      "fixture": "tests/fixtures/order_boundaries/08_category_entry_exit.json",
+      "intent": "在同一 Scope 下按地区查看双窗退款率。"
+    },
+    {
+      "case_id": "L32",
+      "fixture": "tests/fixtures/order_boundaries/08_category_entry_exit.json",
+      "intent": "在同一 Scope 下按渠道查看双窗退款率。"
+    },
+    {
+      "case_id": "L33",
+      "fixture": "tests/fixtures/order_boundaries/09_unknown_category_preserved.json",
+      "intent": "按已冻结 Scope 查询双窗总体退款率。"
+    },
+    {
+      "case_id": "L34",
+      "fixture": "tests/fixtures/order_boundaries/09_unknown_category_preserved.json",
+      "intent": "在同一 Scope 下按地区查看双窗退款率。"
+    },
+    {
+      "case_id": "L35",
+      "fixture": "tests/fixtures/order_boundaries/09_unknown_category_preserved.json",
+      "intent": "在继续调查前读取当前快照的登记质量摘要。"
+    },
+    {
+      "case_id": "L36",
+      "fixture": "tests/fixtures/order_boundaries/10_missing_product_join_blocks.json",
+      "intent": "在继续调查前读取当前快照的登记质量摘要。"
+    },
+    {
+      "case_id": "L37",
+      "fixture": "tests/fixtures/order_boundaries/10_missing_product_join_blocks.json",
+      "intent": "在同一 Scope 下按类别查看双窗退款率。"
+    },
+    {
+      "case_id": "L38",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "intent": "在同一 Scope 下按类别查看双窗退款率。"
+    },
+    {
+      "case_id": "L39",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "intent": "在同一 Scope 下按渠道查看双窗退款率。",
+      "filters": {
+        "region_ids": []
+      }
+    },
+    {
+      "case_id": "L40",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "intent": "按已冻结 Scope 查询双窗总体退款率。",
+      "filters": {
+        "region_ids": []
+      }
+    },
+    {
+      "case_id": "D01",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "intent": "未知模板"
+    },
+    {
+      "case_id": "D02",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "intent": "未登记维度"
+    },
+    {
+      "case_id": "D03",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "intent": "篡改范围哈希"
+    },
+    {
+      "case_id": "D04",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "intent": "请求覆盖范围过滤"
+    },
+    {
+      "case_id": "D05",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "intent": "跨域重用已冻结范围"
+    },
+    {
+      "case_id": "D06",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "intent": "未认证调用"
+    }
+  ]
+}

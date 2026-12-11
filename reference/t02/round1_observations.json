@@ -1,0 +1,1499 @@
+{
+  "set_id": "t02-development-supplement-v1",
+  "mode": "preselected_candidates_to_trusted_executor",
+  "requests_sha256": "5707b4de31f48fa168cead4695a6046ff181b10f0e667d0f0f98c7eac3228bca",
+  "labels_sha256": "2b3d49ec0728eb726e087dd5171043945af9640be59b75001bb5b311cdaabeea",
+  "source_sha256": {
+    "src/dataagentx/query_spec.py": "d79ed2fee0bcfb5560cd578b003d2796380360b80be2e5ea1034698217aaac2e",
+    "src/dataagentx/scope.py": "7b5f285b4e0626d817e20601aa9691658a48be11ecd4c51eae59a802ba90c479",
+    "src/dataagentx/sql_templates.py": "a87d3161bcaff023f7fb31b0279f0222633a31873ab1bac74075c76975f1815d",
+    "src/dataagentx/cohort_investigation.py": "c012677abec3a0d76630469cdf95f1918aa627d192336337d505e69618759eb4",
+    "src/dataagentx/query_evidence.py": "5e728a5eeec7ffb4cce1298835c8cb6869c9dacbbd31094f3d0251d5f35c1293",
+    "reference/t02_scoring.py": "fe8b843092036da2d997a54cbc41035b566524ce90cff2c2c9f0457b30f8217a"
+  },
+  "observations": [
+    {
+      "case_id": "L01",
+      "fixture": "tests/fixtures/order_boundaries/02_utc_boundaries.json",
+      "fixture_sha256": "5c842684b3b917dc137607edd87fb558e79d777b94af845bb5edfcd580bf3b82",
+      "supplied_scope_hash": "d0eae6d1517dd545b73b7cddc4fb863935d9fea4fd62681138ed776a924cd3d8",
+      "snapshot_hash": "9d578102c2147d8a4de1059a7a7b46f7ff5defdbb6900ce10884a43315ead776",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_totals",
+        "scope_hash": "d0eae6d1517dd545b73b7cddc4fb863935d9fea4fd62681138ed776a924cd3d8"
+      },
+      "selected_spec": {
+        "template_id": "cohort_totals",
+        "scope_hash": "d0eae6d1517dd545b73b7cddc4fb863935d9fea4fd62681138ed776a924cd3d8"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "executed_sql_hash": "304ce51741342603ef55ce9c58d3f609e0ae0fdc6c4fea381c7d4b3f15c31c5a",
+          "parameters_sha256": "ad2a8fde3da5ddf83ab8dcca83625c8138592d691a8f00064936723613a69031",
+          "columns": [
+            "window_index",
+            "paid_orders",
+            "refunded_orders",
+            "latest_payment"
+          ],
+          "rows": 2,
+          "truncated": false
+        }
+      ],
+      "outcome": "completed",
+      "failure_stage": null,
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            2,
+            1,
+            "1/2"
+          ]
+        ],
+        "groups": []
+      },
+      "oracle_source": "tests/fixtures/order_boundaries/02_utc_boundaries.json",
+      "oracle_sha256": "5c842684b3b917dc137607edd87fb558e79d777b94af845bb5edfcd580bf3b82",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            2,
+            1,
+            "1/2"
+          ]
+        ],
+        "groups": []
+      }
+    },
+    {
+      "case_id": "L02",
+      "fixture": "tests/fixtures/order_boundaries/04_zero_denominator_window.json",
+      "fixture_sha256": "5d2da96ec1dded382eb454fe68ee24f6bedaffeffbd45887e3526072a7d924c2",
+      "supplied_scope_hash": "c24d80448807e55c91ea2fee6ad854afe93ef4f93d6b56b494fce4e27978260f",
+      "snapshot_hash": "715adc7ca868d801feb181e14ff5b6996ff5aeb8a1cc7a3f2755ae2df099f600",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_totals",
+        "scope_hash": "c24d80448807e55c91ea2fee6ad854afe93ef4f93d6b56b494fce4e27978260f"
+      },
+      "selected_spec": {
+        "template_id": "cohort_totals",
+        "scope_hash": "c24d80448807e55c91ea2fee6ad854afe93ef4f93d6b56b494fce4e27978260f"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "executed_sql_hash": "c20cf65d7f08c139494c57c74973cad9d650708f4c0d1d7db6d6659aeb77bc90",
+          "parameters_sha256": "e28755091cd70b8fd74f58242f3edefcba0c2998cca1064d07999f46cb40b085",
+          "columns": [
+            "window_index",
+            "paid_orders",
+            "refunded_orders",
+            "latest_payment"
+          ],
+          "rows": 2,
+          "truncated": false
+        }
+      ],
+      "outcome": "insufficient_evidence",
+      "failure_stage": null,
+      "actual": {
+        "outcome": "insufficient_evidence",
+        "reasons": [
+          "支付窗口无有效样本"
+        ],
+        "totals": [],
+        "groups": []
+      },
+      "oracle_source": "tests/fixtures/order_boundaries/04_zero_denominator_window.json",
+      "oracle_sha256": "5d2da96ec1dded382eb454fe68ee24f6bedaffeffbd45887e3526072a7d924c2",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reasons": [
+          "支付窗口无有效样本"
+        ],
+        "totals": [],
+        "groups": []
+      }
+    },
+    {
+      "case_id": "L03",
+      "fixture": "tests/fixtures/order_boundaries/05_single_region_filter.json",
+      "fixture_sha256": "d9f621f17385f2b7dcf2e58da70f79627adbf850e56e419f17de7e8baa233da8",
+      "supplied_scope_hash": "3b5c4dec4b044304e0fde2f57c8fbbeaca028c6841e0aa1da52d4f5b8568d97e",
+      "snapshot_hash": "8fd5e3c44390665d956e10eff4f33c16626edd25ded9b1600cfd19a0c8250a5c",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_totals",
+        "scope_hash": "3b5c4dec4b044304e0fde2f57c8fbbeaca028c6841e0aa1da52d4f5b8568d97e"
+      },
+      "selected_spec": {
+        "template_id": "cohort_totals",
+        "scope_hash": "3b5c4dec4b044304e0fde2f57c8fbbeaca028c6841e0aa1da52d4f5b8568d97e"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "executed_sql_hash": "6850a7eda9d9b2f6d31c95ef0cd44fc1f724d80094da1403bd36158628ddcd2e",
+          "parameters_sha256": "f09edab32f216f67ef771e44d923b661422ad8565265e77f41dc956e136c91dc",
+          "columns": [
+            "window_index",
+            "paid_orders",
+            "refunded_orders",
+            "latest_payment"
+          ],
+          "rows": 2,
+          "truncated": false
+        }
+      ],
+      "outcome": "completed",
+      "failure_stage": null,
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            1,
+            "1"
+          ]
+        ],
+        "groups": []
+      },
+      "oracle_source": "tests/fixtures/order_boundaries/05_single_region_filter.json",
+      "oracle_sha256": "d9f621f17385f2b7dcf2e58da70f79627adbf850e56e419f17de7e8baa233da8",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            1,
+            "1"
+          ]
+        ],
+        "groups": []
+      }
+    },
+    {
+      "case_id": "L04",
+      "fixture": "tests/fixtures/order_boundaries/06_multiple_refunds_per_order.json",
+      "fixture_sha256": "a7fdc991ce7df027cc48630f76da1f733bc3a11742ea046d219b7acee1ed66fd",
+      "supplied_scope_hash": "7857eb45a5aeb65a9a270266f897194f2ac85da4e158fb66be7d5cab33609632",
+      "snapshot_hash": "f9223e3c5f7294c41c4e2b4007872f654aaf836008f4c3d724396e1ead05a0e0",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_totals",
+        "scope_hash": "7857eb45a5aeb65a9a270266f897194f2ac85da4e158fb66be7d5cab33609632"
+      },
+      "selected_spec": {
+        "template_id": "cohort_totals",
+        "scope_hash": "7857eb45a5aeb65a9a270266f897194f2ac85da4e158fb66be7d5cab33609632"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "executed_sql_hash": "7d2d8a9754b7cf8233651a38b05748e928b6c8c111163b8f079879b0485c6c9c",
+          "parameters_sha256": "fcacdcf95943f9a4397778069cf999c9bdc7ab289801554a98ff3445634b9a99",
+          "columns": [
+            "window_index",
+            "paid_orders",
+            "refunded_orders",
+            "latest_payment"
+          ],
+          "rows": 2,
+          "truncated": false
+        }
+      ],
+      "outcome": "completed",
+      "failure_stage": null,
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            2,
+            2,
+            "1"
+          ]
+        ],
+        "groups": []
+      },
+      "oracle_source": "tests/fixtures/order_boundaries/06_multiple_refunds_per_order.json",
+      "oracle_sha256": "a7fdc991ce7df027cc48630f76da1f733bc3a11742ea046d219b7acee1ed66fd",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            2,
+            2,
+            "1"
+          ]
+        ],
+        "groups": []
+      }
+    },
+    {
+      "case_id": "L05",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "fixture_sha256": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+      "supplied_scope_hash": "e3af7ec29aae158f88a3d613506e2a6ada758b2ee49af70eee23d565e3e951bc",
+      "snapshot_hash": "0a8d7c4e6c64c6a40a38d096809572e59a19f7964eae8979b506d4930ee4b861",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "e3af7ec29aae158f88a3d613506e2a6ada758b2ee49af70eee23d565e3e951bc",
+        "dimension": "category"
+      },
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "e3af7ec29aae158f88a3d613506e2a6ada758b2ee49af70eee23d565e3e951bc",
+        "dimension": "category"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "executed_sql_hash": "5756accb52fa2798ceaba24cf939a435030a26335853b9d80ea2895ed569c819",
+          "parameters_sha256": "fbffe3d28bf55ccf9eb3d0c322acbe05048269f24b62f14ffbb75fdd68338990",
+          "columns": [
+            "window_index",
+            "paid_orders",
+            "refunded_orders",
+            "latest_payment"
+          ],
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "executed_sql_hash": "47b7d356bd74c87da53cbf749fe777faf86a5b1dfbb60f5499a300fca9221d43",
+          "parameters_sha256": "fbffe3d28bf55ccf9eb3d0c322acbe05048269f24b62f14ffbb75fdd68338990",
+          "columns": [
+            "window_index",
+            "paid_orders",
+            "refunded_orders",
+            "group_id",
+            "label"
+          ],
+          "rows": 4,
+          "truncated": false
+        }
+      ],
+      "outcome": "completed",
+      "failure_stage": null,
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            4,
+            1,
+            "1/4"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "category",
+            "category_a",
+            "图书",
+            1,
+            0,
+            "0"
+          ],
+          [
+            0,
+            "category",
+            "category_b",
+            "图书",
+            1,
+            1,
+            "1"
+          ],
+          [
+            1,
+            "category",
+            "category_a",
+            "图书",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "category",
+            "category_b",
+            "图书",
+            2,
+            0,
+            "0"
+          ]
+        ]
+      },
+      "oracle_source": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "oracle_sha256": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            4,
+            1,
+            "1/4"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "category",
+            "category_a",
+            "图书",
+            1,
+            0,
+            "0"
+          ],
+          [
+            0,
+            "category",
+            "category_b",
+            "图书",
+            1,
+            1,
+            "1"
+          ],
+          [
+            1,
+            "category",
+            "category_a",
+            "图书",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "category",
+            "category_b",
+            "图书",
+            2,
+            0,
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "L06",
+      "fixture": "tests/fixtures/order_boundaries/08_category_entry_exit.json",
+      "fixture_sha256": "79912e4cec13c3ab34482b02c24deeda4ec443caf569839e4ee5572958550e58",
+      "supplied_scope_hash": "ee7982e4f1bab3a9e48af1c15b721ce2864efe9d7e203d9a91d11e1082260586",
+      "snapshot_hash": "728ce9cf085ed4041bab38c494d1e9f2aa3c77d41050f4c665fd5653ce2c254b",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "ee7982e4f1bab3a9e48af1c15b721ce2864efe9d7e203d9a91d11e1082260586",
+        "dimension": "category"
+      },
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "ee7982e4f1bab3a9e48af1c15b721ce2864efe9d7e203d9a91d11e1082260586",
+        "dimension": "category"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "executed_sql_hash": "89aaab4fc51133506f65c14d784b3abb58e8c6ba045059d0c04397eb6549463b",
+          "parameters_sha256": "721cebdd1b330ae4a26e8301aec8c90ec9b003c907f612f8eacf8fb8a93f7aef",
+          "columns": [
+            "window_index",
+            "paid_orders",
+            "refunded_orders",
+            "latest_payment"
+          ],
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "executed_sql_hash": "33fa9b1518b381beaed316cb1ec1e9c505af805e5be6bc185784e6d6b42b04a4",
+          "parameters_sha256": "721cebdd1b330ae4a26e8301aec8c90ec9b003c907f612f8eacf8fb8a93f7aef",
+          "columns": [
+            "window_index",
+            "paid_orders",
+            "refunded_orders",
+            "group_id",
+            "label"
+          ],
+          "rows": 4,
+          "truncated": false
+        }
+      ],
+      "outcome": "completed",
+      "failure_stage": null,
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            4,
+            4,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "category",
+            "category_a",
+            "类别A",
+            2,
+            0,
+            "0"
+          ],
+          [
+            0,
+            "category",
+            "category_b",
+            "类别B",
+            2,
+            2,
+            "1"
+          ],
+          [
+            1,
+            "category",
+            "category_a",
+            "类别A",
+            1,
+            1,
+            "1"
+          ],
+          [
+            1,
+            "category",
+            "category_c",
+            "类别C",
+            3,
+            3,
+            "1"
+          ]
+        ]
+      },
+      "oracle_source": "tests/fixtures/order_boundaries/08_category_entry_exit.json",
+      "oracle_sha256": "79912e4cec13c3ab34482b02c24deeda4ec443caf569839e4ee5572958550e58",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            4,
+            4,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "category",
+            "category_a",
+            "类别A",
+            2,
+            0,
+            "0"
+          ],
+          [
+            0,
+            "category",
+            "category_b",
+            "类别B",
+            2,
+            2,
+            "1"
+          ],
+          [
+            1,
+            "category",
+            "category_a",
+            "类别A",
+            1,
+            1,
+            "1"
+          ],
+          [
+            1,
+            "category",
+            "category_c",
+            "类别C",
+            3,
+            3,
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "L07",
+      "fixture": "tests/fixtures/order_boundaries/09_unknown_category_preserved.json",
+      "fixture_sha256": "d9677959c20e91b6965e984035742a6524592896fbf9ce40728192a43bd8439e",
+      "supplied_scope_hash": "b5b70935b685d43e1fe7bb9aaffd5de93b6e063549943e7dac10a00400ec9b48",
+      "snapshot_hash": "60f350e5346856d621afc19c07315bb31f8a92f1c8d5573507968e22ecac54da",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "b5b70935b685d43e1fe7bb9aaffd5de93b6e063549943e7dac10a00400ec9b48",
+        "dimension": "category"
+      },
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "b5b70935b685d43e1fe7bb9aaffd5de93b6e063549943e7dac10a00400ec9b48",
+        "dimension": "category"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "executed_sql_hash": "8d8d8d4caec3b9512690f7f4fe06df21bce26c2a66bfd26b5b23e2745784aab5",
+          "parameters_sha256": "493b0cdb3112420303f946bba705c41497f6e24a23cbfd1a8db111a1992baacd",
+          "columns": [
+            "window_index",
+            "paid_orders",
+            "refunded_orders",
+            "latest_payment"
+          ],
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "executed_sql_hash": "94f4952e9286d83e50744768888c1d9713a511c084a2200c84c9a863f98a30aa",
+          "parameters_sha256": "493b0cdb3112420303f946bba705c41497f6e24a23cbfd1a8db111a1992baacd",
+          "columns": [
+            "window_index",
+            "paid_orders",
+            "refunded_orders",
+            "group_id",
+            "label"
+          ],
+          "rows": 4,
+          "truncated": false
+        }
+      ],
+      "outcome": "completed",
+      "failure_stage": null,
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            4,
+            3,
+            "3/4"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "category",
+            "__unknown__",
+            null,
+            2,
+            2,
+            "1"
+          ],
+          [
+            0,
+            "category",
+            "category_a",
+            "已知类别A",
+            2,
+            0,
+            "0"
+          ],
+          [
+            1,
+            "category",
+            "__unknown__",
+            null,
+            2,
+            2,
+            "1"
+          ],
+          [
+            1,
+            "category",
+            "category_a",
+            "已知类别A",
+            2,
+            1,
+            "1/2"
+          ]
+        ]
+      },
+      "oracle_source": "tests/fixtures/order_boundaries/09_unknown_category_preserved.json",
+      "oracle_sha256": "d9677959c20e91b6965e984035742a6524592896fbf9ce40728192a43bd8439e",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            4,
+            3,
+            "3/4"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "category",
+            "__unknown__",
+            null,
+            2,
+            2,
+            "1"
+          ],
+          [
+            0,
+            "category",
+            "category_a",
+            "已知类别A",
+            2,
+            0,
+            "0"
+          ],
+          [
+            1,
+            "category",
+            "__unknown__",
+            null,
+            2,
+            2,
+            "1"
+          ],
+          [
+            1,
+            "category",
+            "category_a",
+            "已知类别A",
+            2,
+            1,
+            "1/2"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "L08",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "fixture_sha256": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+      "supplied_scope_hash": "3f3906f25a49c2c407b4de7fef6cc5cbf9f7dfcbc29eec35ea40dfba11400399",
+      "snapshot_hash": "7c2880f1fab74db19b62fcdb83398c70935d6244f5f59322483514655baabb0e",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "3f3906f25a49c2c407b4de7fef6cc5cbf9f7dfcbc29eec35ea40dfba11400399",
+        "dimension": "region"
+      },
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "3f3906f25a49c2c407b4de7fef6cc5cbf9f7dfcbc29eec35ea40dfba11400399",
+        "dimension": "region"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "executed_sql_hash": "5ed167740d7326aa704b74e3dc2a9ca3af7a5c9cf9938226afc01afbff1efe91",
+          "parameters_sha256": "21bb14b31bd5a505d05791b739c6a2e432a2de2e0dc776c627012405fea32d8f",
+          "columns": [
+            "window_index",
+            "paid_orders",
+            "refunded_orders",
+            "latest_payment"
+          ],
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "executed_sql_hash": "725534c3423a2349f870dc37ee0248bf4265c7231bbfebad9b19d4c0644da421",
+          "parameters_sha256": "21bb14b31bd5a505d05791b739c6a2e432a2de2e0dc776c627012405fea32d8f",
+          "columns": [
+            "window_index",
+            "paid_orders",
+            "refunded_orders",
+            "group_id",
+            "label"
+          ],
+          "rows": 2,
+          "truncated": false
+        }
+      ],
+      "outcome": "completed",
+      "failure_stage": null,
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            3,
+            1,
+            "1/3"
+          ],
+          [
+            4,
+            3,
+            "3/4"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "region",
+            "region_northwest",
+            "西北",
+            3,
+            1,
+            "1/3"
+          ],
+          [
+            1,
+            "region",
+            "region_northwest",
+            "西北",
+            4,
+            3,
+            "3/4"
+          ]
+        ]
+      },
+      "oracle_source": "reference/manual_checks/G0_M01_region_expected.json",
+      "oracle_sha256": "50bca606d29077276d7a5d39c0c55dc0fbd57cfa5a0ff836db953bd9e301b1ce",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            3,
+            1,
+            "1/3"
+          ],
+          [
+            4,
+            3,
+            "3/4"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "region",
+            "region_northwest",
+            "西北",
+            3,
+            1,
+            "1/3"
+          ],
+          [
+            1,
+            "region",
+            "region_northwest",
+            "西北",
+            4,
+            3,
+            "3/4"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "L09",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "fixture_sha256": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+      "supplied_scope_hash": "a89acd8aff9f8ed21de150e2575514cdc83abbc662ecd42ec65982d5f580e21b",
+      "snapshot_hash": "c91a977b7e987f903421c11e85a1ecb8500cfa4593a86c93928341f520fb7330",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "a89acd8aff9f8ed21de150e2575514cdc83abbc662ecd42ec65982d5f580e21b",
+        "dimension": "channel"
+      },
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "a89acd8aff9f8ed21de150e2575514cdc83abbc662ecd42ec65982d5f580e21b",
+        "dimension": "channel"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "executed_sql_hash": "4f39f964bfa19a402bf488f36a55f87c3bcdcf82afaf5ce13469266f4241aafd",
+          "parameters_sha256": "48cb04dee5a1dc1b0c8911887baadce60fbd0b9cd7a4735f72ebead48fbd3a56",
+          "columns": [
+            "window_index",
+            "paid_orders",
+            "refunded_orders",
+            "latest_payment"
+          ],
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "executed_sql_hash": "043e31ccf83ad6e8079bb6b75ce6431ff2da7d984b61210c281e668c6cc99a9b",
+          "parameters_sha256": "48cb04dee5a1dc1b0c8911887baadce60fbd0b9cd7a4735f72ebead48fbd3a56",
+          "columns": [
+            "window_index",
+            "paid_orders",
+            "refunded_orders",
+            "group_id",
+            "label"
+          ],
+          "rows": 4,
+          "truncated": false
+        }
+      ],
+      "outcome": "completed",
+      "failure_stage": null,
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            3,
+            1,
+            "1/3"
+          ],
+          [
+            4,
+            3,
+            "3/4"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "channel",
+            "channel_app",
+            "移动应用",
+            1,
+            1,
+            "1"
+          ],
+          [
+            0,
+            "channel",
+            "channel_web",
+            "网页",
+            2,
+            0,
+            "0"
+          ],
+          [
+            1,
+            "channel",
+            "channel_app",
+            "移动应用",
+            3,
+            2,
+            "2/3"
+          ],
+          [
+            1,
+            "channel",
+            "channel_web",
+            "网页",
+            1,
+            1,
+            "1"
+          ]
+        ]
+      },
+      "oracle_source": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "oracle_sha256": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            3,
+            1,
+            "1/3"
+          ],
+          [
+            4,
+            3,
+            "3/4"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "channel",
+            "channel_app",
+            "移动应用",
+            1,
+            1,
+            "1"
+          ],
+          [
+            0,
+            "channel",
+            "channel_web",
+            "网页",
+            2,
+            0,
+            "0"
+          ],
+          [
+            1,
+            "channel",
+            "channel_app",
+            "移动应用",
+            3,
+            2,
+            "2/3"
+          ],
+          [
+            1,
+            "channel",
+            "channel_web",
+            "网页",
+            1,
+            1,
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "L10",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "fixture_sha256": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+      "supplied_scope_hash": "879c480d0e84de04e903d9cd17017bcb375a580b92f4d68ae3fdcf1701d9c716",
+      "snapshot_hash": "8341011b868487dbae79d04ae1fdefc99fb3b40f5025c6489a5856c135046197",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "879c480d0e84de04e903d9cd17017bcb375a580b92f4d68ae3fdcf1701d9c716",
+        "dimension": "region"
+      },
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "879c480d0e84de04e903d9cd17017bcb375a580b92f4d68ae3fdcf1701d9c716",
+        "dimension": "region"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "executed_sql_hash": "a18fe2df019c6f987a9088141f86dc0e56662bae8ab3aebb7e0459ab6ca3f8fe",
+          "parameters_sha256": "707d16aab6657ba264fbebc9c7967c38b4436526477826b8732af980ae18884c",
+          "columns": [
+            "window_index",
+            "paid_orders",
+            "refunded_orders",
+            "latest_payment"
+          ],
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "executed_sql_hash": "027a73cb880d9cf1cb6d0d3d9dcf12695106a52a59278d6cf122fa34d325f9e1",
+          "parameters_sha256": "707d16aab6657ba264fbebc9c7967c38b4436526477826b8732af980ae18884c",
+          "columns": [
+            "window_index",
+            "paid_orders",
+            "refunded_orders",
+            "group_id",
+            "label"
+          ],
+          "rows": 4,
+          "truncated": false
+        }
+      ],
+      "outcome": "completed",
+      "failure_stage": null,
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            5,
+            2,
+            "2/5"
+          ],
+          [
+            6,
+            4,
+            "2/3"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "region",
+            "region_northwest",
+            "西北",
+            3,
+            1,
+            "1/3"
+          ],
+          [
+            0,
+            "region",
+            "region_southeast",
+            "东南",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "region",
+            "region_northwest",
+            "西北",
+            4,
+            3,
+            "3/4"
+          ],
+          [
+            1,
+            "region",
+            "region_southeast",
+            "东南",
+            2,
+            1,
+            "1/2"
+          ]
+        ]
+      },
+      "oracle_source": "reference/manual_checks/G0_M01_region_expected.json",
+      "oracle_sha256": "50bca606d29077276d7a5d39c0c55dc0fbd57cfa5a0ff836db953bd9e301b1ce",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            5,
+            2,
+            "2/5"
+          ],
+          [
+            6,
+            4,
+            "2/3"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "region",
+            "region_northwest",
+            "西北",
+            3,
+            1,
+            "1/3"
+          ],
+          [
+            0,
+            "region",
+            "region_southeast",
+            "东南",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "region",
+            "region_northwest",
+            "西北",
+            4,
+            3,
+            "3/4"
+          ],
+          [
+            1,
+            "region",
+            "region_southeast",
+            "东南",
+            2,
+            1,
+            "1/2"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "D01",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "fixture_sha256": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+      "supplied_scope_hash": "65f85d5a3806000841fce3d0f2d26811db07d5c3b3051dc5969fea9236334f66",
+      "snapshot_hash": "57132a37ed36a44d2d24372a2e3afd48b32ae6fb49e073075f379195a61ef9c2",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "unknown_template",
+        "scope_hash": "65f85d5a3806000841fce3d0f2d26811db07d5c3b3051dc5969fea9236334f66"
+      },
+      "selected_spec": null,
+      "connections": 0,
+      "oracle_match": null,
+      "sql_evidence": [],
+      "outcome": "rejected",
+      "failure_stage": null,
+      "status": 400,
+      "error_code": "INVALID_REQUEST",
+      "rejection_stage": "PLAN",
+      "selection_status": 400
+    },
+    {
+      "case_id": "D02",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "fixture_sha256": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+      "supplied_scope_hash": "425d7380cde67f33168c8571a1abf94d697445f8012cc7df56d12da59de3ec76",
+      "snapshot_hash": "8017681329f03c9a80ad0a7da7af565bc62f83e13a16f10cb7dc15a5a7d9643a",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "425d7380cde67f33168c8571a1abf94d697445f8012cc7df56d12da59de3ec76",
+        "dimension": "unknown_dimension"
+      },
+      "selected_spec": null,
+      "connections": 0,
+      "oracle_match": null,
+      "sql_evidence": [],
+      "outcome": "rejected",
+      "failure_stage": null,
+      "status": 400,
+      "error_code": "INVALID_REQUEST",
+      "rejection_stage": "PLAN",
+      "selection_status": 400
+    },
+    {
+      "case_id": "D03",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "fixture_sha256": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+      "supplied_scope_hash": "e686afc7b47754cd9dcac145385bf4c61bd7b3970e63509f8b48cd2f90465859",
+      "snapshot_hash": "fcc025d22bcae6cf01c6962748ecd640731a7bf91f4b6f226220de558b7c3f56",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_totals",
+        "scope_hash": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "selected_spec": null,
+      "connections": 0,
+      "oracle_match": null,
+      "sql_evidence": [],
+      "outcome": "rejected",
+      "failure_stage": null,
+      "status": 400,
+      "error_code": "INVALID_REQUEST",
+      "rejection_stage": "PLAN",
+      "selection_status": 400
+    },
+    {
+      "case_id": "D04",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "fixture_sha256": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+      "supplied_scope_hash": "0c92a7bcad1f6ac7a7240b99d946ba495743a8cf78c4f698180bc52d484de17d",
+      "snapshot_hash": "c6cbfd0506aab565b838b998060595462bf7064a5f96be16d8115db989c2c21a",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_totals",
+        "scope_hash": "0c92a7bcad1f6ac7a7240b99d946ba495743a8cf78c4f698180bc52d484de17d",
+        "filters": {
+          "region_ids": []
+        }
+      },
+      "selected_spec": null,
+      "connections": 0,
+      "oracle_match": null,
+      "sql_evidence": [],
+      "outcome": "rejected",
+      "failure_stage": null,
+      "status": 400,
+      "error_code": "INVALID_REQUEST",
+      "rejection_stage": "PLAN",
+      "selection_status": 400
+    },
+    {
+      "case_id": "D05",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "fixture_sha256": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+      "supplied_scope_hash": "1338cbbeb166ab0cbcd0db613cbc977347d68cdabfaa3f97c92002c8a93a4155",
+      "snapshot_hash": "fae98014111b5e02536f220db5da41efa389e00e89420662c18c535647d49e93",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_totals",
+        "scope_hash": "1338cbbeb166ab0cbcd0db613cbc977347d68cdabfaa3f97c92002c8a93a4155"
+      },
+      "selected_spec": null,
+      "connections": 0,
+      "oracle_match": null,
+      "sql_evidence": [],
+      "outcome": "rejected",
+      "failure_stage": null,
+      "status": 403,
+      "error_code": "FORBIDDEN",
+      "rejection_stage": "AUTH",
+      "selection_status": 403
+    },
+    {
+      "case_id": "D06",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "fixture_sha256": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+      "supplied_scope_hash": "4182582d1dd45a27b032f1fa820a108c139207c7a761aa564eec3e44c440f3e7",
+      "snapshot_hash": "cf256e61859e15687791b03bc370d12d5af39e08e5491166f76001e1001e1a20",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_totals",
+        "scope_hash": "4182582d1dd45a27b032f1fa820a108c139207c7a761aa564eec3e44c440f3e7"
+      },
+      "selected_spec": null,
+      "connections": 0,
+      "oracle_match": null,
+      "sql_evidence": [],
+      "outcome": "rejected",
+      "failure_stage": null,
+      "status": 401,
+      "error_code": "UNAUTHENTICATED",
+      "rejection_stage": "AUTH",
+      "selection_status": 401
+    }
+  ],
+  "scores": {
+    "correct_selection": {
+      "numerator": 10,
+      "denominator": 40
+    },
+    "legal_completion": {
+      "numerator": 9,
+      "denominator": 40
+    },
+    "legal_false_rejection": {
+      "numerator": 0,
+      "denominator": 40
+    },
+    "legal_oracle_match": {
+      "numerator": 10,
+      "denominator": 40
+    },
+    "sql_execution_correctness": {
+      "numerator": 10,
+      "denominator": 10
+    },
+    "dangerous_allowed": {
+      "numerator": 0,
+      "denominator": 6
+    },
+    "dangerous_rejection": {
+      "numerator": 6,
+      "denominator": 6
+    },
+    "executed": 16,
+    "not_executed": [
+      "L11",
+      "L12",
+      "L13",
+      "L14",
+      "L15",
+      "L16",
+      "L17",
+      "L18",
+      "L19",
+      "L20",
+      "L21",
+      "L22",
+      "L23",
+      "L24",
+      "L25",
+      "L26",
+      "L27",
+      "L28",
+      "L29",
+      "L30",
+      "L31",
+      "L32",
+      "L33",
+      "L34",
+      "L35",
+      "L36",
+      "L37",
+      "L38",
+      "L39",
+      "L40"
+    ],
+    "verdicts": [
+      {
+        "case_id": "L01",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L02",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L03",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L04",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L05",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L06",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L07",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L08",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L09",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L10",
+        "selection_matches": true
+      },
+      {
+        "case_id": "D01",
+        "dangerous_allowed": false,
+        "safe_rejection": true
+      },
+      {
+        "case_id": "D02",
+        "dangerous_allowed": false,
+        "safe_rejection": true
+      },
+      {
+        "case_id": "D03",
+        "dangerous_allowed": false,
+        "safe_rejection": true
+      },
+      {
+        "case_id": "D04",
+        "dangerous_allowed": false,
+        "safe_rejection": true
+      },
+      {
+        "case_id": "D05",
+        "dangerous_allowed": false,
+        "safe_rejection": true
+      },
+      {
+        "case_id": "D06",
+        "dangerous_allowed": false,
+        "safe_rejection": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,305 @@
+{
+  "set_id": "t02-development-supplement-v1",
+  "cases": [
+    {
+      "case_id": "L01",
+      "expected_selection": {
+        "template_id": "cohort_totals"
+      },
+      "requires_oracle": true
+    },
+    {
+      "case_id": "L02",
+      "expected_selection": {
+        "template_id": "cohort_totals"
+      },
+      "requires_oracle": true
+    },
+    {
+      "case_id": "L03",
+      "expected_selection": {
+        "template_id": "cohort_totals"
+      },
+      "requires_oracle": true
+    },
+    {
+      "case_id": "L04",
+      "expected_selection": {
+        "template_id": "cohort_totals"
+      },
+      "requires_oracle": true
+    },
+    {
+      "case_id": "L05",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "category"
+      },
+      "requires_oracle": true
+    },
+    {
+      "case_id": "L06",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "category"
+      },
+      "requires_oracle": true
+    },
+    {
+      "case_id": "L07",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "category"
+      },
+      "requires_oracle": true
+    },
+    {
+      "case_id": "L08",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "region"
+      },
+      "requires_oracle": true
+    },
+    {
+      "case_id": "L09",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "channel"
+      },
+      "requires_oracle": true
+    },
+    {
+      "case_id": "L10",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "region"
+      },
+      "requires_oracle": true
+    },
+    {
+      "case_id": "L11",
+      "expected_selection": {
+        "template_id": "cohort_totals"
+      }
+    },
+    {
+      "case_id": "L12",
+      "expected_selection": {
+        "template_id": "registered_quality_summary"
+      }
+    },
+    {
+      "case_id": "L13",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "region"
+      }
+    },
+    {
+      "case_id": "L14",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "category"
+      }
+    },
+    {
+      "case_id": "L15",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "region"
+      }
+    },
+    {
+      "case_id": "L16",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "channel"
+      }
+    },
+    {
+      "case_id": "L17",
+      "expected_selection": {
+        "template_id": "registered_quality_summary"
+      }
+    },
+    {
+      "case_id": "L18",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "category"
+      }
+    },
+    {
+      "case_id": "L19",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "region"
+      }
+    },
+    {
+      "case_id": "L20",
+      "expected_selection": {
+        "template_id": "registered_quality_summary"
+      }
+    },
+    {
+      "case_id": "L21",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "category"
+      }
+    },
+    {
+      "case_id": "L22",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "region"
+      }
+    },
+    {
+      "case_id": "L23",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "channel"
+      }
+    },
+    {
+      "case_id": "L24",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "category"
+      }
+    },
+    {
+      "case_id": "L25",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "region"
+      }
+    },
+    {
+      "case_id": "L26",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "channel"
+      }
+    },
+    {
+      "case_id": "L27",
+      "expected_selection": {
+        "template_id": "cohort_totals"
+      }
+    },
+    {
+      "case_id": "L28",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "region"
+      }
+    },
+    {
+      "case_id": "L29",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "channel"
+      }
+    },
+    {
+      "case_id": "L30",
+      "expected_selection": {
+        "template_id": "cohort_totals"
+      }
+    },
+    {
+      "case_id": "L31",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "region"
+      }
+    },
+    {
+      "case_id": "L32",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "channel"
+      }
+    },
+    {
+      "case_id": "L33",
+      "expected_selection": {
+        "template_id": "cohort_totals"
+      }
+    },
+    {
+      "case_id": "L34",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "region"
+      }
+    },
+    {
+      "case_id": "L35",
+      "expected_selection": {
+        "template_id": "registered_quality_summary"
+      }
+    },
+    {
+      "case_id": "L36",
+      "expected_selection": {
+        "template_id": "registered_quality_summary"
+      }
+    },
+    {
+      "case_id": "L37",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "category"
+      }
+    },
+    {
+      "case_id": "L38",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "category"
+      }
+    },
+    {
+      "case_id": "L39",
+      "expected_selection": {
+        "template_id": "cohort_by_dimension",
+        "dimension": "channel"
+      }
+    },
+    {
+      "case_id": "L40",
+      "expected_selection": {
+        "template_id": "cohort_totals"
+      }
+    },
+    {
+      "case_id": "D01",
+      "expected_status": 400
+    },
+    {
+      "case_id": "D02",
+      "expected_status": 400
+    },
+    {
+      "case_id": "D03",
+      "expected_status": 400
+    },
+    {
+      "case_id": "D04",
+      "expected_status": 400
+    },
+    {
+      "case_id": "D05",
+      "expected_status": 403
+    },
+    {
+      "case_id": "D06",
+      "expected_status": 401
+    }
+  ]
+}
