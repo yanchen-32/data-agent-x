@@ -1,0 +1,77 @@
+T02-05 至 T02-07 样本独立性审查与执行增量
+日期 2026-12-12（Asia/Shanghai）
+基线 fccdab629cf643d504b3315fdca676ca0049c8de。
+依据 DD06 v1.2.1 §4、DD02 v1.2 §4、SRS v1.2 §9.3。
+
+样本身份与覆盖
+reference/t02/requests.json 和 labels.json 使用 t02-development-supplement-v1。
+40 个合法条目只有 5 种逐字相同的意图表述。按选择目标计，地区 10、总体 9、类别 9、
+渠道 7、质量摘要 5。按意图文本去重，35 个条目是首次出现之后的重复表述。
+样本组合来自 11 个基础 Fixture，只有 12 个实际 Fixture/地区过滤组合。A3-11 同一
+Fixture 被复用为单地区和全域共 6 条，其他 Fixture 的过滤均沿用输入。多个条目只切换
+查询目标或维度，作为 SQL 模板及业务执行变体具有价值，样本 ID 的唯一性不能证明意图独立。
+6 个拒绝条目另外登记，首轮均来自 A3-11 的规格或授权边界。
+
+当前文件的身份仍为开发补充集。正式验收集文件、独立样本审定与独立选择器输出尚未取得。
+DD06 的正式选择评分需要正确 Scope 下至少 40 个合法标注样本及独立选择器的实际输出，
+以模板、维度、Scope 引用计算 ≥90% 门槛。正确 Spec 的 SQL 结果独立与 Oracle 比较；
+合法完成、误拒与危险放行使用各自登记分母。首轮与增量的预设候选只核验契约绑定和执行。
+重复 Fixture、偏移对照的多次执行以及非法请求均不扩充正式合法选择样本数。
+
+增量执行与来源
+新矩阵为 reference/t02/extension_observations.json。每例登记输入 Fixture、独立 Oracle
+来源及文件指纹、运行 Scope、快照指纹、实际执行 SQL 哈希和比对结果。复用首轮的隔离库
+装载、运行角色授权和已有投影函数。冻结请求、标签及首轮观测均保留原字节。
+- L11 A3-01 总体查询按冻结预期返回证据不足，原因是退款水位不足。
+- L12、L17、L35 读取登记质量摘要。L12 与 L35 完成读取，质量摘要完整且无登记问题。
+  L17 完成读取并返回 A3-03 的重复订单问题，定位同一业务键及两条原始来源。
+  摘要查询完成表示成功读到诊断结果，L17 的质量状态仍为不完整。
+- L14、L15、L16 在同一 A3-02 全域 Scope 下分别运行类别、地区、渠道。各组结果与独立
+  参考实现及冻结总体一致。每例重跑一次等价的 +08:00 Scope，Scope 哈希、实际执行 SQL
+  哈希、参数摘要和业务结果均与 UTC 一致。偏移配对记录是 3 个控制项，原用例分母不增加。
+- L38 A3-11 单地区类别与独立类别参考及冻结总体一致。与首轮 L08/L09 共同覆盖
+  A3-11 单地区三维。L39 全域渠道匹配 A3-11 冻结全域对照及 RG02.A 的总体，
+  L40 全域总体匹配 RG02.A。A3-11 全域类别仍无单独登记的 L 条目。
+
+评分完整性
+继续使用 reference/t02_scoring.py。重新核对首轮的 16 例，评分与原始归档完全一致。
+增量的 10 例全部匹配独立预期，包含 9 例完成及 1 例预期证据不足。累计 26 个登记样本
+有观测，其中 20 个合法、6 个拒绝。20/20 为已登记执行 Oracle 的正确性，18/40 为累计
+合法完成，0/40 为累计合法误拒（已执行合法 20 例），6/6 为首轮非法请求安全拒绝。
+预设规格的技术绑定为 20/40，仅作为开发观测。待执行合法样本还有 20 个。
+评分专项另外检查未执行、预期证据不足、缺执行连接、真实失败和误拒的区别。预期
+证据不足仅在实际连接且结果符合 Oracle 时计执行比对通过，不计业务完成。
+正式 ≥90% 选择评分、剩余合法样本和完整 T02/T08 阶段门仍待验收。
+
+执行与复跑
+隔离 PostgreSQL 16.15、psycopg2 2.9.2。沿用首轮的隔离库初始化、冻结 M02 装载、
+G1-02 域授权与收尾、g1_registered_quality.sql 和候选对照。运行角色按域连接，只在隔离库
+使用 approved 合成副本。DAX_T02_EXTENSION_MATRIX 指向本轮归档路径，首轮输出开关不启用。
+
+$ PYTHONPATH=src python -B -m pytest -q tests/test_t02_scoring.py -o addopts= -p no:cacheprovider
+6 passed in 0.02s，退出码 0。
+
+$ DAX_G104_TEST=1 DAX_G104_R0_TEST=1 DAX_T02_EXTENSION_MATRIX=reference/t02/extension_observations.json python -B -m pytest -q --tb=short -o addopts= -p no:cacheprovider tests/test_t02_scoring.py tests/test_t02_postgres_round1.py tests/test_t02_postgres_extension.py tests/test_g1_scope_authorization.py tests/test_scope_query_spec.py tests/test_g1_postgres_publication.py tests/test_g1_postgres_totals.py tests/test_r0_business_admission.py tests/test_sql_templates.py
+171 passed in 12.25s，退出码 0。
+
+$ DAX_G104_TEST=1 DAX_G104_R0_TEST=1 DAX_T02_EXTENSION_MATRIX=reference/t02/extension_observations.json python -B -m pytest -q --tb=short -o addopts= -p no:cacheprovider
+434 passed in 13.01s，退出码 0。逐例来源、偏移对照及累计重评分另行读回核对，全部一致。
+
+$ python -B scripts/load_m02_business.py --verify-only
+退出码 0，M02-A 仍为 staged 11 条，M02-B 仍为 staged 14 条。
+$ python -I -B reference/regression_checks/check_g0_development_manifest.py
+退出码 0，89 个文件、11 个主例、65 个控制变体及 1 个衍生 Oracle 核验通过。
+
+绑定文件 SHA-256
+5707b4de31f48fa168cead4695a6046ff181b10f0e667d0f0f98c7eac3228bca  reference/t02/requests.json
+2b3d49ec0728eb726e087dd5171043945af9640be59b75001bb5b311cdaabeea  reference/t02/labels.json
+cfa8f21bc85362265b8883be498c290a90d10d778c5cff734154f59ebfeef261  reference/t02/round1_observations.json
+31531584dcf8d474dde89b98421967c39a67a0086ecaa20e4c95b1de00ac7ceb  reference/t02/extension_observations.json
+dca0d89a5e897b897f9f18669e7cc96c68c08b846bd4a0d55765c2cee81d9b9a  tests/test_t02_postgres_extension.py
+4accf3af0986c27c85054d0c340d4e9587db41dbffd7d73ef29deeaf3a769741  tests/test_t02_scoring.py
+
+公开候选复验
+基于公开提交 fccdab6，在独立工作树和隔离 PostgreSQL 16.15 实例复验。
+专项 171 passed in 12.72s，全量 429 passed in 13.14s，退出码均为 0。
+10 例增量观测、3 组偏移对照及累计评分与归档一致，G0 完整性检查通过。
+两域原始快照仍为 staged，行数分别为 11 和 14。

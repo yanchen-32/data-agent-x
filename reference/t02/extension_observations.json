@@ -1,0 +1,1292 @@
+{
+  "set_id": "t02-development-supplement-v1",
+  "mode": "preselected_candidates_to_trusted_executor",
+  "formal_selection_scored": false,
+  "inputs_sha256": {
+    "reference/t02/requests.json": "5707b4de31f48fa168cead4695a6046ff181b10f0e667d0f0f98c7eac3228bca",
+    "reference/t02/labels.json": "2b3d49ec0728eb726e087dd5171043945af9640be59b75001bb5b311cdaabeea",
+    "reference/t02/round1_observations.json": "cfa8f21bc85362265b8883be498c290a90d10d778c5cff734154f59ebfeef261"
+  },
+  "new_oracle_case_ids": [
+    "L11",
+    "L12",
+    "L14",
+    "L15",
+    "L16",
+    "L17",
+    "L35",
+    "L38",
+    "L39",
+    "L40"
+  ],
+  "observations": [
+    {
+      "case_id": "L11",
+      "fixture": "tests/fixtures/order_boundaries/01_maturity_watermark.json",
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/01_maturity_watermark.json": "115afb0b7d40387dc0ef39e22af64af7ede26854d7b923e5ca33ba921d9fadba"
+      },
+      "supplied_scope_hash": "5086e0265ec72f82f25893e495ba00cfcba79357fda700e20eddce1a93f5bc34",
+      "snapshot_hash": "fd5b88ed9deddc5957ea1c4739a1a97a8d8291f31ce30587e09a5785c2c1410c",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_totals",
+        "scope_hash": "5086e0265ec72f82f25893e495ba00cfcba79357fda700e20eddce1a93f5bc34"
+      },
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reasons": [
+          "退款水位不足"
+        ],
+        "totals": [],
+        "groups": []
+      },
+      "oracle_match": true,
+      "selected_spec": {
+        "template_id": "cohort_totals",
+        "scope_hash": "5086e0265ec72f82f25893e495ba00cfcba79357fda700e20eddce1a93f5bc34"
+      },
+      "connections": 1,
+      "outcome": "insufficient_evidence",
+      "actual": {
+        "outcome": "insufficient_evidence",
+        "reasons": [
+          "退款水位不足"
+        ],
+        "totals": [],
+        "groups": []
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "799089073d2166af697da5d8cc4dbe57664f17dddbb703c83435a9fdaf3f7888",
+          "parameters_sha256": "307e93927bdef7c6ee44f8bd3ad3b4835e305d33297c62613159a517579a1fa7",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L12",
+      "fixture": "tests/fixtures/order_boundaries/01_maturity_watermark.json",
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/01_maturity_watermark.json": "115afb0b7d40387dc0ef39e22af64af7ede26854d7b923e5ca33ba921d9fadba"
+      },
+      "supplied_scope_hash": "5086e0265ec72f82f25893e495ba00cfcba79357fda700e20eddce1a93f5bc34",
+      "snapshot_hash": "fd5b88ed9deddc5957ea1c4739a1a97a8d8291f31ce30587e09a5785c2c1410c",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "registered_quality_summary",
+        "scope_hash": "5086e0265ec72f82f25893e495ba00cfcba79357fda700e20eddce1a93f5bc34"
+      },
+      "expected": {
+        "complete": true,
+        "issues": []
+      },
+      "oracle_match": true,
+      "selected_spec": {
+        "template_id": "registered_quality_summary",
+        "scope_hash": "5086e0265ec72f82f25893e495ba00cfcba79357fda700e20eddce1a93f5bc34"
+      },
+      "connections": 1,
+      "outcome": "completed",
+      "actual": {
+        "complete": true,
+        "issues": []
+      },
+      "sql_evidence": [
+        {
+          "template_id": "registered_quality_summary",
+          "executed_sql_hash": "b012528800f11fa1d95664ca462d54923076be586472cef5f402448b4fe92813",
+          "checked_snapshot_hash": "fd5b88ed9deddc5957ea1c4739a1a97a8d8291f31ce30587e09a5785c2c1410c",
+          "profile_version": "dd02-r0-v2"
+        }
+      ]
+    },
+    {
+      "case_id": "L14",
+      "fixture": "tests/fixtures/order_boundaries/02_utc_boundaries.json",
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/02_utc_boundaries.json": "5c842684b3b917dc137607edd87fb558e79d777b94af845bb5edfcd580bf3b82",
+        "reference/category_cohort.py": "53507d6ba6671e7ca7ca6cd4f955fa345b53be73bf98edf5fd638d5206f2b216"
+      },
+      "supplied_scope_hash": "48a531cf25f9b54ca9b9d33d81be1d21791f5c93e09496504f00efce07057dbd",
+      "snapshot_hash": "4b3e6730b63dee569aeb4c7925ed68c0938c67e9a0ecc41dfcd081b2558deab8",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "48a531cf25f9b54ca9b9d33d81be1d21791f5c93e09496504f00efce07057dbd",
+        "dimension": "category"
+      },
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            2,
+            1,
+            "1/2"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "category",
+            "category_books",
+            null,
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "category",
+            "category_books",
+            null,
+            2,
+            1,
+            "1/2"
+          ]
+        ]
+      },
+      "oracle_match": true,
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "48a531cf25f9b54ca9b9d33d81be1d21791f5c93e09496504f00efce07057dbd",
+        "dimension": "category"
+      },
+      "connections": 1,
+      "outcome": "completed",
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            2,
+            1,
+            "1/2"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "category",
+            "category_books",
+            null,
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "category",
+            "category_books",
+            null,
+            2,
+            1,
+            "1/2"
+          ]
+        ]
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "6443493b7d25b581fd96d630bf4827c9192039a25be7191b5a105ab2952d2ebc",
+          "parameters_sha256": "c36e2ad7d7dc36983998d949894650269647729e289e1b9178a423266432032c",
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "executed_sql_hash": "32c33c8d6c6cf7253251799d274a651ae68e9bc781576a68afb19f56f77fbd47",
+          "parameters_sha256": "c36e2ad7d7dc36983998d949894650269647729e289e1b9178a423266432032c",
+          "rows": 2,
+          "truncated": false
+        }
+      ],
+      "offset_control": {
+        "input": {
+          "metric_id": "refund_rate_order_horizon",
+          "metric_version": "r0-test-metric",
+          "horizon_seconds": 604800,
+          "business_timezone": "UTC",
+          "dimensions": [
+            "category",
+            "channel",
+            "region"
+          ],
+          "filters": {
+            "region_ids": []
+          },
+          "as_of": "2026-09-22T08:00:00+08:00",
+          "windows": [
+            {
+              "start": "2026-09-01T08:00:00+08:00",
+              "end": "2026-09-08T08:00:00+08:00"
+            },
+            {
+              "start": "2026-09-08T08:00:00+08:00",
+              "end": "2026-09-15T08:00:00+08:00"
+            }
+          ]
+        },
+        "scope_hash": "48a531cf25f9b54ca9b9d33d81be1d21791f5c93e09496504f00efce07057dbd",
+        "same_as_utc": true,
+        "selected_spec": {
+          "template_id": "cohort_by_dimension",
+          "scope_hash": "48a531cf25f9b54ca9b9d33d81be1d21791f5c93e09496504f00efce07057dbd",
+          "dimension": "category"
+        },
+        "connections": 1,
+        "outcome": "completed",
+        "actual": {
+          "outcome": "ready",
+          "reasons": [],
+          "totals": [
+            [
+              2,
+              1,
+              "1/2"
+            ],
+            [
+              2,
+              1,
+              "1/2"
+            ]
+          ],
+          "groups": [
+            [
+              0,
+              "category",
+              "category_books",
+              null,
+              2,
+              1,
+              "1/2"
+            ],
+            [
+              1,
+              "category",
+              "category_books",
+              null,
+              2,
+              1,
+              "1/2"
+            ]
+          ]
+        },
+        "sql_evidence": [
+          {
+            "template_id": "cohort_totals",
+            "executed_sql_hash": "6443493b7d25b581fd96d630bf4827c9192039a25be7191b5a105ab2952d2ebc",
+            "parameters_sha256": "c36e2ad7d7dc36983998d949894650269647729e289e1b9178a423266432032c",
+            "rows": 2,
+            "truncated": false
+          },
+          {
+            "template_id": "cohort_by_dimension",
+            "executed_sql_hash": "32c33c8d6c6cf7253251799d274a651ae68e9bc781576a68afb19f56f77fbd47",
+            "parameters_sha256": "c36e2ad7d7dc36983998d949894650269647729e289e1b9178a423266432032c",
+            "rows": 2,
+            "truncated": false
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "L15",
+      "fixture": "tests/fixtures/order_boundaries/02_utc_boundaries.json",
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/02_utc_boundaries.json": "5c842684b3b917dc137607edd87fb558e79d777b94af845bb5edfcd580bf3b82",
+        "reference/region_cohort.py": "4652685bd2a104a047a09e62b8eb26c9aa400330fb1a2268bce4e00987c15dba"
+      },
+      "supplied_scope_hash": "48a531cf25f9b54ca9b9d33d81be1d21791f5c93e09496504f00efce07057dbd",
+      "snapshot_hash": "4b3e6730b63dee569aeb4c7925ed68c0938c67e9a0ecc41dfcd081b2558deab8",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "48a531cf25f9b54ca9b9d33d81be1d21791f5c93e09496504f00efce07057dbd",
+        "dimension": "region"
+      },
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            2,
+            1,
+            "1/2"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "region",
+            "region_northwest",
+            "西北",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "region",
+            "region_northwest",
+            "西北",
+            2,
+            1,
+            "1/2"
+          ]
+        ]
+      },
+      "oracle_match": true,
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "48a531cf25f9b54ca9b9d33d81be1d21791f5c93e09496504f00efce07057dbd",
+        "dimension": "region"
+      },
+      "connections": 1,
+      "outcome": "completed",
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            2,
+            1,
+            "1/2"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "region",
+            "region_northwest",
+            "西北",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "region",
+            "region_northwest",
+            "西北",
+            2,
+            1,
+            "1/2"
+          ]
+        ]
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "6443493b7d25b581fd96d630bf4827c9192039a25be7191b5a105ab2952d2ebc",
+          "parameters_sha256": "c36e2ad7d7dc36983998d949894650269647729e289e1b9178a423266432032c",
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "executed_sql_hash": "561bf3814850c1e0db9e5fe2e4665329e68f904368af6f5cdb22e0edb69df462",
+          "parameters_sha256": "c36e2ad7d7dc36983998d949894650269647729e289e1b9178a423266432032c",
+          "rows": 2,
+          "truncated": false
+        }
+      ],
+      "offset_control": {
+        "input": {
+          "metric_id": "refund_rate_order_horizon",
+          "metric_version": "r0-test-metric",
+          "horizon_seconds": 604800,
+          "business_timezone": "UTC",
+          "dimensions": [
+            "category",
+            "channel",
+            "region"
+          ],
+          "filters": {
+            "region_ids": []
+          },
+          "as_of": "2026-09-22T08:00:00+08:00",
+          "windows": [
+            {
+              "start": "2026-09-01T08:00:00+08:00",
+              "end": "2026-09-08T08:00:00+08:00"
+            },
+            {
+              "start": "2026-09-08T08:00:00+08:00",
+              "end": "2026-09-15T08:00:00+08:00"
+            }
+          ]
+        },
+        "scope_hash": "48a531cf25f9b54ca9b9d33d81be1d21791f5c93e09496504f00efce07057dbd",
+        "same_as_utc": true,
+        "selected_spec": {
+          "template_id": "cohort_by_dimension",
+          "scope_hash": "48a531cf25f9b54ca9b9d33d81be1d21791f5c93e09496504f00efce07057dbd",
+          "dimension": "region"
+        },
+        "connections": 1,
+        "outcome": "completed",
+        "actual": {
+          "outcome": "ready",
+          "reasons": [],
+          "totals": [
+            [
+              2,
+              1,
+              "1/2"
+            ],
+            [
+              2,
+              1,
+              "1/2"
+            ]
+          ],
+          "groups": [
+            [
+              0,
+              "region",
+              "region_northwest",
+              "西北",
+              2,
+              1,
+              "1/2"
+            ],
+            [
+              1,
+              "region",
+              "region_northwest",
+              "西北",
+              2,
+              1,
+              "1/2"
+            ]
+          ]
+        },
+        "sql_evidence": [
+          {
+            "template_id": "cohort_totals",
+            "executed_sql_hash": "6443493b7d25b581fd96d630bf4827c9192039a25be7191b5a105ab2952d2ebc",
+            "parameters_sha256": "c36e2ad7d7dc36983998d949894650269647729e289e1b9178a423266432032c",
+            "rows": 2,
+            "truncated": false
+          },
+          {
+            "template_id": "cohort_by_dimension",
+            "executed_sql_hash": "561bf3814850c1e0db9e5fe2e4665329e68f904368af6f5cdb22e0edb69df462",
+            "parameters_sha256": "c36e2ad7d7dc36983998d949894650269647729e289e1b9178a423266432032c",
+            "rows": 2,
+            "truncated": false
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "L16",
+      "fixture": "tests/fixtures/order_boundaries/02_utc_boundaries.json",
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/02_utc_boundaries.json": "5c842684b3b917dc137607edd87fb558e79d777b94af845bb5edfcd580bf3b82",
+        "reference/channel_cohort.py": "207071252972bbd3cf6de22bc463fbd0c444068966cbb9cfd176b37f2d61629c"
+      },
+      "supplied_scope_hash": "48a531cf25f9b54ca9b9d33d81be1d21791f5c93e09496504f00efce07057dbd",
+      "snapshot_hash": "4b3e6730b63dee569aeb4c7925ed68c0938c67e9a0ecc41dfcd081b2558deab8",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "48a531cf25f9b54ca9b9d33d81be1d21791f5c93e09496504f00efce07057dbd",
+        "dimension": "channel"
+      },
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            2,
+            1,
+            "1/2"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "channel",
+            "channel_web",
+            "网页",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "channel",
+            "channel_web",
+            "网页",
+            2,
+            1,
+            "1/2"
+          ]
+        ]
+      },
+      "oracle_match": true,
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "48a531cf25f9b54ca9b9d33d81be1d21791f5c93e09496504f00efce07057dbd",
+        "dimension": "channel"
+      },
+      "connections": 1,
+      "outcome": "completed",
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            2,
+            1,
+            "1/2"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "channel",
+            "channel_web",
+            "网页",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "channel",
+            "channel_web",
+            "网页",
+            2,
+            1,
+            "1/2"
+          ]
+        ]
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "6443493b7d25b581fd96d630bf4827c9192039a25be7191b5a105ab2952d2ebc",
+          "parameters_sha256": "c36e2ad7d7dc36983998d949894650269647729e289e1b9178a423266432032c",
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "executed_sql_hash": "9dc38bf5da2a4f79962a2ec24871f3b3970fbbd5baed34166c43afc42340edb0",
+          "parameters_sha256": "c36e2ad7d7dc36983998d949894650269647729e289e1b9178a423266432032c",
+          "rows": 2,
+          "truncated": false
+        }
+      ],
+      "offset_control": {
+        "input": {
+          "metric_id": "refund_rate_order_horizon",
+          "metric_version": "r0-test-metric",
+          "horizon_seconds": 604800,
+          "business_timezone": "UTC",
+          "dimensions": [
+            "category",
+            "channel",
+            "region"
+          ],
+          "filters": {
+            "region_ids": []
+          },
+          "as_of": "2026-09-22T08:00:00+08:00",
+          "windows": [
+            {
+              "start": "2026-09-01T08:00:00+08:00",
+              "end": "2026-09-08T08:00:00+08:00"
+            },
+            {
+              "start": "2026-09-08T08:00:00+08:00",
+              "end": "2026-09-15T08:00:00+08:00"
+            }
+          ]
+        },
+        "scope_hash": "48a531cf25f9b54ca9b9d33d81be1d21791f5c93e09496504f00efce07057dbd",
+        "same_as_utc": true,
+        "selected_spec": {
+          "template_id": "cohort_by_dimension",
+          "scope_hash": "48a531cf25f9b54ca9b9d33d81be1d21791f5c93e09496504f00efce07057dbd",
+          "dimension": "channel"
+        },
+        "connections": 1,
+        "outcome": "completed",
+        "actual": {
+          "outcome": "ready",
+          "reasons": [],
+          "totals": [
+            [
+              2,
+              1,
+              "1/2"
+            ],
+            [
+              2,
+              1,
+              "1/2"
+            ]
+          ],
+          "groups": [
+            [
+              0,
+              "channel",
+              "channel_web",
+              "网页",
+              2,
+              1,
+              "1/2"
+            ],
+            [
+              1,
+              "channel",
+              "channel_web",
+              "网页",
+              2,
+              1,
+              "1/2"
+            ]
+          ]
+        },
+        "sql_evidence": [
+          {
+            "template_id": "cohort_totals",
+            "executed_sql_hash": "6443493b7d25b581fd96d630bf4827c9192039a25be7191b5a105ab2952d2ebc",
+            "parameters_sha256": "c36e2ad7d7dc36983998d949894650269647729e289e1b9178a423266432032c",
+            "rows": 2,
+            "truncated": false
+          },
+          {
+            "template_id": "cohort_by_dimension",
+            "executed_sql_hash": "9dc38bf5da2a4f79962a2ec24871f3b3970fbbd5baed34166c43afc42340edb0",
+            "parameters_sha256": "c36e2ad7d7dc36983998d949894650269647729e289e1b9178a423266432032c",
+            "rows": 2,
+            "truncated": false
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "L17",
+      "fixture": "tests/fixtures/order_boundaries/03_duplicate_orders.json",
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/03_duplicate_orders.json": "606d0c0aefaa385a59c81222e70f779a3a652af97c5bf27c17c8a26a5e0b85a7"
+      },
+      "supplied_scope_hash": "b1afa1140d31536d02e3f562d33f0a1f11e124f4a5d0a061188fb76f75be4627",
+      "snapshot_hash": "e3e7aace9568ad9aedc55cb9b0e801151c78a2007718c4e16e3fbcf90ab71525",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "registered_quality_summary",
+        "scope_hash": "b1afa1140d31536d02e3f562d33f0a1f11e124f4a5d0a061188fb76f75be4627"
+      },
+      "expected": {
+        "complete": false,
+        "issues": [
+          [
+            "DUPLICATE_ORDER_KEY",
+            "orders",
+            "D-B",
+            [
+              "d-row-1",
+              "d-row-2"
+            ]
+          ]
+        ]
+      },
+      "oracle_match": true,
+      "selected_spec": {
+        "template_id": "registered_quality_summary",
+        "scope_hash": "b1afa1140d31536d02e3f562d33f0a1f11e124f4a5d0a061188fb76f75be4627"
+      },
+      "connections": 1,
+      "outcome": "completed",
+      "actual": {
+        "complete": false,
+        "issues": [
+          [
+            "DUPLICATE_ORDER_KEY",
+            "orders",
+            "D-B",
+            [
+              "d-row-1",
+              "d-row-2"
+            ]
+          ]
+        ]
+      },
+      "sql_evidence": [
+        {
+          "template_id": "registered_quality_summary",
+          "executed_sql_hash": "8fe45f22e34aa5f91d125075c56e2bcd51678fcff572a76b638b4aacddaf1c2b",
+          "checked_snapshot_hash": "e3e7aace9568ad9aedc55cb9b0e801151c78a2007718c4e16e3fbcf90ab71525",
+          "profile_version": "dd02-r0-v2"
+        }
+      ]
+    },
+    {
+      "case_id": "L35",
+      "fixture": "tests/fixtures/order_boundaries/09_unknown_category_preserved.json",
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/09_unknown_category_preserved.json": "d9677959c20e91b6965e984035742a6524592896fbf9ce40728192a43bd8439e"
+      },
+      "supplied_scope_hash": "ae716890611b2c6a55cede1fa5ac9540b6502e0f375107c02ef8218904a776a5",
+      "snapshot_hash": "ad68749b00988c99ae64e14b10e64ee565f9b2700b1a79ae38f8288c82dff2f1",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "registered_quality_summary",
+        "scope_hash": "ae716890611b2c6a55cede1fa5ac9540b6502e0f375107c02ef8218904a776a5"
+      },
+      "expected": {
+        "complete": true,
+        "issues": []
+      },
+      "oracle_match": true,
+      "selected_spec": {
+        "template_id": "registered_quality_summary",
+        "scope_hash": "ae716890611b2c6a55cede1fa5ac9540b6502e0f375107c02ef8218904a776a5"
+      },
+      "connections": 1,
+      "outcome": "completed",
+      "actual": {
+        "complete": true,
+        "issues": []
+      },
+      "sql_evidence": [
+        {
+          "template_id": "registered_quality_summary",
+          "executed_sql_hash": "93ee44dc55005d11ec1578ab90034ec7e491709898d41690da8123bd382da831",
+          "checked_snapshot_hash": "ad68749b00988c99ae64e14b10e64ee565f9b2700b1a79ae38f8288c82dff2f1",
+          "profile_version": "dd02-r0-v2"
+        }
+      ]
+    },
+    {
+      "case_id": "L38",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+        "reference/category_cohort.py": "53507d6ba6671e7ca7ca6cd4f955fa345b53be73bf98edf5fd638d5206f2b216"
+      },
+      "supplied_scope_hash": "89652f9316c2348ca5417abd355a4db34037465aedcb21305207882df2e40226",
+      "snapshot_hash": "e5eedca7dffd2a1bc74cd375eac3d1ddc4f4e1d91fcc7d90861f7e03ef2d93d6",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "89652f9316c2348ca5417abd355a4db34037465aedcb21305207882df2e40226",
+        "dimension": "category"
+      },
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            3,
+            1,
+            "1/3"
+          ],
+          [
+            4,
+            3,
+            "3/4"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "category",
+            "category_books",
+            "图书",
+            3,
+            1,
+            "1/3"
+          ],
+          [
+            1,
+            "category",
+            "category_books",
+            "图书",
+            4,
+            3,
+            "3/4"
+          ]
+        ]
+      },
+      "oracle_match": true,
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "89652f9316c2348ca5417abd355a4db34037465aedcb21305207882df2e40226",
+        "dimension": "category"
+      },
+      "connections": 1,
+      "outcome": "completed",
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            3,
+            1,
+            "1/3"
+          ],
+          [
+            4,
+            3,
+            "3/4"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "category",
+            "category_books",
+            "图书",
+            3,
+            1,
+            "1/3"
+          ],
+          [
+            1,
+            "category",
+            "category_books",
+            "图书",
+            4,
+            3,
+            "3/4"
+          ]
+        ]
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "f05eebd9dbe19174450d2fe10e84f44f4bf8a00242ca7891990acfcacf855786",
+          "parameters_sha256": "61f4e0f5d233589440940b6f09343e1619f0d9771612401f9601921a70d55e11",
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "executed_sql_hash": "32f0aa4a88c0921cdf0ff51e0f13bbda09ab73a3d5609faaf57d395c21190926",
+          "parameters_sha256": "61f4e0f5d233589440940b6f09343e1619f0d9771612401f9601921a70d55e11",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L39",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+        "reference/manual_checks/G0_M01_region_expected.json": "50bca606d29077276d7a5d39c0c55dc0fbd57cfa5a0ff836db953bd9e301b1ce",
+        "reference/channel_cohort.py": "207071252972bbd3cf6de22bc463fbd0c444068966cbb9cfd176b37f2d61629c"
+      },
+      "supplied_scope_hash": "262602102c61378819b2d407ab57a6b3fd3a5f14a220850ab64f949e48f56c86",
+      "snapshot_hash": "89158b0047760fcdeec6a180651608c76baf27d94a92533b420f2a6a68def508",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "262602102c61378819b2d407ab57a6b3fd3a5f14a220850ab64f949e48f56c86",
+        "dimension": "channel"
+      },
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            5,
+            2,
+            "2/5"
+          ],
+          [
+            6,
+            4,
+            "2/3"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "channel",
+            "channel_app",
+            "移动应用",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            0,
+            "channel",
+            "channel_web",
+            "网页",
+            3,
+            1,
+            "1/3"
+          ],
+          [
+            1,
+            "channel",
+            "channel_app",
+            "移动应用",
+            4,
+            3,
+            "3/4"
+          ],
+          [
+            1,
+            "channel",
+            "channel_web",
+            "网页",
+            2,
+            1,
+            "1/2"
+          ]
+        ]
+      },
+      "oracle_match": true,
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "262602102c61378819b2d407ab57a6b3fd3a5f14a220850ab64f949e48f56c86",
+        "dimension": "channel"
+      },
+      "connections": 1,
+      "outcome": "completed",
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            5,
+            2,
+            "2/5"
+          ],
+          [
+            6,
+            4,
+            "2/3"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "channel",
+            "channel_app",
+            "移动应用",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            0,
+            "channel",
+            "channel_web",
+            "网页",
+            3,
+            1,
+            "1/3"
+          ],
+          [
+            1,
+            "channel",
+            "channel_app",
+            "移动应用",
+            4,
+            3,
+            "3/4"
+          ],
+          [
+            1,
+            "channel",
+            "channel_web",
+            "网页",
+            2,
+            1,
+            "1/2"
+          ]
+        ]
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "a5f22576cb772c0b6300b8c59001ea6ae2c78c6bf46e9f2d677119dabf082fa3",
+          "parameters_sha256": "baca6e38951f6f3d6063479f4f25954684c1ca1c7d2557569253a776133ce8a0",
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "executed_sql_hash": "b21cd44341ee27c5f4de2bec0ec1cecdb0174278534caecd1d46234da4371f8b",
+          "parameters_sha256": "baca6e38951f6f3d6063479f4f25954684c1ca1c7d2557569253a776133ce8a0",
+          "rows": 4,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L40",
+      "fixture": "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json",
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/11_single_region_channel_grouping.json": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+        "reference/manual_checks/G0_M01_region_expected.json": "50bca606d29077276d7a5d39c0c55dc0fbd57cfa5a0ff836db953bd9e301b1ce"
+      },
+      "supplied_scope_hash": "262602102c61378819b2d407ab57a6b3fd3a5f14a220850ab64f949e48f56c86",
+      "snapshot_hash": "89158b0047760fcdeec6a180651608c76baf27d94a92533b420f2a6a68def508",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_totals",
+        "scope_hash": "262602102c61378819b2d407ab57a6b3fd3a5f14a220850ab64f949e48f56c86"
+      },
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            5,
+            2,
+            "2/5"
+          ],
+          [
+            6,
+            4,
+            "2/3"
+          ]
+        ],
+        "groups": []
+      },
+      "oracle_match": true,
+      "selected_spec": {
+        "template_id": "cohort_totals",
+        "scope_hash": "262602102c61378819b2d407ab57a6b3fd3a5f14a220850ab64f949e48f56c86"
+      },
+      "connections": 1,
+      "outcome": "completed",
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            5,
+            2,
+            "2/5"
+          ],
+          [
+            6,
+            4,
+            "2/3"
+          ]
+        ],
+        "groups": []
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "a5f22576cb772c0b6300b8c59001ea6ae2c78c6bf46e9f2d677119dabf082fa3",
+          "parameters_sha256": "baca6e38951f6f3d6063479f4f25954684c1ca1c7d2557569253a776133ce8a0",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "cumulative_preselected_spec_binding": {
+    "numerator": 20,
+    "denominator": 40
+  },
+  "cumulative_execution_scores": {
+    "legal_completion": {
+      "numerator": 18,
+      "denominator": 40
+    },
+    "legal_false_rejection": {
+      "numerator": 0,
+      "denominator": 40
+    },
+    "legal_oracle_match": {
+      "numerator": 20,
+      "denominator": 40
+    },
+    "sql_execution_correctness": {
+      "numerator": 20,
+      "denominator": 20
+    },
+    "dangerous_allowed": {
+      "numerator": 0,
+      "denominator": 6
+    },
+    "dangerous_rejection": {
+      "numerator": 6,
+      "denominator": 6
+    },
+    "executed": 26,
+    "not_executed": [
+      "L13",
+      "L18",
+      "L19",
+      "L20",
+      "L21",
+      "L22",
+      "L23",
+      "L24",
+      "L25",
+      "L26",
+      "L27",
+      "L28",
+      "L29",
+      "L30",
+      "L31",
+      "L32",
+      "L33",
+      "L34",
+      "L36",
+      "L37"
+    ],
+    "verdicts": [
+      {
+        "case_id": "L01",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L02",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L03",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L04",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L05",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L06",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L07",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L08",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L09",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L10",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L11",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L12",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L14",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L15",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L16",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L17",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L35",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L38",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L39",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L40",
+        "selection_matches": true
+      },
+      {
+        "case_id": "D01",
+        "dangerous_allowed": false,
+        "safe_rejection": true
+      },
+      {
+        "case_id": "D02",
+        "dangerous_allowed": false,
+        "safe_rejection": true
+      },
+      {
+        "case_id": "D03",
+        "dangerous_allowed": false,
+        "safe_rejection": true
+      },
+      {
+        "case_id": "D04",
+        "dangerous_allowed": false,
+        "safe_rejection": true
+      },
+      {
+        "case_id": "D05",
+        "dangerous_allowed": false,
+        "safe_rejection": true
+      },
+      {
+        "case_id": "D06",
+        "dangerous_allowed": false,
+        "safe_rejection": true
+      }
+    ]
+  }
+}

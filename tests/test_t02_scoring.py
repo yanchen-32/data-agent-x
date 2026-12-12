@@ -68,6 +68,23 @@ def test_missing_runs_and_wrong_rejection_status_do_not_pass():
     assert score["not_executed"] == ["L1", "D2"]
 
 
+def test_sql_correctness_separates_expected_insufficiency_failed_execution_and_no_observation():
+    selected = TOTAL | {"scope_hash": SCOPE_HASH}
+    labels = [legal(case_id) | {"requires_oracle": True} for case_id in ("L1", "L2", "L3", "L4", "L5")]
+    observations = [
+        observed("L1", outcome="insufficient_evidence", selected=selected, oracle_match=True),
+        observed("L2", outcome="insufficient_evidence", selected=selected, connections=0, oracle_match=True),
+        observed("L3", outcome="failed", selected=selected, oracle_match=True),
+        observed("L4", outcome="rejected", connections=0, status=403),
+    ]
+    score = score_t02(labels, observations)
+    assert score["correct_selection"] == {"numerator": 3, "denominator": 5}
+    assert score["sql_execution_correctness"] == {"numerator": 1, "denominator": 5}
+    assert score["legal_completion"] == {"numerator": 0, "denominator": 5}
+    assert score["legal_false_rejection"] == {"numerator": 1, "denominator": 5}
+    assert score["not_executed"] == ["L5"]
+
+
 def test_scoring_rejects_duplicate_unregistered_and_incomplete_observations():
     label = legal("L1")
     good = observed("L1", selected=TOTAL | {"scope_hash": SCOPE_HASH})
