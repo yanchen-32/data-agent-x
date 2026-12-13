@@ -104,24 +104,33 @@ def _oracle(case, path):
     return _expected_values(expected, dimension), _digests(sources)
 
 
-def _execute(request, scope, auth):
+def _execute(request, scope, auth, *, trace=None):
     import psycopg2
     from psycopg2.extensions import cursor
 
     connections = 0
     executed_sql_hashes = []
+    quality_sql_hashes = []
 
     class EvidenceCursor(cursor):
         def execute(self, query, vars=None):
             super().execute(query, vars)
-            executed_sql_hashes.append(sha256(self.query).hexdigest())
+            digest = sha256(self.query).hexdigest()
+            executed_sql_hashes.append(digest)
+            if "registered_quality_summary" in query:
+                quality_sql_hashes.append(digest)
 
     def connect(database):
         nonlocal connections
+        connection = psycopg2.connect(user=database.role, connect_timeout=5, cursor_factory=EvidenceCursor)
         connections += 1
-        return psycopg2.connect(user=database.role, connect_timeout=5, cursor_factory=EvidenceCursor)
+        if trace is not None:
+            trace["connections"] = connections
+        return connection
 
     spec = dispatch_query(request, scope=scope, authorization=auth, execute=lambda spec: spec.as_payload())
+    if trace is not None:
+        trace.update(selected_spec=spec, executed_sql_hashes=executed_sql_hashes)
     template = request["template_id"]
     if template == QUALITY:
         result = query_quality_summary(request, scope=scope, authorization=auth, connect=connect)
@@ -143,6 +152,14 @@ def _execute(request, scope, auth):
         assert all(item["executed_sql_hash"] in executed_sql_hashes for item in evidence)
         outcome = "completed" if result.outcome == "ready" else result.outcome
         actual = _actual_values(result)
+        if outcome == "blocked_by_quality":
+            assert result.quality is not None and not evidence and quality_sql_hashes == executed_sql_hashes[-1:]
+            assert len(quality_sql_hashes) == 1
+            actual["quality"] = _project_quality(result.quality)
+            evidence = [{
+                "template_id": QUALITY, "stage": "quality_gate", "executed_sql_hash": quality_sql_hashes[0],
+                "checked_snapshot_hash": result.quality.checked_snapshot_hash, "aggregate_sql_executed": False,
+            }]
     assert evidence and connections == 1
     return {"selected_spec": spec, "connections": connections, "outcome": outcome, "actual": actual,
             "sql_evidence": evidence}

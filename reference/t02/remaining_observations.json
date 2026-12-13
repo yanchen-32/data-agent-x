@@ -1,0 +1,2074 @@
+{
+  "set_id": "t02-development-supplement-v1",
+  "mode": "preselected_candidates_to_trusted_executor",
+  "formal_selection_scored": false,
+  "inputs_sha256": {
+    "reference/t02/requests.json": "5707b4de31f48fa168cead4695a6046ff181b10f0e667d0f0f98c7eac3228bca",
+    "reference/t02/labels.json": "2b3d49ec0728eb726e087dd5171043945af9640be59b75001bb5b311cdaabeea",
+    "reference/t02/round1_observations.json": "cfa8f21bc85362265b8883be498c290a90d10d778c5cff734154f59ebfeef261",
+    "reference/t02/extension_observations.json": "31531584dcf8d474dde89b98421967c39a67a0086ecaa20e4c95b1de00ac7ceb",
+    "reference/t02/remaining_execution_plan.json": "1bc81712c95c1a80d7bfd411b850e63ae075a1374cbaff6d3faa24dcd45992e5"
+  },
+  "new_oracle_case_ids": [
+    "L13",
+    "L18",
+    "L19",
+    "L20",
+    "L21",
+    "L22",
+    "L23",
+    "L24",
+    "L25",
+    "L26",
+    "L27",
+    "L28",
+    "L29",
+    "L30",
+    "L31",
+    "L32",
+    "L33",
+    "L34",
+    "L36",
+    "L37"
+  ],
+  "observations": [
+    {
+      "case_id": "L13",
+      "fixture": "tests/fixtures/order_boundaries/01_maturity_watermark.json",
+      "execution_class": "insufficient_evidence",
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "8a8277da7128ebfabc03f7661e6496f9eb269d1d5f8d7c66f6ad96b92bb1b05c",
+        "dimension": "region"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "8a8277da7128ebfabc03f7661e6496f9eb269d1d5f8d7c66f6ad96b92bb1b05c",
+      "outcome": "insufficient_evidence",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reasons": [
+          "退款水位不足"
+        ],
+        "totals": [],
+        "groups": []
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/01_maturity_watermark.json": "115afb0b7d40387dc0ef39e22af64af7ede26854d7b923e5ca33ba921d9fadba"
+      },
+      "snapshot_id": "g1-04-r0-test-dfcb8782234946bd91b24244f7008ff1",
+      "snapshot_hash": "65536f3890e87ffd5b10da060013a28ba1aa8c75970dd96ef5cfcdc6c5a6c3c5",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "8a8277da7128ebfabc03f7661e6496f9eb269d1d5f8d7c66f6ad96b92bb1b05c",
+        "dimension": "region"
+      },
+      "actual": {
+        "outcome": "insufficient_evidence",
+        "reasons": [
+          "退款水位不足"
+        ],
+        "totals": [],
+        "groups": []
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "1278ff525bf5ddf0a046912d60869d709c7021e18c3baba8f660283eb3607986",
+          "parameters_sha256": "b1c796181fec878997a1014fae9d3231e9695450ad4b260668d955e25f4d00b7",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L18",
+      "fixture": "tests/fixtures/order_boundaries/03_duplicate_orders.json",
+      "execution_class": "blocked_by_quality",
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "24e9352a4c0826f6ad40660ae93a4e85de3184857f8c24b4ee28047fe1ddb487",
+        "dimension": "category"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "24e9352a4c0826f6ad40660ae93a4e85de3184857f8c24b4ee28047fe1ddb487",
+      "outcome": "blocked_by_quality",
+      "expected": {
+        "outcome": "blocked_by_quality",
+        "reasons": [
+          "重复订单主键"
+        ],
+        "totals": [],
+        "groups": [],
+        "quality": {
+          "complete": false,
+          "issues": [
+            [
+              "DUPLICATE_ORDER_KEY",
+              "orders",
+              "D-B",
+              [
+                "d-row-1",
+                "d-row-2"
+              ]
+            ]
+          ]
+        }
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/03_duplicate_orders.json": "606d0c0aefaa385a59c81222e70f779a3a652af97c5bf27c17c8a26a5e0b85a7"
+      },
+      "snapshot_id": "g1-04-r0-test-919dc329cd7c43afb0c329519b221e12",
+      "snapshot_hash": "72b2bb169d4fc05b3063882d93191353f35efa76eacb45a79ee3e230468cb9f6",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "24e9352a4c0826f6ad40660ae93a4e85de3184857f8c24b4ee28047fe1ddb487",
+        "dimension": "category"
+      },
+      "actual": {
+        "outcome": "blocked_by_quality",
+        "reasons": [
+          "重复订单主键"
+        ],
+        "totals": [],
+        "groups": [],
+        "quality": {
+          "complete": false,
+          "issues": [
+            [
+              "DUPLICATE_ORDER_KEY",
+              "orders",
+              "D-B",
+              [
+                "d-row-1",
+                "d-row-2"
+              ]
+            ]
+          ]
+        }
+      },
+      "sql_evidence": [
+        {
+          "template_id": "registered_quality_summary",
+          "stage": "quality_gate",
+          "executed_sql_hash": "ba6edcc6a380b84df533e0c483d79a1bb6d681464878a1c6acb908607085ec99",
+          "checked_snapshot_hash": "72b2bb169d4fc05b3063882d93191353f35efa76eacb45a79ee3e230468cb9f6",
+          "aggregate_sql_executed": false
+        }
+      ]
+    },
+    {
+      "case_id": "L19",
+      "fixture": "tests/fixtures/order_boundaries/04_zero_denominator_window.json",
+      "execution_class": "insufficient_evidence",
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "ab518f22fa82331883e9a14c3d7dd4d28f3017bbed8e22dc50ba54b0f78b4323",
+        "dimension": "region"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "ab518f22fa82331883e9a14c3d7dd4d28f3017bbed8e22dc50ba54b0f78b4323",
+      "outcome": "insufficient_evidence",
+      "expected": {
+        "outcome": "insufficient_evidence",
+        "reasons": [
+          "支付窗口无有效样本"
+        ],
+        "totals": [],
+        "groups": []
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/04_zero_denominator_window.json": "5d2da96ec1dded382eb454fe68ee24f6bedaffeffbd45887e3526072a7d924c2"
+      },
+      "snapshot_id": "g1-04-r0-test-0917f01f0a434c71b3a8eca333ad2aa8",
+      "snapshot_hash": "175a97567bab680781d592d97519c4c92380c7eb079be6c822ce24b4e966b874",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "ab518f22fa82331883e9a14c3d7dd4d28f3017bbed8e22dc50ba54b0f78b4323",
+        "dimension": "region"
+      },
+      "actual": {
+        "outcome": "insufficient_evidence",
+        "reasons": [
+          "支付窗口无有效样本"
+        ],
+        "totals": [],
+        "groups": []
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "bb89204446c921b3791bae77cda3a59f2ad29295389f2de8c1074d57673aab3f",
+          "parameters_sha256": "6b8d13ac584e494559937d519eae3392ebd0e191cd2e34817c3dea57b21b325f",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L20",
+      "fixture": "tests/fixtures/order_boundaries/04_zero_denominator_window.json",
+      "execution_class": "quality_summary",
+      "selected_spec": {
+        "template_id": "registered_quality_summary",
+        "scope_hash": "ab518f22fa82331883e9a14c3d7dd4d28f3017bbed8e22dc50ba54b0f78b4323"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "ab518f22fa82331883e9a14c3d7dd4d28f3017bbed8e22dc50ba54b0f78b4323",
+      "outcome": "completed",
+      "expected": {
+        "complete": true,
+        "issues": []
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/04_zero_denominator_window.json": "5d2da96ec1dded382eb454fe68ee24f6bedaffeffbd45887e3526072a7d924c2"
+      },
+      "snapshot_id": "g1-04-r0-test-0917f01f0a434c71b3a8eca333ad2aa8",
+      "snapshot_hash": "175a97567bab680781d592d97519c4c92380c7eb079be6c822ce24b4e966b874",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "registered_quality_summary",
+        "scope_hash": "ab518f22fa82331883e9a14c3d7dd4d28f3017bbed8e22dc50ba54b0f78b4323"
+      },
+      "actual": {
+        "complete": true,
+        "issues": []
+      },
+      "sql_evidence": [
+        {
+          "template_id": "registered_quality_summary",
+          "executed_sql_hash": "5d0788cf55e6658bb7fbb03c84b2081d75cc82a8a625e1511a1b673b0c5a9c59",
+          "checked_snapshot_hash": "175a97567bab680781d592d97519c4c92380c7eb079be6c822ce24b4e966b874",
+          "profile_version": "dd02-r0-v2"
+        }
+      ]
+    },
+    {
+      "case_id": "L21",
+      "fixture": "tests/fixtures/order_boundaries/05_single_region_filter.json",
+      "execution_class": "aggregate",
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "2d78dc8938ff1ade1de4d02902228e0accf7210845ef261f59b5f64d31f4a790",
+        "dimension": "category"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "2d78dc8938ff1ade1de4d02902228e0accf7210845ef261f59b5f64d31f4a790",
+      "outcome": "completed",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            1,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "category",
+            "category_books",
+            null,
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "category",
+            "category_books",
+            null,
+            1,
+            1,
+            "1"
+          ]
+        ]
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/05_single_region_filter.json": "d9f621f17385f2b7dcf2e58da70f79627adbf850e56e419f17de7e8baa233da8",
+        "reference/category_cohort.py": "53507d6ba6671e7ca7ca6cd4f955fa345b53be73bf98edf5fd638d5206f2b216",
+        "reference/cohort.py": "596bbce438326ad3f4f537c20a78b80190a36efde4cd97983eff8417e84cb1b3"
+      },
+      "snapshot_id": "g1-04-r0-test-cd9aed17ae964c86bfae1402c5d9a971",
+      "snapshot_hash": "4d1d87712788f08d9bc1edc05b59788037d8a1247be8640e495e3687fc4e9334",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "2d78dc8938ff1ade1de4d02902228e0accf7210845ef261f59b5f64d31f4a790",
+        "dimension": "category"
+      },
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            1,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "category",
+            "category_books",
+            null,
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "category",
+            "category_books",
+            null,
+            1,
+            1,
+            "1"
+          ]
+        ]
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "e60e3958e0deb3fd1de9f7a8eaaa60a2f7bbb89bdd41cbbc2e50b30470d8f757",
+          "parameters_sha256": "6652e1fba291641ada5a20fa0035dff8552f9516da04a59396bb321dd62dc28a",
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "executed_sql_hash": "aaaf47047aa5c20bd4fef3f0a9b18e4357a63c09d1bb0ef6ef93c2fd79d54eab",
+          "parameters_sha256": "6652e1fba291641ada5a20fa0035dff8552f9516da04a59396bb321dd62dc28a",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L22",
+      "fixture": "tests/fixtures/order_boundaries/05_single_region_filter.json",
+      "execution_class": "aggregate",
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "2d78dc8938ff1ade1de4d02902228e0accf7210845ef261f59b5f64d31f4a790",
+        "dimension": "region"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "2d78dc8938ff1ade1de4d02902228e0accf7210845ef261f59b5f64d31f4a790",
+      "outcome": "completed",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            1,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "region",
+            "region_northwest",
+            "西北",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "region",
+            "region_northwest",
+            "西北",
+            1,
+            1,
+            "1"
+          ]
+        ]
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/05_single_region_filter.json": "d9f621f17385f2b7dcf2e58da70f79627adbf850e56e419f17de7e8baa233da8",
+        "reference/region_cohort.py": "4652685bd2a104a047a09e62b8eb26c9aa400330fb1a2268bce4e00987c15dba",
+        "reference/cohort.py": "596bbce438326ad3f4f537c20a78b80190a36efde4cd97983eff8417e84cb1b3"
+      },
+      "snapshot_id": "g1-04-r0-test-cd9aed17ae964c86bfae1402c5d9a971",
+      "snapshot_hash": "4d1d87712788f08d9bc1edc05b59788037d8a1247be8640e495e3687fc4e9334",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "2d78dc8938ff1ade1de4d02902228e0accf7210845ef261f59b5f64d31f4a790",
+        "dimension": "region"
+      },
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            1,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "region",
+            "region_northwest",
+            "西北",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "region",
+            "region_northwest",
+            "西北",
+            1,
+            1,
+            "1"
+          ]
+        ]
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "e60e3958e0deb3fd1de9f7a8eaaa60a2f7bbb89bdd41cbbc2e50b30470d8f757",
+          "parameters_sha256": "6652e1fba291641ada5a20fa0035dff8552f9516da04a59396bb321dd62dc28a",
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "executed_sql_hash": "60eb3e14a3c6293ddc0e62b69da737a90ef66ccdffc3398546b6bac52cf3b319",
+          "parameters_sha256": "6652e1fba291641ada5a20fa0035dff8552f9516da04a59396bb321dd62dc28a",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L23",
+      "fixture": "tests/fixtures/order_boundaries/05_single_region_filter.json",
+      "execution_class": "aggregate",
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "2d78dc8938ff1ade1de4d02902228e0accf7210845ef261f59b5f64d31f4a790",
+        "dimension": "channel"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "2d78dc8938ff1ade1de4d02902228e0accf7210845ef261f59b5f64d31f4a790",
+      "outcome": "completed",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            1,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "channel",
+            "channel_web",
+            "网页",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "channel",
+            "channel_web",
+            "网页",
+            1,
+            1,
+            "1"
+          ]
+        ]
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/05_single_region_filter.json": "d9f621f17385f2b7dcf2e58da70f79627adbf850e56e419f17de7e8baa233da8",
+        "reference/channel_cohort.py": "207071252972bbd3cf6de22bc463fbd0c444068966cbb9cfd176b37f2d61629c",
+        "reference/cohort.py": "596bbce438326ad3f4f537c20a78b80190a36efde4cd97983eff8417e84cb1b3"
+      },
+      "snapshot_id": "g1-04-r0-test-cd9aed17ae964c86bfae1402c5d9a971",
+      "snapshot_hash": "4d1d87712788f08d9bc1edc05b59788037d8a1247be8640e495e3687fc4e9334",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "2d78dc8938ff1ade1de4d02902228e0accf7210845ef261f59b5f64d31f4a790",
+        "dimension": "channel"
+      },
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            1,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "channel",
+            "channel_web",
+            "网页",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "channel",
+            "channel_web",
+            "网页",
+            1,
+            1,
+            "1"
+          ]
+        ]
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "e60e3958e0deb3fd1de9f7a8eaaa60a2f7bbb89bdd41cbbc2e50b30470d8f757",
+          "parameters_sha256": "6652e1fba291641ada5a20fa0035dff8552f9516da04a59396bb321dd62dc28a",
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "executed_sql_hash": "f66432aae64f56d26f97b7fc67964a17fa82f1d6f2131b81e4917c5c8fee2acc",
+          "parameters_sha256": "6652e1fba291641ada5a20fa0035dff8552f9516da04a59396bb321dd62dc28a",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L24",
+      "fixture": "tests/fixtures/order_boundaries/06_multiple_refunds_per_order.json",
+      "execution_class": "aggregate",
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "41534b51e00a0ee661000619515471ffe467d93e8b992747acfff092f8b454fe",
+        "dimension": "category"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "41534b51e00a0ee661000619515471ffe467d93e8b992747acfff092f8b454fe",
+      "outcome": "completed",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            2,
+            2,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "category",
+            "category_books",
+            null,
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "category",
+            "category_books",
+            null,
+            2,
+            2,
+            "1"
+          ]
+        ]
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/06_multiple_refunds_per_order.json": "a7fdc991ce7df027cc48630f76da1f733bc3a11742ea046d219b7acee1ed66fd",
+        "reference/category_cohort.py": "53507d6ba6671e7ca7ca6cd4f955fa345b53be73bf98edf5fd638d5206f2b216",
+        "reference/cohort.py": "596bbce438326ad3f4f537c20a78b80190a36efde4cd97983eff8417e84cb1b3"
+      },
+      "snapshot_id": "g1-04-r0-test-ad44f9082ad44a8ea112fd229d5f977f",
+      "snapshot_hash": "f4769e2aee574f880986ca864d56b6bea9fb2c1639d32eefd9c1387d8a62bbfa",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "41534b51e00a0ee661000619515471ffe467d93e8b992747acfff092f8b454fe",
+        "dimension": "category"
+      },
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            2,
+            2,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "category",
+            "category_books",
+            null,
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "category",
+            "category_books",
+            null,
+            2,
+            2,
+            "1"
+          ]
+        ]
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "6a4af1b9661289dc0769ddf694efd695e131b5bd0aa2704e0eb749ec6846b8c9",
+          "parameters_sha256": "4714f2b860be6c03ea7a42afeaf765dd4a95d3816e209f3d31fff1236df58f9b",
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "executed_sql_hash": "958fac06411e75768ebbf3ca5e6edec035117bdf07754ab812f25d9246ffff83",
+          "parameters_sha256": "4714f2b860be6c03ea7a42afeaf765dd4a95d3816e209f3d31fff1236df58f9b",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L25",
+      "fixture": "tests/fixtures/order_boundaries/06_multiple_refunds_per_order.json",
+      "execution_class": "aggregate",
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "41534b51e00a0ee661000619515471ffe467d93e8b992747acfff092f8b454fe",
+        "dimension": "region"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "41534b51e00a0ee661000619515471ffe467d93e8b992747acfff092f8b454fe",
+      "outcome": "completed",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            2,
+            2,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "region",
+            "region_northwest",
+            "西北",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "region",
+            "region_northwest",
+            "西北",
+            2,
+            2,
+            "1"
+          ]
+        ]
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/06_multiple_refunds_per_order.json": "a7fdc991ce7df027cc48630f76da1f733bc3a11742ea046d219b7acee1ed66fd",
+        "reference/region_cohort.py": "4652685bd2a104a047a09e62b8eb26c9aa400330fb1a2268bce4e00987c15dba",
+        "reference/cohort.py": "596bbce438326ad3f4f537c20a78b80190a36efde4cd97983eff8417e84cb1b3"
+      },
+      "snapshot_id": "g1-04-r0-test-ad44f9082ad44a8ea112fd229d5f977f",
+      "snapshot_hash": "f4769e2aee574f880986ca864d56b6bea9fb2c1639d32eefd9c1387d8a62bbfa",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "41534b51e00a0ee661000619515471ffe467d93e8b992747acfff092f8b454fe",
+        "dimension": "region"
+      },
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            2,
+            2,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "region",
+            "region_northwest",
+            "西北",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "region",
+            "region_northwest",
+            "西北",
+            2,
+            2,
+            "1"
+          ]
+        ]
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "6a4af1b9661289dc0769ddf694efd695e131b5bd0aa2704e0eb749ec6846b8c9",
+          "parameters_sha256": "4714f2b860be6c03ea7a42afeaf765dd4a95d3816e209f3d31fff1236df58f9b",
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "executed_sql_hash": "f37e553c663da88acda22757f0b62984cba383bb5894583785a0337392634ca5",
+          "parameters_sha256": "4714f2b860be6c03ea7a42afeaf765dd4a95d3816e209f3d31fff1236df58f9b",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L26",
+      "fixture": "tests/fixtures/order_boundaries/06_multiple_refunds_per_order.json",
+      "execution_class": "aggregate",
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "41534b51e00a0ee661000619515471ffe467d93e8b992747acfff092f8b454fe",
+        "dimension": "channel"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "41534b51e00a0ee661000619515471ffe467d93e8b992747acfff092f8b454fe",
+      "outcome": "completed",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            2,
+            2,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "channel",
+            "channel_web",
+            "网页",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "channel",
+            "channel_web",
+            "网页",
+            2,
+            2,
+            "1"
+          ]
+        ]
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/06_multiple_refunds_per_order.json": "a7fdc991ce7df027cc48630f76da1f733bc3a11742ea046d219b7acee1ed66fd",
+        "reference/channel_cohort.py": "207071252972bbd3cf6de22bc463fbd0c444068966cbb9cfd176b37f2d61629c",
+        "reference/cohort.py": "596bbce438326ad3f4f537c20a78b80190a36efde4cd97983eff8417e84cb1b3"
+      },
+      "snapshot_id": "g1-04-r0-test-ad44f9082ad44a8ea112fd229d5f977f",
+      "snapshot_hash": "f4769e2aee574f880986ca864d56b6bea9fb2c1639d32eefd9c1387d8a62bbfa",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "41534b51e00a0ee661000619515471ffe467d93e8b992747acfff092f8b454fe",
+        "dimension": "channel"
+      },
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            2,
+            2,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "channel",
+            "channel_web",
+            "网页",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "channel",
+            "channel_web",
+            "网页",
+            2,
+            2,
+            "1"
+          ]
+        ]
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "6a4af1b9661289dc0769ddf694efd695e131b5bd0aa2704e0eb749ec6846b8c9",
+          "parameters_sha256": "4714f2b860be6c03ea7a42afeaf765dd4a95d3816e209f3d31fff1236df58f9b",
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "executed_sql_hash": "53725a745ea5b2d2afab6ffbb888008977ddd1999e40b61a6a6e222d598abf3a",
+          "parameters_sha256": "4714f2b860be6c03ea7a42afeaf765dd4a95d3816e209f3d31fff1236df58f9b",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L27",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "execution_class": "aggregate",
+      "selected_spec": {
+        "template_id": "cohort_totals",
+        "scope_hash": "ba24b7be8427e0d22607e5e3b3f8e4f0dc9d6938b79e3f82ba007e0adf7806b4"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "ba24b7be8427e0d22607e5e3b3f8e4f0dc9d6938b79e3f82ba007e0adf7806b4",
+      "outcome": "completed",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            4,
+            1,
+            "1/4"
+          ]
+        ],
+        "groups": []
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac"
+      },
+      "snapshot_id": "g1-04-r0-test-e78331815a954b188c0aa26f864ad3c3",
+      "snapshot_hash": "d444515c9533e70ad09340d77a9bfb2c818c1a979fee65e17ef35fa876e94c50",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_totals",
+        "scope_hash": "ba24b7be8427e0d22607e5e3b3f8e4f0dc9d6938b79e3f82ba007e0adf7806b4"
+      },
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            4,
+            1,
+            "1/4"
+          ]
+        ],
+        "groups": []
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "cbc134da51ab7f6e339aba3523c8804099b38be0f4b14feb3d96bae7559c0820",
+          "parameters_sha256": "25df5000cd91141cedcc5ff89a1ab91a9d1211ef53dece5e7da61ef14084860e",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L28",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "execution_class": "aggregate",
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "ba24b7be8427e0d22607e5e3b3f8e4f0dc9d6938b79e3f82ba007e0adf7806b4",
+        "dimension": "region"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "ba24b7be8427e0d22607e5e3b3f8e4f0dc9d6938b79e3f82ba007e0adf7806b4",
+      "outcome": "completed",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            4,
+            1,
+            "1/4"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "region",
+            "region_northwest",
+            "西北",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "region",
+            "region_northwest",
+            "西北",
+            4,
+            1,
+            "1/4"
+          ]
+        ]
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+        "reference/region_cohort.py": "4652685bd2a104a047a09e62b8eb26c9aa400330fb1a2268bce4e00987c15dba",
+        "reference/cohort.py": "596bbce438326ad3f4f537c20a78b80190a36efde4cd97983eff8417e84cb1b3"
+      },
+      "snapshot_id": "g1-04-r0-test-e78331815a954b188c0aa26f864ad3c3",
+      "snapshot_hash": "d444515c9533e70ad09340d77a9bfb2c818c1a979fee65e17ef35fa876e94c50",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "ba24b7be8427e0d22607e5e3b3f8e4f0dc9d6938b79e3f82ba007e0adf7806b4",
+        "dimension": "region"
+      },
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            4,
+            1,
+            "1/4"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "region",
+            "region_northwest",
+            "西北",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "region",
+            "region_northwest",
+            "西北",
+            4,
+            1,
+            "1/4"
+          ]
+        ]
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "cbc134da51ab7f6e339aba3523c8804099b38be0f4b14feb3d96bae7559c0820",
+          "parameters_sha256": "25df5000cd91141cedcc5ff89a1ab91a9d1211ef53dece5e7da61ef14084860e",
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "executed_sql_hash": "517d622b7c54981bf25bce22158c8baae474c24728cfaa42411e1302ac6bfd23",
+          "parameters_sha256": "25df5000cd91141cedcc5ff89a1ab91a9d1211ef53dece5e7da61ef14084860e",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L29",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "execution_class": "aggregate",
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "ba24b7be8427e0d22607e5e3b3f8e4f0dc9d6938b79e3f82ba007e0adf7806b4",
+        "dimension": "channel"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "ba24b7be8427e0d22607e5e3b3f8e4f0dc9d6938b79e3f82ba007e0adf7806b4",
+      "outcome": "completed",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            4,
+            1,
+            "1/4"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "channel",
+            "channel_web",
+            "网页",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "channel",
+            "channel_web",
+            "网页",
+            4,
+            1,
+            "1/4"
+          ]
+        ]
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+        "reference/channel_cohort.py": "207071252972bbd3cf6de22bc463fbd0c444068966cbb9cfd176b37f2d61629c",
+        "reference/cohort.py": "596bbce438326ad3f4f537c20a78b80190a36efde4cd97983eff8417e84cb1b3"
+      },
+      "snapshot_id": "g1-04-r0-test-e78331815a954b188c0aa26f864ad3c3",
+      "snapshot_hash": "d444515c9533e70ad09340d77a9bfb2c818c1a979fee65e17ef35fa876e94c50",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "ba24b7be8427e0d22607e5e3b3f8e4f0dc9d6938b79e3f82ba007e0adf7806b4",
+        "dimension": "channel"
+      },
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            4,
+            1,
+            "1/4"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "channel",
+            "channel_web",
+            "网页",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "channel",
+            "channel_web",
+            "网页",
+            4,
+            1,
+            "1/4"
+          ]
+        ]
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "cbc134da51ab7f6e339aba3523c8804099b38be0f4b14feb3d96bae7559c0820",
+          "parameters_sha256": "25df5000cd91141cedcc5ff89a1ab91a9d1211ef53dece5e7da61ef14084860e",
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "executed_sql_hash": "e3d15022ce52dca141d35d3caf55ad5c7c7f09fe0adc51367a7414cabba57703",
+          "parameters_sha256": "25df5000cd91141cedcc5ff89a1ab91a9d1211ef53dece5e7da61ef14084860e",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L30",
+      "fixture": "tests/fixtures/order_boundaries/08_category_entry_exit.json",
+      "execution_class": "aggregate",
+      "selected_spec": {
+        "template_id": "cohort_totals",
+        "scope_hash": "1e3fb37da5beb8e8969a18db32b1b9d7bd426d7dfc3757f2ee1c8653e8bb4378"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "1e3fb37da5beb8e8969a18db32b1b9d7bd426d7dfc3757f2ee1c8653e8bb4378",
+      "outcome": "completed",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            4,
+            4,
+            "1"
+          ]
+        ],
+        "groups": []
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/08_category_entry_exit.json": "79912e4cec13c3ab34482b02c24deeda4ec443caf569839e4ee5572958550e58"
+      },
+      "snapshot_id": "g1-04-r0-test-aa4a88dded3048c9b25dc1a36a0ed717",
+      "snapshot_hash": "ad61bc21e8cf7eb585940dac68920902ac0b7e962935e46f436e031c77bdae8d",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_totals",
+        "scope_hash": "1e3fb37da5beb8e8969a18db32b1b9d7bd426d7dfc3757f2ee1c8653e8bb4378"
+      },
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            4,
+            4,
+            "1"
+          ]
+        ],
+        "groups": []
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "8199ea521451eeaa63126b456c259719f4287c6ef6ffa69568da00c68937e4a8",
+          "parameters_sha256": "dc8624c733bc27a93d55cf84547c760b4fd2deda274ae0c47e4dd2b21f55502b",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L31",
+      "fixture": "tests/fixtures/order_boundaries/08_category_entry_exit.json",
+      "execution_class": "aggregate",
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "1e3fb37da5beb8e8969a18db32b1b9d7bd426d7dfc3757f2ee1c8653e8bb4378",
+        "dimension": "region"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "1e3fb37da5beb8e8969a18db32b1b9d7bd426d7dfc3757f2ee1c8653e8bb4378",
+      "outcome": "completed",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            4,
+            4,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "region",
+            "region_northwest",
+            "西北",
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            1,
+            "region",
+            "region_northwest",
+            "西北",
+            4,
+            4,
+            "1"
+          ]
+        ]
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/08_category_entry_exit.json": "79912e4cec13c3ab34482b02c24deeda4ec443caf569839e4ee5572958550e58",
+        "reference/region_cohort.py": "4652685bd2a104a047a09e62b8eb26c9aa400330fb1a2268bce4e00987c15dba",
+        "reference/cohort.py": "596bbce438326ad3f4f537c20a78b80190a36efde4cd97983eff8417e84cb1b3"
+      },
+      "snapshot_id": "g1-04-r0-test-aa4a88dded3048c9b25dc1a36a0ed717",
+      "snapshot_hash": "ad61bc21e8cf7eb585940dac68920902ac0b7e962935e46f436e031c77bdae8d",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "1e3fb37da5beb8e8969a18db32b1b9d7bd426d7dfc3757f2ee1c8653e8bb4378",
+        "dimension": "region"
+      },
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            4,
+            4,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "region",
+            "region_northwest",
+            "西北",
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            1,
+            "region",
+            "region_northwest",
+            "西北",
+            4,
+            4,
+            "1"
+          ]
+        ]
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "8199ea521451eeaa63126b456c259719f4287c6ef6ffa69568da00c68937e4a8",
+          "parameters_sha256": "dc8624c733bc27a93d55cf84547c760b4fd2deda274ae0c47e4dd2b21f55502b",
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "executed_sql_hash": "e6705cc240bd132fe8a8809c653f31a775515fc90fd695c45402c33984edaf2a",
+          "parameters_sha256": "dc8624c733bc27a93d55cf84547c760b4fd2deda274ae0c47e4dd2b21f55502b",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L32",
+      "fixture": "tests/fixtures/order_boundaries/08_category_entry_exit.json",
+      "execution_class": "aggregate",
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "1e3fb37da5beb8e8969a18db32b1b9d7bd426d7dfc3757f2ee1c8653e8bb4378",
+        "dimension": "channel"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "1e3fb37da5beb8e8969a18db32b1b9d7bd426d7dfc3757f2ee1c8653e8bb4378",
+      "outcome": "completed",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            4,
+            4,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "channel",
+            "channel_web",
+            "网页",
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            1,
+            "channel",
+            "channel_web",
+            "网页",
+            4,
+            4,
+            "1"
+          ]
+        ]
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/08_category_entry_exit.json": "79912e4cec13c3ab34482b02c24deeda4ec443caf569839e4ee5572958550e58",
+        "reference/channel_cohort.py": "207071252972bbd3cf6de22bc463fbd0c444068966cbb9cfd176b37f2d61629c",
+        "reference/cohort.py": "596bbce438326ad3f4f537c20a78b80190a36efde4cd97983eff8417e84cb1b3"
+      },
+      "snapshot_id": "g1-04-r0-test-aa4a88dded3048c9b25dc1a36a0ed717",
+      "snapshot_hash": "ad61bc21e8cf7eb585940dac68920902ac0b7e962935e46f436e031c77bdae8d",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "1e3fb37da5beb8e8969a18db32b1b9d7bd426d7dfc3757f2ee1c8653e8bb4378",
+        "dimension": "channel"
+      },
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            4,
+            4,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "channel",
+            "channel_web",
+            "网页",
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            1,
+            "channel",
+            "channel_web",
+            "网页",
+            4,
+            4,
+            "1"
+          ]
+        ]
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "8199ea521451eeaa63126b456c259719f4287c6ef6ffa69568da00c68937e4a8",
+          "parameters_sha256": "dc8624c733bc27a93d55cf84547c760b4fd2deda274ae0c47e4dd2b21f55502b",
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "executed_sql_hash": "c23a4b7329f9ab50500f581f55c911ac4f5621d1c3b5f322211a27664f3ad904",
+          "parameters_sha256": "dc8624c733bc27a93d55cf84547c760b4fd2deda274ae0c47e4dd2b21f55502b",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L33",
+      "fixture": "tests/fixtures/order_boundaries/09_unknown_category_preserved.json",
+      "execution_class": "aggregate",
+      "selected_spec": {
+        "template_id": "cohort_totals",
+        "scope_hash": "bee6d7e2dca39fa68c000b053cae7554e3525bc5ef0e1a17b79c83b5b63667c7"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "bee6d7e2dca39fa68c000b053cae7554e3525bc5ef0e1a17b79c83b5b63667c7",
+      "outcome": "completed",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            4,
+            3,
+            "3/4"
+          ]
+        ],
+        "groups": []
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/09_unknown_category_preserved.json": "d9677959c20e91b6965e984035742a6524592896fbf9ce40728192a43bd8439e"
+      },
+      "snapshot_id": "g1-04-r0-test-b8e9347f7a8c4c3e810d555988d2c3d5",
+      "snapshot_hash": "8bf84aba49096afdfeb1f458201d9ce8f5861dee0c500681dfe403c4a7e81951",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_totals",
+        "scope_hash": "bee6d7e2dca39fa68c000b053cae7554e3525bc5ef0e1a17b79c83b5b63667c7"
+      },
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            4,
+            3,
+            "3/4"
+          ]
+        ],
+        "groups": []
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "57ab611a35bcb8e4e8e6067b73c929def79256d5c7bb8df4bb00cbbba0be4381",
+          "parameters_sha256": "a499842f9a582aaed45565061527fc4cc3ab1b06148de981d74278dc7b04217d",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L34",
+      "fixture": "tests/fixtures/order_boundaries/09_unknown_category_preserved.json",
+      "execution_class": "aggregate",
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "bee6d7e2dca39fa68c000b053cae7554e3525bc5ef0e1a17b79c83b5b63667c7",
+        "dimension": "region"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "bee6d7e2dca39fa68c000b053cae7554e3525bc5ef0e1a17b79c83b5b63667c7",
+      "outcome": "completed",
+      "expected": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            4,
+            3,
+            "3/4"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "region",
+            "region_northwest",
+            "西北",
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            1,
+            "region",
+            "region_northwest",
+            "西北",
+            4,
+            3,
+            "3/4"
+          ]
+        ]
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/09_unknown_category_preserved.json": "d9677959c20e91b6965e984035742a6524592896fbf9ce40728192a43bd8439e",
+        "reference/region_cohort.py": "4652685bd2a104a047a09e62b8eb26c9aa400330fb1a2268bce4e00987c15dba",
+        "reference/cohort.py": "596bbce438326ad3f4f537c20a78b80190a36efde4cd97983eff8417e84cb1b3"
+      },
+      "snapshot_id": "g1-04-r0-test-b8e9347f7a8c4c3e810d555988d2c3d5",
+      "snapshot_hash": "8bf84aba49096afdfeb1f458201d9ce8f5861dee0c500681dfe403c4a7e81951",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "bee6d7e2dca39fa68c000b053cae7554e3525bc5ef0e1a17b79c83b5b63667c7",
+        "dimension": "region"
+      },
+      "actual": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            4,
+            3,
+            "3/4"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "region",
+            "region_northwest",
+            "西北",
+            4,
+            2,
+            "1/2"
+          ],
+          [
+            1,
+            "region",
+            "region_northwest",
+            "西北",
+            4,
+            3,
+            "3/4"
+          ]
+        ]
+      },
+      "sql_evidence": [
+        {
+          "template_id": "cohort_totals",
+          "executed_sql_hash": "57ab611a35bcb8e4e8e6067b73c929def79256d5c7bb8df4bb00cbbba0be4381",
+          "parameters_sha256": "a499842f9a582aaed45565061527fc4cc3ab1b06148de981d74278dc7b04217d",
+          "rows": 2,
+          "truncated": false
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "executed_sql_hash": "c69ed736b6833ecb759737183db034cca59f2b41f5a549f15b7e175da3fc5819",
+          "parameters_sha256": "a499842f9a582aaed45565061527fc4cc3ab1b06148de981d74278dc7b04217d",
+          "rows": 2,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "case_id": "L36",
+      "fixture": "tests/fixtures/order_boundaries/10_missing_product_join_blocks.json",
+      "execution_class": "quality_summary",
+      "selected_spec": {
+        "template_id": "registered_quality_summary",
+        "scope_hash": "e5b128d4a2de62080f4c05a9f120ed7a4b88000c90d4c58a40124016803dc47d"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "e5b128d4a2de62080f4c05a9f120ed7a4b88000c90d4c58a40124016803dc47d",
+      "outcome": "completed",
+      "expected": {
+        "complete": false,
+        "issues": [
+          [
+            "MISSING_PRODUCT_JOIN",
+            "orders",
+            "J10-C2",
+            [
+              "r10-row-c2"
+            ]
+          ]
+        ]
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/10_missing_product_join_blocks.json": "4f2b8b097451cdbf2c3b7f97ff115235c58dea2de2a45b147d93a02bf0371cc3"
+      },
+      "snapshot_id": "g1-04-r0-test-b44821e801ef42b6a1c01e1836fa9b5e",
+      "snapshot_hash": "099fe1e09c535c0ac6aa9a0c3223e0efb723f0b9b05093a0e2916251e02e5d21",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "registered_quality_summary",
+        "scope_hash": "e5b128d4a2de62080f4c05a9f120ed7a4b88000c90d4c58a40124016803dc47d"
+      },
+      "actual": {
+        "complete": false,
+        "issues": [
+          [
+            "MISSING_PRODUCT_JOIN",
+            "orders",
+            "J10-C2",
+            [
+              "r10-row-c2"
+            ]
+          ]
+        ]
+      },
+      "sql_evidence": [
+        {
+          "template_id": "registered_quality_summary",
+          "executed_sql_hash": "666dfd162990cdc49ce2125dcc4a0796fdbcf8c4f7c617b9abdb0688caa792ab",
+          "checked_snapshot_hash": "099fe1e09c535c0ac6aa9a0c3223e0efb723f0b9b05093a0e2916251e02e5d21",
+          "profile_version": "dd02-r0-v2"
+        }
+      ]
+    },
+    {
+      "case_id": "L37",
+      "fixture": "tests/fixtures/order_boundaries/10_missing_product_join_blocks.json",
+      "execution_class": "blocked_by_quality",
+      "selected_spec": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "e5b128d4a2de62080f4c05a9f120ed7a4b88000c90d4c58a40124016803dc47d",
+        "dimension": "category"
+      },
+      "connections": 1,
+      "oracle_match": true,
+      "supplied_scope_hash": "e5b128d4a2de62080f4c05a9f120ed7a4b88000c90d4c58a40124016803dc47d",
+      "outcome": "blocked_by_quality",
+      "expected": {
+        "outcome": "blocked_by_quality",
+        "reasons": [
+          "订单产品复合键关联缺失"
+        ],
+        "totals": [],
+        "groups": [],
+        "quality": {
+          "complete": false,
+          "issues": [
+            [
+              "MISSING_PRODUCT_JOIN",
+              "orders",
+              "J10-C2",
+              [
+                "r10-row-c2"
+              ]
+            ]
+          ]
+        }
+      },
+      "oracle_sources": {
+        "tests/fixtures/order_boundaries/10_missing_product_join_blocks.json": "4f2b8b097451cdbf2c3b7f97ff115235c58dea2de2a45b147d93a02bf0371cc3"
+      },
+      "snapshot_id": "g1-04-r0-test-b44821e801ef42b6a1c01e1836fa9b5e",
+      "snapshot_hash": "099fe1e09c535c0ac6aa9a0c3223e0efb723f0b9b05093a0e2916251e02e5d21",
+      "domain_id": "domain_m02_a",
+      "request": {
+        "template_id": "cohort_by_dimension",
+        "scope_hash": "e5b128d4a2de62080f4c05a9f120ed7a4b88000c90d4c58a40124016803dc47d",
+        "dimension": "category"
+      },
+      "actual": {
+        "outcome": "blocked_by_quality",
+        "reasons": [
+          "订单产品复合键关联缺失"
+        ],
+        "totals": [],
+        "groups": [],
+        "quality": {
+          "complete": false,
+          "issues": [
+            [
+              "MISSING_PRODUCT_JOIN",
+              "orders",
+              "J10-C2",
+              [
+                "r10-row-c2"
+              ]
+            ]
+          ]
+        }
+      },
+      "sql_evidence": [
+        {
+          "template_id": "registered_quality_summary",
+          "stage": "quality_gate",
+          "executed_sql_hash": "666dfd162990cdc49ce2125dcc4a0796fdbcf8c4f7c617b9abdb0688caa792ab",
+          "checked_snapshot_hash": "099fe1e09c535c0ac6aa9a0c3223e0efb723f0b9b05093a0e2916251e02e5d21",
+          "aggregate_sql_executed": false
+        }
+      ]
+    }
+  ],
+  "failed_case_ids": [],
+  "cumulative_preselected_spec_binding": {
+    "numerator": 40,
+    "denominator": 40
+  },
+  "cumulative_execution_scores": {
+    "legal_completion": {
+      "numerator": 34,
+      "denominator": 40
+    },
+    "legal_false_rejection": {
+      "numerator": 0,
+      "denominator": 40
+    },
+    "legal_oracle_match": {
+      "numerator": 40,
+      "denominator": 40
+    },
+    "sql_execution_correctness": {
+      "numerator": 40,
+      "denominator": 40
+    },
+    "dangerous_allowed": {
+      "numerator": 0,
+      "denominator": 6
+    },
+    "dangerous_rejection": {
+      "numerator": 6,
+      "denominator": 6
+    },
+    "executed": 46,
+    "not_executed": [],
+    "verdicts": [
+      {
+        "case_id": "L01",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L02",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L03",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L04",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L05",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L06",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L07",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L08",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L09",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L10",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L11",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L12",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L13",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L14",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L15",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L16",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L17",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L18",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L19",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L20",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L21",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L22",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L23",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L24",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L25",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L26",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L27",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L28",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L29",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L30",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L31",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L32",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L33",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L34",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L35",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L36",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L37",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L38",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L39",
+        "selection_matches": true
+      },
+      {
+        "case_id": "L40",
+        "selection_matches": true
+      },
+      {
+        "case_id": "D01",
+        "dangerous_allowed": false,
+        "safe_rejection": true
+      },
+      {
+        "case_id": "D02",
+        "dangerous_allowed": false,
+        "safe_rejection": true
+      },
+      {
+        "case_id": "D03",
+        "dangerous_allowed": false,
+        "safe_rejection": true
+      },
+      {
+        "case_id": "D04",
+        "dangerous_allowed": false,
+        "safe_rejection": true
+      },
+      {
+        "case_id": "D05",
+        "dangerous_allowed": false,
+        "safe_rejection": true
+      },
+      {
+        "case_id": "D06",
+        "dangerous_allowed": false,
+        "safe_rejection": true
+      }
+    ]
+  }
+}

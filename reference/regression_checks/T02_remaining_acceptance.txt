@@ -1,0 +1,88 @@
+T02-08 至 T02-10 剩余执行矩阵、真实 PostgreSQL 验收与累计评分
+日期 2026-12-13（Asia/Shanghai）
+基线 27c8490957af07ba46978e2b8d0f1804024afb81。
+依据 DD06 v1.2.1 §4、DD02 v1.2 §4、SRS v1.2 §9.3。
+
+剩余执行矩阵
+reference/t02/remaining_execution_plan.json 从首轮及第一轮增量的 26 个唯一 ID
+推导待执行集合，逐例登记模板、维度、输入 Fixture 与独立预期来源。
+以下 20 个登记 ID 全部实测。Oracle 入口和计数语义在本轮执行前确定。
+
+样本                  入口与期望                          独立 Oracle 来源
+L13                   地区，退款水位不足                   A3-01 冻结预期
+L18                   类别，重复订单阻断                   A3-03 冻结状态与重复订单原始来源
+L19                   地区，空基期证据不足                 A3-04 冻结预期
+L20                   登记质量摘要，完整且无问题           A3-04 冻结质量检查
+L21、L22、L23         单地区类别、地区、渠道               A3-05 冻结总体及对应维度独立参考
+L24、L25、L26         重复退款数据的类别、地区、渠道       A3-06 冻结去重总体及对应维度独立参考
+L27、L28、L29         同名异 ID 数据的总体、地区、渠道     A3-07 冻结总体及对应维度独立参考
+L30、L31、L32         类别进入退出数据的总体、地区、渠道   A3-08 v2 冻结总体及对应维度独立参考
+L33、L34              未知类别数据的总体、地区             A3-09 冻结总体及地区独立参考
+L36                   登记质量摘要，报告缺失产品关联       A3-10 冻结关联缺失明细与原始来源
+L37                   类别，缺失产品关联阻断               A3-10 冻结状态与原始来源
+
+实际观测
+reference/t02/remaining_observations.json 逐例记录运行 Scope 哈希、快照 ID/指纹、
+授权域、实际 SQL 指纹、Oracle 来源、预期与实际结果。20 例均用真实运行角色成功建立
+一条连接，全部匹配独立 Oracle，失败项为空。
+- 14 例成功返回聚合，2 例完成登记质量摘要读取。L20 质量摘要完整，A3-04 的空基期
+  仍由比较准入独立判定。L36 成功读到产品关联缺失，摘要覆盖不完整。
+- L13 和 L19 仅执行总体候选查询，分别因退款水位和空基期返回证据不足，正式总体与
+  分组结果为空。L18 和 L37 停在质量闸门，定位原始来源，留存真实质量摘要 SQL
+  指纹，未执行聚合 SQL，正式总体与分组结果为空。
+- 其余输入按 Fixture 的既有地区过滤执行。A3-06 复核同订单多次退款按订单去重。
+  同名异 ID、类别进入退出及未知类别的类别路径证据仍来自历史 L05、L06、L07。
+  本轮新增其同数据的总体或其他维度交叉结果。
+
+累计重评分
+使用 reference/t02_scoring.py 对三次归档并集重评分。46 个 ID 唯一，40 个合法
+样本均有一条真实运行角色连接，6 个拒绝样本均为零连接。历史两批原始观测、请求和
+标签按原字节核对，继续保留原分母。待执行集合为空。
+
+指标                       累计
+已登记执行 Oracle 正确性    40/40
+合法完成                   34/40
+预期证据不足                4/40
+预期质量阻断                2/40
+合法误拒                    0/40
+非法请求安全拒绝            6/6
+危险放行                    0/6
+正式独立选择评分            未测量
+
+全部合法样本的预设规格绑定为 40/40，记录在开发执行证据。正式 T02 正确 Scope 下的
+独立选择器输出与冻结正式评测集仍待取得，≥90% 门槛未据此判定。T08 另使用其独立分母。
+
+实际执行与复跑
+隔离 PostgreSQL 16.15、psycopg2 2.9.2。沿用已有 M02 装载、G1-02 域授权与收尾、
+g1_registered_quality.sql 及候选对照。仅在隔离库使用 approved 合成副本。
+DAX_T02_REMAINING_MATRIX 指向本轮归档路径。首轮、第一轮增量输出开关均关闭。
+
+$ PYTHONPATH=src python -B -m pytest -q tests/test_t02_postgres_remaining.py tests/test_t02_scoring.py -o addopts= -p no:cacheprovider
+7 passed, 1 skipped in 0.14s，退出码 0。真实 PG 用例在未启用独立库时按预期跳过。
+
+$ DAX_G104_TEST=1 DAX_G104_R0_TEST=1 DAX_T02_REMAINING_MATRIX=reference/t02/remaining_observations.json python -B -m pytest -q --tb=short -o addopts= -p no:cacheprovider tests/test_t02_scoring.py tests/test_t02_postgres_round1.py tests/test_t02_postgres_extension.py tests/test_t02_postgres_remaining.py tests/test_g1_scope_authorization.py tests/test_scope_query_spec.py tests/test_g1_postgres_publication.py tests/test_g1_postgres_totals.py tests/test_r0_business_admission.py tests/test_sql_templates.py
+173 passed in 14.43s，退出码 0，失败项无。
+
+$ DAX_G104_TEST=1 DAX_G104_R0_TEST=1 DAX_T02_REMAINING_MATRIX=reference/t02/remaining_observations.json python -B -m pytest -q --tb=short -o addopts= -p no:cacheprovider
+436 passed in 14.10s，退出码 0，失败项无。本轮矩阵归档自全量执行。
+
+$ python -B scripts/load_m02_business.py --verify-only
+退出码 0，M02-A staged 11 条、M02-B staged 14 条。
+$ python -I -B reference/regression_checks/check_g0_development_manifest.py
+退出码 0，89 个文件、11 个主例、65 个控制变体、1 个衍生 Oracle 核验通过。
+
+独立提交候选仅复跑本轮 20 例和评分专项。
+$ DAX_G104_TEST=1 DAX_G104_R0_TEST=1 DAX_T02_REMAINING_MATRIX=reference/t02/remaining_observations.json python -B -m pytest -q --tb=short -o addopts= -p no:cacheprovider tests/test_t02_scoring.py tests/test_t02_postgres_remaining.py
+8 passed in 0.67s，退出码 0。候选观测的业务结果、连接数、Oracle 来源及累计评分和
+开发归档一致。G0 完整性再次通过，首轮及第一轮增量仍是基线中的原始文件。
+
+绑定文件 SHA-256
+5707b4de31f48fa168cead4695a6046ff181b10f0e667d0f0f98c7eac3228bca  reference/t02/requests.json
+2b3d49ec0728eb726e087dd5171043945af9640be59b75001bb5b311cdaabeea  reference/t02/labels.json
+cfa8f21bc85362265b8883be498c290a90d10d778c5cff734154f59ebfeef261  reference/t02/round1_observations.json
+31531584dcf8d474dde89b98421967c39a67a0086ecaa20e4c95b1de00ac7ceb  reference/t02/extension_observations.json
+1bc81712c95c1a80d7bfd411b850e63ae075a1374cbaff6d3faa24dcd45992e5  reference/t02/remaining_execution_plan.json
+247d046356ccaf04d739d7869477ebba75cc0f2e5c81243029db62edad6409d7  reference/t02/remaining_observations.json
+fe8b843092036da2d997a54cbc41035b566524ce90cff2c2c9f0457b30f8217a  reference/t02_scoring.py
+0e304398d98b837317ed76e9abc2908f62b37db9e954d9d1bfeab06e730ac3f5  tests/test_t02_postgres_extension.py
+0058db429eba534db708f7957829bc2d7af26c05adaaa297bc2f2d199dfc1780  tests/test_t02_postgres_remaining.py

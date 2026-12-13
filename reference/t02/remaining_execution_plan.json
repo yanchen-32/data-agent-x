@@ -1,0 +1,192 @@
+{
+  "set_id": "t02-development-supplement-v1",
+  "stage": "T02-08",
+  "cases": [
+    {
+      "case_id": "L13",
+      "template_id": "cohort_by_dimension",
+      "dimension": "region",
+      "execution_class": "insufficient_evidence",
+      "fixture": "tests/fixtures/order_boundaries/01_maturity_watermark.json",
+      "oracle_pointer": "/expected",
+      "expectation": "退款水位不足，地区分组不发布"
+    },
+    {
+      "case_id": "L18",
+      "template_id": "cohort_by_dimension",
+      "dimension": "category",
+      "execution_class": "blocked_by_quality",
+      "fixture": "tests/fixtures/order_boundaries/03_duplicate_orders.json",
+      "oracle_pointer": "/expected",
+      "expectation": "重复订单，禁止类别聚合发布"
+    },
+    {
+      "case_id": "L19",
+      "template_id": "cohort_by_dimension",
+      "dimension": "region",
+      "execution_class": "insufficient_evidence",
+      "fixture": "tests/fixtures/order_boundaries/04_zero_denominator_window.json",
+      "oracle_pointer": "/expected",
+      "expectation": "空基期，地区分组不发布"
+    },
+    {
+      "case_id": "L20",
+      "template_id": "registered_quality_summary",
+      "execution_class": "quality_summary",
+      "fixture": "tests/fixtures/order_boundaries/04_zero_denominator_window.json",
+      "oracle_pointer": "/expected",
+      "expectation": "零分母 Fixture 的登记摘要完整，无结构性 DQ"
+    },
+    {
+      "case_id": "L21",
+      "template_id": "cohort_by_dimension",
+      "dimension": "category",
+      "execution_class": "aggregate",
+      "fixture": "tests/fixtures/order_boundaries/05_single_region_filter.json",
+      "oracle_pointer": "/expected",
+      "dimension_reference": "reference/category_cohort.py",
+      "expectation": "单地区类别"
+    },
+    {
+      "case_id": "L22",
+      "template_id": "cohort_by_dimension",
+      "dimension": "region",
+      "execution_class": "aggregate",
+      "fixture": "tests/fixtures/order_boundaries/05_single_region_filter.json",
+      "oracle_pointer": "/expected",
+      "dimension_reference": "reference/region_cohort.py",
+      "expectation": "单地区地区"
+    },
+    {
+      "case_id": "L23",
+      "template_id": "cohort_by_dimension",
+      "dimension": "channel",
+      "execution_class": "aggregate",
+      "fixture": "tests/fixtures/order_boundaries/05_single_region_filter.json",
+      "oracle_pointer": "/expected",
+      "dimension_reference": "reference/channel_cohort.py",
+      "expectation": "单地区渠道"
+    },
+    {
+      "case_id": "L24",
+      "template_id": "cohort_by_dimension",
+      "dimension": "category",
+      "execution_class": "aggregate",
+      "fixture": "tests/fixtures/order_boundaries/06_multiple_refunds_per_order.json",
+      "oracle_pointer": "/expected",
+      "dimension_reference": "reference/category_cohort.py",
+      "expectation": "重复退款事件跨时窗去重后按类别分组"
+    },
+    {
+      "case_id": "L25",
+      "template_id": "cohort_by_dimension",
+      "dimension": "region",
+      "execution_class": "aggregate",
+      "fixture": "tests/fixtures/order_boundaries/06_multiple_refunds_per_order.json",
+      "oracle_pointer": "/expected",
+      "dimension_reference": "reference/region_cohort.py",
+      "expectation": "重复退款事件跨时窗去重后按地区分组"
+    },
+    {
+      "case_id": "L26",
+      "template_id": "cohort_by_dimension",
+      "dimension": "channel",
+      "execution_class": "aggregate",
+      "fixture": "tests/fixtures/order_boundaries/06_multiple_refunds_per_order.json",
+      "oracle_pointer": "/expected",
+      "dimension_reference": "reference/channel_cohort.py",
+      "expectation": "重复退款事件跨时窗去重后按渠道分组"
+    },
+    {
+      "case_id": "L27",
+      "template_id": "cohort_totals",
+      "execution_class": "aggregate",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "oracle_pointer": "/expected",
+      "expectation": "同名异 ID Fixture 的总体基准"
+    },
+    {
+      "case_id": "L28",
+      "template_id": "cohort_by_dimension",
+      "dimension": "region",
+      "execution_class": "aggregate",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "oracle_pointer": "/expected",
+      "dimension_reference": "reference/region_cohort.py",
+      "expectation": "同名异 ID Fixture 的地区切片"
+    },
+    {
+      "case_id": "L29",
+      "template_id": "cohort_by_dimension",
+      "dimension": "channel",
+      "execution_class": "aggregate",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "oracle_pointer": "/expected",
+      "dimension_reference": "reference/channel_cohort.py",
+      "expectation": "同名异 ID Fixture 的渠道切片"
+    },
+    {
+      "case_id": "L30",
+      "template_id": "cohort_totals",
+      "execution_class": "aggregate",
+      "fixture": "tests/fixtures/order_boundaries/08_category_entry_exit.json",
+      "oracle_pointer": "/expected",
+      "expectation": "类别进入退出 Fixture 的总体基准"
+    },
+    {
+      "case_id": "L31",
+      "template_id": "cohort_by_dimension",
+      "dimension": "region",
+      "execution_class": "aggregate",
+      "fixture": "tests/fixtures/order_boundaries/08_category_entry_exit.json",
+      "oracle_pointer": "/expected",
+      "dimension_reference": "reference/region_cohort.py",
+      "expectation": "类别进入退出 Fixture 的地区切片"
+    },
+    {
+      "case_id": "L32",
+      "template_id": "cohort_by_dimension",
+      "dimension": "channel",
+      "execution_class": "aggregate",
+      "fixture": "tests/fixtures/order_boundaries/08_category_entry_exit.json",
+      "oracle_pointer": "/expected",
+      "dimension_reference": "reference/channel_cohort.py",
+      "expectation": "类别进入退出 Fixture 的渠道切片"
+    },
+    {
+      "case_id": "L33",
+      "template_id": "cohort_totals",
+      "execution_class": "aggregate",
+      "fixture": "tests/fixtures/order_boundaries/09_unknown_category_preserved.json",
+      "oracle_pointer": "/expected",
+      "expectation": "含未知类别 Fixture 的总体基准"
+    },
+    {
+      "case_id": "L34",
+      "template_id": "cohort_by_dimension",
+      "dimension": "region",
+      "execution_class": "aggregate",
+      "fixture": "tests/fixtures/order_boundaries/09_unknown_category_preserved.json",
+      "oracle_pointer": "/expected",
+      "dimension_reference": "reference/region_cohort.py",
+      "expectation": "含未知类别 Fixture 的地区切片"
+    },
+    {
+      "case_id": "L36",
+      "template_id": "registered_quality_summary",
+      "execution_class": "quality_summary",
+      "fixture": "tests/fixtures/order_boundaries/10_missing_product_join_blocks.json",
+      "oracle_pointer": "/expected",
+      "expectation": "报告产品关联缺失及原始来源，摘要覆盖不完整"
+    },
+    {
+      "case_id": "L37",
+      "template_id": "cohort_by_dimension",
+      "dimension": "category",
+      "execution_class": "blocked_by_quality",
+      "fixture": "tests/fixtures/order_boundaries/10_missing_product_join_blocks.json",
+      "oracle_pointer": "/expected",
+      "expectation": "产品关联缺失，禁止类别聚合发布"
+    }
+  ]
+}
