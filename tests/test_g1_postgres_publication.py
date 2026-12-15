@@ -46,7 +46,8 @@ def install_control(admin):
     installed = []
 
     def install(path, *, side="a", variant=None, normalized=None, drop_raw_relation=None, context_changes=None,
-                raw_change=None, input_change=None, payload_change=None, snapshot_id=None, catalog_rule_version="r0-test-rules"):
+                raw_change=None, input_change=None, payload_change=None, snapshot_id=None,
+                approve_staged=None, catalog_rule_version="r0-test-rules"):
         fixture_bytes = path.read_bytes()
         fixture = json.loads(fixture_bytes)
         data = fixture["input"]
@@ -94,9 +95,10 @@ def install_control(admin):
                 """INSERT INTO dax_raw.snapshots (
                        domain_id, snapshot_id, case_id, fixture_path, fixture_sha256, input_sha256,
                        oracle_sha256, rule_version, status, context, as_of, payments_through, refunds_through
-                   ) VALUES (%s, %s, %s, %s, %s, %s, %s, 'r0-test-rules', 'approved', %s, %s, %s, %s)""",
+                   ) VALUES (%s, %s, %s, %s, %s, %s, %s, 'r0-test-rules', %s, %s, %s, %s, %s)""",
                 (*scope_key, fixture["case_id"], f"synthetic:{path.name}", sha256(fixture_bytes).hexdigest(),
-                 fingerprint, sha256(canonical_json(expected)).hexdigest(), Json(context), context["as_of"],
+                 fingerprint, sha256(canonical_json(expected)).hexdigest(),
+                 "staged" if approve_staged is not None else "approved", Json(context), context["as_of"],
                  context["watermark"]["payments_through"], context["watermark"]["refunds_through"]),
             )
             cursor.executemany(
@@ -111,6 +113,8 @@ def install_control(admin):
                     sql.SQL(", ").join([sql.Placeholder()] * len(names)),
                 ), rows)
         installed.append(scope_key)
+        if approve_staged is not None:
+            approve_staged(scope_key, fingerprint)
 
         registered = {row["region_id"] for row in raw["regions"]}
         grant = SnapshotAccess(*scope_key, fingerprint, "r0_test_knowledge", "a" * 64,

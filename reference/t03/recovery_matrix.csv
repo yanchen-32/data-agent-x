@@ -1,0 +1,5 @@
+id,base,repair,expected,baseline_N_U_rate,current_N_U_rate,remaining_reason
+R01,Q01,核实 D-B 除来源外完全一致后仅在副本去掉 d-row-2,ready,1/0/0,1/1/1,
+R02,Q02,为 product_missing 补同域同快照目录行并在合成副本指定 category_a,ready,2/1/0.5,2/1/0.5,
+R03,Q21,按 A3-01-EQUAL 确认全量退款为空并补齐退款水位,ready,1/0/0,1/0/0,
+R04,Q22,仅将退款水位推进至成熟点且保持 as_of 提前一微秒,insufficient_evidence,,,观察期未成熟

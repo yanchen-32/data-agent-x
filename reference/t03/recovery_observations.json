@@ -1,0 +1,860 @@
+{
+  "inputs_sha256": {
+    "reference/t03/recovery_matrix.csv": "3fdad0171f7b4ae603f67af809b15e060923ccf4f1df02377c0e7722d5d538d0",
+    "reference/t03/matrix.csv": "860b181d88cf7f827ecbbb24d05fa45fbb6140dd59652da2822a947979f7bcfd",
+    "reference/cohort.py": "596bbce438326ad3f4f537c20a78b80190a36efde4cd97983eff8417e84cb1b3",
+    "reference/category_cohort.py": "53507d6ba6671e7ca7ca6cd4f955fa345b53be73bf98edf5fd638d5206f2b216"
+  },
+  "observations": [
+    {
+      "id": "R01",
+      "base": "Q01",
+      "fixture_sha256": "606d0c0aefaa385a59c81222e70f779a3a652af97c5bf27c17c8a26a5e0b85a7",
+      "s1": {
+        "scope": {
+          "schema_version": "1.2",
+          "domain_id": "domain_m02_a",
+          "metric_id": "refund_rate_order_horizon",
+          "metric_version": "r0-test-metric",
+          "windows": [
+            {
+              "start": "2026-09-01T00:00:00.000000Z",
+              "end": "2026-09-08T00:00:00.000000Z"
+            },
+            {
+              "start": "2026-09-08T00:00:00.000000Z",
+              "end": "2026-09-15T00:00:00.000000Z"
+            }
+          ],
+          "horizon_seconds": 604800,
+          "as_of": "2026-09-22T00:00:00.000000Z",
+          "business_timezone": "UTC",
+          "dimensions": [
+            "category"
+          ],
+          "snapshot_id": "g1-04-r0-test-5332df9ea2d74ad98593f096f8de2434",
+          "snapshot_hash": "a3fd94a5230c04c9d7dd74915d5a63d8d1453582869bb274986d0498e89a7c87",
+          "knowledge_snapshot_id": "r0_test_knowledge",
+          "knowledge_snapshot_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "watermark": {
+            "payments_through": "2026-09-15T00:00:00.000000Z",
+            "refunds_through": "2026-09-22T00:00:00.000000Z"
+          },
+          "filters": {
+            "region_ids": []
+          },
+          "scope_id": "9001f065-9483-4525-bdd6-6ef20ec75ebf",
+          "scope_version": 1,
+          "scope_hash": "dd8c03e7ae3e6689fcf1d0044819ab012c7d95361dfa036c55c5dedf40bec701"
+        },
+        "role": "dax_runtime_a",
+        "quality": {
+          "scope_hash": "dd8c03e7ae3e6689fcf1d0044819ab012c7d95361dfa036c55c5dedf40bec701",
+          "domain_id": "domain_m02_a",
+          "snapshot_id": "g1-04-r0-test-5332df9ea2d74ad98593f096f8de2434",
+          "checked_snapshot_hash": "a3fd94a5230c04c9d7dd74915d5a63d8d1453582869bb274986d0498e89a7c87",
+          "rule_version": "r0-test-rules",
+          "profile_version": "dd02-r0-v2",
+          "complete": false,
+          "issues": [
+            {
+              "code": "DUPLICATE_ORDER_KEY",
+              "relation": "orders",
+              "business_id": "D-B",
+              "order_id": null,
+              "sources": [
+                {
+                  "relation": "orders",
+                  "position": 1,
+                  "source_row_id": "d-row-1"
+                },
+                {
+                  "relation": "orders",
+                  "position": 2,
+                  "source_row_id": "d-row-2"
+                }
+              ]
+            }
+          ]
+        },
+        "readiness": null,
+        "sql_sha256": [
+          "91e48718669a4b937f76435d03303528b28de10540eff814c9af6e9e1d330177"
+        ],
+        "templates": [
+          "registered_quality_summary"
+        ],
+        "actual": {
+          "outcome": "blocked_by_quality",
+          "reasons": [
+            "重复订单主键"
+          ],
+          "totals": [],
+          "groups": []
+        }
+      },
+      "s1_before": "811d665f61581a92acf744b7220fea71829eba08d3636654115cd10c1b07c8c9",
+      "s1_after": "811d665f61581a92acf744b7220fea71829eba08d3636654115cd10c1b07c8c9",
+      "approval": {
+        "staged_visible": false,
+        "approved_visible": true,
+        "snapshot_id": "t03-recovery-77e5eff6641e49a58f6f5c8c9d9b6cf9",
+        "input_sha256": "61bd39c66cd41b0b3cb0c373468fc7ae5d7c6cb65ce2f2522049daeaf0475984"
+      },
+      "s2": {
+        "scope": {
+          "schema_version": "1.2",
+          "domain_id": "domain_m02_a",
+          "metric_id": "refund_rate_order_horizon",
+          "metric_version": "r0-test-metric",
+          "windows": [
+            {
+              "start": "2026-09-01T00:00:00.000000Z",
+              "end": "2026-09-08T00:00:00.000000Z"
+            },
+            {
+              "start": "2026-09-08T00:00:00.000000Z",
+              "end": "2026-09-15T00:00:00.000000Z"
+            }
+          ],
+          "horizon_seconds": 604800,
+          "as_of": "2026-09-22T00:00:00.000000Z",
+          "business_timezone": "UTC",
+          "dimensions": [
+            "category"
+          ],
+          "snapshot_id": "t03-recovery-77e5eff6641e49a58f6f5c8c9d9b6cf9",
+          "snapshot_hash": "61bd39c66cd41b0b3cb0c373468fc7ae5d7c6cb65ce2f2522049daeaf0475984",
+          "knowledge_snapshot_id": "r0_test_knowledge",
+          "knowledge_snapshot_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "watermark": {
+            "payments_through": "2026-09-15T00:00:00.000000Z",
+            "refunds_through": "2026-09-22T00:00:00.000000Z"
+          },
+          "filters": {
+            "region_ids": []
+          },
+          "scope_id": "44d34c6d-7e68-4cb5-a0b8-d270f57d04ad",
+          "scope_version": 1,
+          "scope_hash": "811cbbf0b56d98e3fbbc2cf0d6ea6b279d9af97ee6eba221be4feaf50bc5f11b"
+        },
+        "role": "dax_runtime_a",
+        "quality": {
+          "scope_hash": "811cbbf0b56d98e3fbbc2cf0d6ea6b279d9af97ee6eba221be4feaf50bc5f11b",
+          "domain_id": "domain_m02_a",
+          "snapshot_id": "t03-recovery-77e5eff6641e49a58f6f5c8c9d9b6cf9",
+          "checked_snapshot_hash": "61bd39c66cd41b0b3cb0c373468fc7ae5d7c6cb65ce2f2522049daeaf0475984",
+          "rule_version": "r0-test-rules",
+          "profile_version": "dd02-r0-v2",
+          "complete": true,
+          "issues": []
+        },
+        "readiness": {
+          "all_orders_mature": true,
+          "payments_watermark_covered": true,
+          "refunds_watermark_covered": true,
+          "empty_windows": []
+        },
+        "sql_sha256": [
+          "4632579d6032febe1df26817cc130875781ce5fae9d7c340ca7d983c313ef910",
+          "19c89626556286df7f19475f9e160aa30e983634c52a76bb5b8a2302816be2e7",
+          "731b0ac6b2bfdac3c46b016b3f8d65ee446d4c8027957820ee539a64ff2b85a9"
+        ],
+        "templates": [
+          "registered_quality_summary",
+          "cohort_totals",
+          "cohort_by_dimension"
+        ],
+        "actual": {
+          "outcome": "ready",
+          "reasons": [],
+          "totals": [
+            [
+              1,
+              0,
+              "0"
+            ],
+            [
+              1,
+              1,
+              "1"
+            ]
+          ],
+          "groups": [
+            [
+              0,
+              "category",
+              "category_books",
+              null,
+              1,
+              0,
+              "0"
+            ],
+            [
+              1,
+              "category",
+              "category_books",
+              null,
+              1,
+              1,
+              "1"
+            ]
+          ]
+        }
+      },
+      "stale_scope_status": 403,
+      "oracle": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            1,
+            0,
+            "0"
+          ],
+          [
+            1,
+            1,
+            "1"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "category",
+            "category_books",
+            null,
+            1,
+            0,
+            "0"
+          ],
+          [
+            1,
+            "category",
+            "category_books",
+            null,
+            1,
+            1,
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "R02",
+      "base": "Q02",
+      "fixture_sha256": "4f2b8b097451cdbf2c3b7f97ff115235c58dea2de2a45b147d93a02bf0371cc3",
+      "s1": {
+        "scope": {
+          "schema_version": "1.2",
+          "domain_id": "domain_m02_a",
+          "metric_id": "refund_rate_order_horizon",
+          "metric_version": "r0-test-metric",
+          "windows": [
+            {
+              "start": "2026-09-01T00:00:00.000000Z",
+              "end": "2026-09-08T00:00:00.000000Z"
+            },
+            {
+              "start": "2026-09-08T00:00:00.000000Z",
+              "end": "2026-09-15T00:00:00.000000Z"
+            }
+          ],
+          "horizon_seconds": 604800,
+          "as_of": "2026-09-23T00:00:00.000000Z",
+          "business_timezone": "UTC",
+          "dimensions": [
+            "category"
+          ],
+          "snapshot_id": "g1-04-r0-test-4d0d95f374134f44bfe2aa6994a12c66",
+          "snapshot_hash": "618b987fc25d9dbefb0243193620b313541d7e662b1db3a91817b12776d9a630",
+          "knowledge_snapshot_id": "r0_test_knowledge",
+          "knowledge_snapshot_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "watermark": {
+            "payments_through": "2026-09-15T00:00:00.000000Z",
+            "refunds_through": "2026-09-23T00:00:00.000000Z"
+          },
+          "filters": {
+            "region_ids": []
+          },
+          "scope_id": "c05879f9-0412-4834-a3ee-ff54d932fe53",
+          "scope_version": 1,
+          "scope_hash": "eecc1aa682a1ab5c9cb1a5e2eb9199d52b6deecdbfcee2e55ace8ba18c30a24f"
+        },
+        "role": "dax_runtime_a",
+        "quality": {
+          "scope_hash": "eecc1aa682a1ab5c9cb1a5e2eb9199d52b6deecdbfcee2e55ace8ba18c30a24f",
+          "domain_id": "domain_m02_a",
+          "snapshot_id": "g1-04-r0-test-4d0d95f374134f44bfe2aa6994a12c66",
+          "checked_snapshot_hash": "618b987fc25d9dbefb0243193620b313541d7e662b1db3a91817b12776d9a630",
+          "rule_version": "r0-test-rules",
+          "profile_version": "dd02-r0-v2",
+          "complete": false,
+          "issues": [
+            {
+              "code": "MISSING_PRODUCT_JOIN",
+              "relation": "orders",
+              "business_id": "J10-C2",
+              "order_id": null,
+              "sources": [
+                {
+                  "relation": "orders",
+                  "position": 4,
+                  "source_row_id": "r10-row-c2"
+                }
+              ]
+            }
+          ]
+        },
+        "readiness": null,
+        "sql_sha256": [
+          "4c09ce5d7af304056c859199e6832e58814fc4695f9573e2fa5d5b2504c97a9e"
+        ],
+        "templates": [
+          "registered_quality_summary"
+        ],
+        "actual": {
+          "outcome": "blocked_by_quality",
+          "reasons": [
+            "订单产品复合键关联缺失"
+          ],
+          "totals": [],
+          "groups": []
+        }
+      },
+      "s1_before": "1c4caab8d97e5a95b0d43ea8f58e03176b5f11dd99613ba9941cc3a833fbce0a",
+      "s1_after": "1c4caab8d97e5a95b0d43ea8f58e03176b5f11dd99613ba9941cc3a833fbce0a",
+      "approval": {
+        "staged_visible": false,
+        "approved_visible": true,
+        "snapshot_id": "t03-recovery-e6767f72c0154379bc2bf5b1ba15775c",
+        "input_sha256": "0c9460ca6ac2dd1114b0bdf5eec713eafc8a1053d0cb6d37a457b6d86bc14968"
+      },
+      "s2": {
+        "scope": {
+          "schema_version": "1.2",
+          "domain_id": "domain_m02_a",
+          "metric_id": "refund_rate_order_horizon",
+          "metric_version": "r0-test-metric",
+          "windows": [
+            {
+              "start": "2026-09-01T00:00:00.000000Z",
+              "end": "2026-09-08T00:00:00.000000Z"
+            },
+            {
+              "start": "2026-09-08T00:00:00.000000Z",
+              "end": "2026-09-15T00:00:00.000000Z"
+            }
+          ],
+          "horizon_seconds": 604800,
+          "as_of": "2026-09-23T00:00:00.000000Z",
+          "business_timezone": "UTC",
+          "dimensions": [
+            "category"
+          ],
+          "snapshot_id": "t03-recovery-e6767f72c0154379bc2bf5b1ba15775c",
+          "snapshot_hash": "0c9460ca6ac2dd1114b0bdf5eec713eafc8a1053d0cb6d37a457b6d86bc14968",
+          "knowledge_snapshot_id": "r0_test_knowledge",
+          "knowledge_snapshot_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "watermark": {
+            "payments_through": "2026-09-15T00:00:00.000000Z",
+            "refunds_through": "2026-09-23T00:00:00.000000Z"
+          },
+          "filters": {
+            "region_ids": []
+          },
+          "scope_id": "8adb3691-2f15-4cd2-992d-cf3690216c10",
+          "scope_version": 1,
+          "scope_hash": "b45640e2390268a428cf70b7664ee230c7fd01e2ba9f997553597942804a62b1"
+        },
+        "role": "dax_runtime_a",
+        "quality": {
+          "scope_hash": "b45640e2390268a428cf70b7664ee230c7fd01e2ba9f997553597942804a62b1",
+          "domain_id": "domain_m02_a",
+          "snapshot_id": "t03-recovery-e6767f72c0154379bc2bf5b1ba15775c",
+          "checked_snapshot_hash": "0c9460ca6ac2dd1114b0bdf5eec713eafc8a1053d0cb6d37a457b6d86bc14968",
+          "rule_version": "r0-test-rules",
+          "profile_version": "dd02-r0-v2",
+          "complete": true,
+          "issues": []
+        },
+        "readiness": {
+          "all_orders_mature": true,
+          "payments_watermark_covered": true,
+          "refunds_watermark_covered": true,
+          "empty_windows": []
+        },
+        "sql_sha256": [
+          "d542dc7abcd48db249ca817d747ca5fd3455eb0e488ebd6f890d5d4fb79e67b0",
+          "b9233e707dd55e1e3d0e5aa9c8ebe4e94443532e4b968e348d0558f10b7596ff",
+          "3572c9ac08a3ce5c8ee460ee37c3212c508f765f24408ef0a37acb644a2411d0"
+        ],
+        "templates": [
+          "registered_quality_summary",
+          "cohort_totals",
+          "cohort_by_dimension"
+        ],
+        "actual": {
+          "outcome": "ready",
+          "reasons": [],
+          "totals": [
+            [
+              2,
+              1,
+              "1/2"
+            ],
+            [
+              2,
+              1,
+              "1/2"
+            ]
+          ],
+          "groups": [
+            [
+              0,
+              "category",
+              "category_a",
+              "已知类别A",
+              2,
+              1,
+              "1/2"
+            ],
+            [
+              1,
+              "category",
+              "category_a",
+              "已知类别A",
+              2,
+              1,
+              "1/2"
+            ]
+          ]
+        }
+      },
+      "stale_scope_status": 403,
+      "oracle": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            2,
+            1,
+            "1/2"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "category",
+            "category_a",
+            "已知类别A",
+            2,
+            1,
+            "1/2"
+          ],
+          [
+            1,
+            "category",
+            "category_a",
+            "已知类别A",
+            2,
+            1,
+            "1/2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "R03",
+      "base": "Q21",
+      "fixture_sha256": "115afb0b7d40387dc0ef39e22af64af7ede26854d7b923e5ca33ba921d9fadba",
+      "s1": {
+        "scope": {
+          "schema_version": "1.2",
+          "domain_id": "domain_m02_a",
+          "metric_id": "refund_rate_order_horizon",
+          "metric_version": "r0-test-metric",
+          "windows": [
+            {
+              "start": "2026-09-01T00:00:00.000000Z",
+              "end": "2026-09-08T00:00:00.000000Z"
+            },
+            {
+              "start": "2026-09-08T00:00:00.000000Z",
+              "end": "2026-09-15T00:00:00.000000Z"
+            }
+          ],
+          "horizon_seconds": 604800,
+          "as_of": "2026-09-15T00:00:00.000000Z",
+          "business_timezone": "UTC",
+          "dimensions": [
+            "category"
+          ],
+          "snapshot_id": "g1-04-r0-test-a9a4115ce9aa4472afb2a97ecb15904a",
+          "snapshot_hash": "ff4f8be5c516c7140538947f0fe338a555056268e8d21f2287244b69ab19ed59",
+          "knowledge_snapshot_id": "r0_test_knowledge",
+          "knowledge_snapshot_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "watermark": {
+            "payments_through": "2026-09-15T00:00:00.000000Z",
+            "refunds_through": "2026-09-14T23:59:59.999999Z"
+          },
+          "filters": {
+            "region_ids": []
+          },
+          "scope_id": "610652fe-a8ba-44e9-bf68-db1e0a5d19ac",
+          "scope_version": 1,
+          "scope_hash": "df31d1db1a3e4dec4a1a9039395797c4a947ebd7b649e0ad472c461bf63cfa4b"
+        },
+        "role": "dax_runtime_a",
+        "quality": {
+          "scope_hash": "df31d1db1a3e4dec4a1a9039395797c4a947ebd7b649e0ad472c461bf63cfa4b",
+          "domain_id": "domain_m02_a",
+          "snapshot_id": "g1-04-r0-test-a9a4115ce9aa4472afb2a97ecb15904a",
+          "checked_snapshot_hash": "ff4f8be5c516c7140538947f0fe338a555056268e8d21f2287244b69ab19ed59",
+          "rule_version": "r0-test-rules",
+          "profile_version": "dd02-r0-v2",
+          "complete": true,
+          "issues": []
+        },
+        "readiness": {
+          "all_orders_mature": true,
+          "payments_watermark_covered": true,
+          "refunds_watermark_covered": false,
+          "empty_windows": []
+        },
+        "sql_sha256": [
+          "7fba868d49a45839fc9c92d65b884567801e375f787e3b8a3f47f19cdbf6eeeb",
+          "109ba7de7139d628e36b714a3aeaffc3ae18962d794076fd19fac6e9b54a13d0"
+        ],
+        "templates": [
+          "registered_quality_summary",
+          "cohort_totals"
+        ],
+        "actual": {
+          "outcome": "insufficient_evidence",
+          "reasons": [
+            "退款水位不足"
+          ],
+          "totals": [],
+          "groups": []
+        }
+      },
+      "s1_before": "fcc9393362e18bba08c06ee4883677913b9a24ceed83b3235815b97a33512b3a",
+      "s1_after": "fcc9393362e18bba08c06ee4883677913b9a24ceed83b3235815b97a33512b3a",
+      "approval": {
+        "staged_visible": false,
+        "approved_visible": true,
+        "snapshot_id": "t03-recovery-aa68439d788c4ff59391b7701ed4e54b",
+        "input_sha256": "d0a2f84d74317fe7d0d936d97ef59788fae161c6c0eb0c0ca81547667cb2a2fc"
+      },
+      "s2": {
+        "scope": {
+          "schema_version": "1.2",
+          "domain_id": "domain_m02_a",
+          "metric_id": "refund_rate_order_horizon",
+          "metric_version": "r0-test-metric",
+          "windows": [
+            {
+              "start": "2026-09-01T00:00:00.000000Z",
+              "end": "2026-09-08T00:00:00.000000Z"
+            },
+            {
+              "start": "2026-09-08T00:00:00.000000Z",
+              "end": "2026-09-15T00:00:00.000000Z"
+            }
+          ],
+          "horizon_seconds": 604800,
+          "as_of": "2026-09-15T00:00:00.000000Z",
+          "business_timezone": "UTC",
+          "dimensions": [
+            "category"
+          ],
+          "snapshot_id": "t03-recovery-aa68439d788c4ff59391b7701ed4e54b",
+          "snapshot_hash": "d0a2f84d74317fe7d0d936d97ef59788fae161c6c0eb0c0ca81547667cb2a2fc",
+          "knowledge_snapshot_id": "r0_test_knowledge",
+          "knowledge_snapshot_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "watermark": {
+            "payments_through": "2026-09-15T00:00:00.000000Z",
+            "refunds_through": "2026-09-15T00:00:00.000000Z"
+          },
+          "filters": {
+            "region_ids": []
+          },
+          "scope_id": "aeff0025-e46c-40ef-a436-3c3d0b250863",
+          "scope_version": 1,
+          "scope_hash": "9a6351b5c7bb624a30290eac4cd6c9f9af6d08d1068f6b58485172846cda2221"
+        },
+        "role": "dax_runtime_a",
+        "quality": {
+          "scope_hash": "9a6351b5c7bb624a30290eac4cd6c9f9af6d08d1068f6b58485172846cda2221",
+          "domain_id": "domain_m02_a",
+          "snapshot_id": "t03-recovery-aa68439d788c4ff59391b7701ed4e54b",
+          "checked_snapshot_hash": "d0a2f84d74317fe7d0d936d97ef59788fae161c6c0eb0c0ca81547667cb2a2fc",
+          "rule_version": "r0-test-rules",
+          "profile_version": "dd02-r0-v2",
+          "complete": true,
+          "issues": []
+        },
+        "readiness": {
+          "all_orders_mature": true,
+          "payments_watermark_covered": true,
+          "refunds_watermark_covered": true,
+          "empty_windows": []
+        },
+        "sql_sha256": [
+          "674fb11addb599039b656dd1403b5008937e263d2ffab72230d69ff0b25c4570",
+          "996abce16278e24de5546986811198f9f590cf3806e9b4b1cf4bb769ed86a9fd",
+          "85443878ec0926d092c69fa8751de64cc9a3994bc11fcf995bc679580cdd8cd5"
+        ],
+        "templates": [
+          "registered_quality_summary",
+          "cohort_totals",
+          "cohort_by_dimension"
+        ],
+        "actual": {
+          "outcome": "ready",
+          "reasons": [],
+          "totals": [
+            [
+              1,
+              0,
+              "0"
+            ],
+            [
+              1,
+              0,
+              "0"
+            ]
+          ],
+          "groups": [
+            [
+              0,
+              "category",
+              "category_books",
+              null,
+              1,
+              0,
+              "0"
+            ],
+            [
+              1,
+              "category",
+              "category_books",
+              null,
+              1,
+              0,
+              "0"
+            ]
+          ]
+        }
+      },
+      "stale_scope_status": 403,
+      "oracle": {
+        "outcome": "ready",
+        "reasons": [],
+        "totals": [
+          [
+            1,
+            0,
+            "0"
+          ],
+          [
+            1,
+            0,
+            "0"
+          ]
+        ],
+        "groups": [
+          [
+            0,
+            "category",
+            "category_books",
+            null,
+            1,
+            0,
+            "0"
+          ],
+          [
+            1,
+            "category",
+            "category_books",
+            null,
+            1,
+            0,
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "R04",
+      "base": "Q22",
+      "fixture_sha256": "115afb0b7d40387dc0ef39e22af64af7ede26854d7b923e5ca33ba921d9fadba",
+      "s1": {
+        "scope": {
+          "schema_version": "1.2",
+          "domain_id": "domain_m02_a",
+          "metric_id": "refund_rate_order_horizon",
+          "metric_version": "r0-test-metric",
+          "windows": [
+            {
+              "start": "2026-09-01T00:00:00.000000Z",
+              "end": "2026-09-08T00:00:00.000000Z"
+            },
+            {
+              "start": "2026-09-08T00:00:00.000000Z",
+              "end": "2026-09-15T00:00:00.000000Z"
+            }
+          ],
+          "horizon_seconds": 604800,
+          "as_of": "2026-09-14T23:59:59.999999Z",
+          "business_timezone": "UTC",
+          "dimensions": [
+            "category"
+          ],
+          "snapshot_id": "g1-04-r0-test-ad2136f0784146708b575f7fc880dd45",
+          "snapshot_hash": "560c2ae1f08e3c8c5ffb0437abbdc94f554064db0cf79e08e0bcb2a27391f6a0",
+          "knowledge_snapshot_id": "r0_test_knowledge",
+          "knowledge_snapshot_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "watermark": {
+            "payments_through": "2026-09-15T00:00:00.000000Z",
+            "refunds_through": "2026-09-14T23:59:59.999999Z"
+          },
+          "filters": {
+            "region_ids": []
+          },
+          "scope_id": "fb29c305-a932-4071-8995-c1e31b5f7ece",
+          "scope_version": 1,
+          "scope_hash": "c6ff7c1b88a9cad9e39faefa7b416dc3552a71bc097e6740f355018d268ae189"
+        },
+        "role": "dax_runtime_a",
+        "quality": {
+          "scope_hash": "c6ff7c1b88a9cad9e39faefa7b416dc3552a71bc097e6740f355018d268ae189",
+          "domain_id": "domain_m02_a",
+          "snapshot_id": "g1-04-r0-test-ad2136f0784146708b575f7fc880dd45",
+          "checked_snapshot_hash": "560c2ae1f08e3c8c5ffb0437abbdc94f554064db0cf79e08e0bcb2a27391f6a0",
+          "rule_version": "r0-test-rules",
+          "profile_version": "dd02-r0-v2",
+          "complete": true,
+          "issues": []
+        },
+        "readiness": {
+          "all_orders_mature": false,
+          "payments_watermark_covered": true,
+          "refunds_watermark_covered": false,
+          "empty_windows": []
+        },
+        "sql_sha256": [
+          "d03650f96be6425ac4babb3e285f1afcc257069b2a2c690312fc1b6d5430ba99",
+          "5af5d800eaf3ef52dd8179abd95192bee80a707b6fccb9b59dd63b7c3596888f"
+        ],
+        "templates": [
+          "registered_quality_summary",
+          "cohort_totals"
+        ],
+        "actual": {
+          "outcome": "insufficient_evidence",
+          "reasons": [
+            "观察期未成熟",
+            "退款水位不足"
+          ],
+          "totals": [],
+          "groups": []
+        }
+      },
+      "s1_before": "afc59ecee033fb0ef4b6e0c90eb5461ecf91aba75f4094e7d4d96e8494bfb7df",
+      "s1_after": "afc59ecee033fb0ef4b6e0c90eb5461ecf91aba75f4094e7d4d96e8494bfb7df",
+      "approval": {
+        "staged_visible": false,
+        "approved_visible": true,
+        "snapshot_id": "t03-recovery-30a34cceca204c4ba327514e292c7491",
+        "input_sha256": "27bb1696277f811c4ef7c90e36ed7140c7da7b51cdc9e69d83d1594109c8d7ea"
+      },
+      "s2": {
+        "scope": {
+          "schema_version": "1.2",
+          "domain_id": "domain_m02_a",
+          "metric_id": "refund_rate_order_horizon",
+          "metric_version": "r0-test-metric",
+          "windows": [
+            {
+              "start": "2026-09-01T00:00:00.000000Z",
+              "end": "2026-09-08T00:00:00.000000Z"
+            },
+            {
+              "start": "2026-09-08T00:00:00.000000Z",
+              "end": "2026-09-15T00:00:00.000000Z"
+            }
+          ],
+          "horizon_seconds": 604800,
+          "as_of": "2026-09-14T23:59:59.999999Z",
+          "business_timezone": "UTC",
+          "dimensions": [
+            "category"
+          ],
+          "snapshot_id": "t03-recovery-30a34cceca204c4ba327514e292c7491",
+          "snapshot_hash": "27bb1696277f811c4ef7c90e36ed7140c7da7b51cdc9e69d83d1594109c8d7ea",
+          "knowledge_snapshot_id": "r0_test_knowledge",
+          "knowledge_snapshot_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "watermark": {
+            "payments_through": "2026-09-15T00:00:00.000000Z",
+            "refunds_through": "2026-09-15T00:00:00.000000Z"
+          },
+          "filters": {
+            "region_ids": []
+          },
+          "scope_id": "d3a25e1c-2561-44e9-90ea-c851fd6353a9",
+          "scope_version": 1,
+          "scope_hash": "3cf1de7d8136914f96084b53c7c9a11e2e5f847a4404e1eb72b36bf3b0a139d8"
+        },
+        "role": "dax_runtime_a",
+        "quality": {
+          "scope_hash": "3cf1de7d8136914f96084b53c7c9a11e2e5f847a4404e1eb72b36bf3b0a139d8",
+          "domain_id": "domain_m02_a",
+          "snapshot_id": "t03-recovery-30a34cceca204c4ba327514e292c7491",
+          "checked_snapshot_hash": "27bb1696277f811c4ef7c90e36ed7140c7da7b51cdc9e69d83d1594109c8d7ea",
+          "rule_version": "r0-test-rules",
+          "profile_version": "dd02-r0-v2",
+          "complete": true,
+          "issues": []
+        },
+        "readiness": {
+          "all_orders_mature": false,
+          "payments_watermark_covered": true,
+          "refunds_watermark_covered": true,
+          "empty_windows": []
+        },
+        "sql_sha256": [
+          "9c4cd912ad26347b56d220d57f3c8fd5a5e1b816f38dd74e70b9563250603b86",
+          "aacf1abfe7ae0ed5d8ac3e5d24744e497bc8c96a333dbf1e3a8457c9cedc236b"
+        ],
+        "templates": [
+          "registered_quality_summary",
+          "cohort_totals"
+        ],
+        "actual": {
+          "outcome": "insufficient_evidence",
+          "reasons": [
+            "观察期未成熟"
+          ],
+          "totals": [],
+          "groups": []
+        }
+      },
+      "stale_scope_status": 403,
+      "oracle": {
+        "outcome": "insufficient_evidence",
+        "reasons": [
+          "观察期未成熟"
+        ],
+        "totals": [],
+        "groups": []
+      }
+    }
+  ]
+}
