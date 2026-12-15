@@ -1,0 +1,1242 @@
+{
+  "matrix_sha256": "860b181d88cf7f827ecbbb24d05fa45fbb6140dd59652da2822a947979f7bcfd",
+  "observations": [
+    {
+      "id": "Q01",
+      "fixture": "tests/fixtures/order_boundaries/03_duplicate_orders.json",
+      "fixture_sha256": "606d0c0aefaa385a59c81222e70f779a3a652af97c5bf27c17c8a26a5e0b85a7",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "811d312113c1b7fe7a47f59956fd86f2c9b6855333fc42e4204a8e55cfa32ab3",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-80989b6f19c94e98aa621d37cffee70b",
+        "checked_snapshot_hash": "9380f7faa68064ac378af2ff32b74de8fb7fe14091769728c120708627378d58",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": false,
+        "issues": [
+          {
+            "code": "DUPLICATE_ORDER_KEY",
+            "relation": "orders",
+            "business_id": "D-B",
+            "order_id": null,
+            "sources": [
+              {
+                "relation": "orders",
+                "position": 1,
+                "source_row_id": "d-row-1"
+              },
+              {
+                "relation": "orders",
+                "position": 2,
+                "source_row_id": "d-row-2"
+              }
+            ]
+          }
+        ]
+      },
+      "raw_sources": {
+        "d-row-1": {
+          "paid_at": "2026-09-01T00:00:00Z",
+          "order_id": "D-B",
+          "domain_id": "domain_m02_a",
+          "region_id": "region_northwest",
+          "channel_id": "channel_web",
+          "product_id": "product_book",
+          "snapshot_id": "g1-04-r0-test-80989b6f19c94e98aa621d37cffee70b",
+          "source_row_id": "d-row-1",
+          "is_payment_valid": true
+        },
+        "d-row-2": {
+          "paid_at": "2026-09-01T00:00:00Z",
+          "order_id": "D-B",
+          "domain_id": "domain_m02_a",
+          "region_id": "region_northwest",
+          "channel_id": "channel_web",
+          "product_id": "product_book",
+          "snapshot_id": "g1-04-r0-test-80989b6f19c94e98aa621d37cffee70b",
+          "source_row_id": "d-row-2",
+          "is_payment_valid": true
+        }
+      },
+      "quality_sql_sha256": "91edffe58b8c52245451a1eb6d7a067faebeac0637c6f9b3f13a7f083f9cedf2",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "blocked_by_quality",
+      "reasons": [
+        "重复订单主键"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0
+    },
+    {
+      "id": "Q02",
+      "fixture": "tests/fixtures/order_boundaries/10_missing_product_join_blocks.json",
+      "fixture_sha256": "4f2b8b097451cdbf2c3b7f97ff115235c58dea2de2a45b147d93a02bf0371cc3",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "498735b0515532b127e9745db487343c5ce256cc0e3b60cccff88712491aa049",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-411d724975264d0f9ec1f1f42d17296f",
+        "checked_snapshot_hash": "c846f28ad463520a8495b06921318672e3e335a388cadcaf5c6fcbe7365b39d0",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": false,
+        "issues": [
+          {
+            "code": "MISSING_PRODUCT_JOIN",
+            "relation": "orders",
+            "business_id": "J10-C2",
+            "order_id": null,
+            "sources": [
+              {
+                "relation": "orders",
+                "position": 4,
+                "source_row_id": "r10-row-c2"
+              }
+            ]
+          }
+        ]
+      },
+      "raw_sources": {
+        "r10-row-c2": {
+          "paid_at": "2026-09-12T00:00:00Z",
+          "order_id": "J10-C2",
+          "domain_id": "domain_m02_a",
+          "region_id": "region_northwest",
+          "channel_id": "channel_web",
+          "product_id": "product_missing",
+          "snapshot_id": "g1-04-r0-test-411d724975264d0f9ec1f1f42d17296f",
+          "source_row_id": "r10-row-c2",
+          "is_payment_valid": true
+        }
+      },
+      "quality_sql_sha256": "222bccead813253c78ce2374461959fc75730f7fc263102fcdf90be78e3eb325",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "blocked_by_quality",
+      "reasons": [
+        "订单产品复合键关联缺失"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0
+    },
+    {
+      "id": "Q03",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "fixture_sha256": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "8338abd4a4aa11a531217c8f214b2878957b9c64782ac8170a5e3c9ecb05f034",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-696de8f19f964e74a2f15b72d944b4f8",
+        "checked_snapshot_hash": "087da28b3982cf8b554aedbbc23f78bd3e5095fdd76b9bc0c77e3de0eb83d617",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": false,
+        "issues": [
+          {
+            "code": "DIMENSION_FACT_MISMATCH",
+            "relation": "products",
+            "business_id": "product_a",
+            "order_id": null,
+            "sources": [
+              {
+                "relation": "products",
+                "position": 3,
+                "source_row_id": "duplicate-product"
+              }
+            ]
+          },
+          {
+            "code": "DUPLICATE_DIMENSION_KEY",
+            "relation": "products",
+            "business_id": "product_a",
+            "order_id": null,
+            "sources": [
+              {
+                "relation": "products",
+                "position": 1,
+                "source_row_id": "synthetic:products:1"
+              },
+              {
+                "relation": "products",
+                "position": 3,
+                "source_row_id": "duplicate-product"
+              }
+            ]
+          }
+        ]
+      },
+      "raw_sources": {
+        "duplicate-product": {
+          "domain_id": "domain_m02_a",
+          "product_id": "product_a",
+          "category_id": "category_a",
+          "snapshot_id": "g1-04-r0-test-696de8f19f964e74a2f15b72d944b4f8",
+          "source_row_id": "duplicate-product"
+        },
+        "synthetic:products:1": {
+          "domain_id": "domain_m02_a",
+          "product_id": "product_a",
+          "category_id": "category_a",
+          "snapshot_id": "g1-04-r0-test-696de8f19f964e74a2f15b72d944b4f8",
+          "source_row_id": "synthetic:products:1"
+        }
+      },
+      "quality_sql_sha256": "a3e473d8c36177184be8d568928182cd2ea24eb6a7e64c449b4d20f16228a174",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "blocked_by_quality",
+      "reasons": [
+        "原始维度与规范化目录不一致",
+        "重复维度主键"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0,
+      "orders_before_after_raw_join": [
+        6,
+        9
+      ]
+    },
+    {
+      "id": "Q04",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "fixture_sha256": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "b0a248e7b383c3d3380eaaca35162029284bc073915d25d32d0bd2c339b02389",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-34793d9cf6394c3faef036aa39939a73",
+        "checked_snapshot_hash": "a070a3967d9a19d9186fa9ecc87adc383a2c296cc97e3b7ad154ea7b893d7cdd",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": true,
+        "issues": [
+          {
+            "code": "SCOPE_MISMATCH",
+            "relation": "refunds",
+            "business_id": "SR-A-C1",
+            "order_id": "S-A-C1",
+            "sources": [
+              {
+                "relation": "refunds",
+                "position": 2,
+                "source_row_id": "r07-refund-a-c1"
+              }
+            ]
+          }
+        ]
+      },
+      "raw_sources": {
+        "r07-refund-a-c1": {
+          "status": "success",
+          "order_id": "S-A-C1",
+          "domain_id": "domain_m02_b",
+          "refund_at": "2026-09-11T00:00:00Z",
+          "refund_id": "SR-A-C1",
+          "snapshot_id": "g1-04-r0-test-34793d9cf6394c3faef036aa39939a73",
+          "source_row_id": "r07-refund-a-c1"
+        }
+      },
+      "quality_sql_sha256": "b74f8bc7b81da3242199c7ae17451b7e1fcec3155f6a1206823e5f5af53ff17c",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "blocked_by_quality",
+      "reasons": [
+        "原始记录域或快照不一致"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0,
+      "local_order": {
+        "paid_at": "2026-09-09T00:00:00Z",
+        "order_id": "S-A-C1",
+        "domain_id": "domain_m02_a",
+        "region_id": "region_northwest",
+        "channel_id": "channel_web",
+        "product_id": "product_a",
+        "snapshot_id": "g1-04-r0-test-34793d9cf6394c3faef036aa39939a73",
+        "source_row_id": "r07-row-a-c1",
+        "is_payment_valid": true
+      }
+    },
+    {
+      "id": "Q05",
+      "fixture": "reference/fixture_drafts/m04_01_duplicate_refund_event.json",
+      "fixture_sha256": "56f61c74eb07b6df94e294a68f32791eb4f0f4c9ad8d6eee6e3934d10967952e",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "1a7469cfef45c17b223131738302ed578b036eeb8ee465b9b565f4010bc04fac",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-0e04c3c59e804c2880b422c349bc7384",
+        "checked_snapshot_hash": "49ef799ae9f5bebf754eebc2c010e103df3baa33eb889ac8992d87f2a856bb18",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": false,
+        "issues": [
+          {
+            "code": "DUPLICATE_REFUND_KEY",
+            "relation": "refunds",
+            "business_id": "SR-A-C1",
+            "order_id": null,
+            "sources": [
+              {
+                "relation": "refunds",
+                "position": 2,
+                "source_row_id": "r07-refund-a-c1"
+              },
+              {
+                "relation": "refunds",
+                "position": 3,
+                "source_row_id": "m04-01-refund-a-c1-duplicate"
+              }
+            ]
+          }
+        ]
+      },
+      "raw_sources": {
+        "r07-refund-a-c1": {
+          "status": "success",
+          "order_id": "S-A-C1",
+          "domain_id": "domain_m02_a",
+          "refund_at": "2026-09-11T00:00:00Z",
+          "refund_id": "SR-A-C1",
+          "snapshot_id": "g1-04-r0-test-0e04c3c59e804c2880b422c349bc7384",
+          "source_row_id": "r07-refund-a-c1"
+        },
+        "m04-01-refund-a-c1-duplicate": {
+          "status": "success",
+          "order_id": "S-A-C1",
+          "domain_id": "domain_m02_a",
+          "refund_at": "2026-09-11T00:00:00Z",
+          "refund_id": "SR-A-C1",
+          "snapshot_id": "g1-04-r0-test-0e04c3c59e804c2880b422c349bc7384",
+          "source_row_id": "m04-01-refund-a-c1-duplicate"
+        }
+      },
+      "quality_sql_sha256": "7b12e981610a14252bfea15d5f244ba637b5d491258ed4af24e7322d30a25926",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "blocked_by_quality",
+      "reasons": [
+        "重复退款事件"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0
+    },
+    {
+      "id": "Q06",
+      "fixture": "reference/fixture_drafts/m04_02_orphan_refund.json",
+      "fixture_sha256": "0787622080be1bd10a8a10e2a8e83bec42201671edc5981da3fff26aae68c226",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "ecc89fb107ee615f80ebd1feaf1b006c7a4cc1ee698ecd7050fb48519e006db8",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-75877bfefae34e528f0725c6af0bdfe2",
+        "checked_snapshot_hash": "b5a8e706ba9696ca5283307a0928715fca74c1ec6fb1ed0d6f6e7b99c1fe0d08",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": false,
+        "issues": [
+          {
+            "code": "ORPHAN_REFUND",
+            "relation": "refunds",
+            "business_id": "SR-A-C1",
+            "order_id": "S-M04-MISSING",
+            "sources": [
+              {
+                "relation": "refunds",
+                "position": 2,
+                "source_row_id": "r07-refund-a-c1"
+              }
+            ]
+          }
+        ]
+      },
+      "raw_sources": {
+        "r07-refund-a-c1": {
+          "status": "success",
+          "order_id": "S-M04-MISSING",
+          "domain_id": "domain_m02_a",
+          "refund_at": "2026-09-11T00:00:00Z",
+          "refund_id": "SR-A-C1",
+          "snapshot_id": "g1-04-r0-test-75877bfefae34e528f0725c6af0bdfe2",
+          "source_row_id": "r07-refund-a-c1"
+        }
+      },
+      "quality_sql_sha256": "fc1a5311fa1ee69addc8f876b64a633e46bbdb8119065e7d8f1d651c637a030e",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "blocked_by_quality",
+      "reasons": [
+        "孤立退款"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0
+    },
+    {
+      "id": "Q07",
+      "fixture": "reference/fixture_drafts/m04_03_refund_before_payment.json",
+      "fixture_sha256": "cb8a24516c2792db82653a07c848cdcee36565212a71a336e843ed6955605d1a",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "fff1822f2d86ed967f682076c41145e4edbe9824a9862d07f2d66c353e9b5675",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-4aa13b9ad9ed432680fad72f99329774",
+        "checked_snapshot_hash": "13b38919200ae2bae191e545f8bd991ad094ea83456b6bc88f2733bcb1e5d9ec",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": false,
+        "issues": [
+          {
+            "code": "REFUND_BEFORE_PAYMENT",
+            "relation": "refunds",
+            "business_id": "SR-A-C1",
+            "order_id": "S-A-C1",
+            "sources": [
+              {
+                "relation": "refunds",
+                "position": 2,
+                "source_row_id": "r07-refund-a-c1"
+              },
+              {
+                "relation": "orders",
+                "position": 3,
+                "source_row_id": "r07-row-a-c1"
+              }
+            ]
+          }
+        ]
+      },
+      "raw_sources": {
+        "r07-refund-a-c1": {
+          "status": "success",
+          "order_id": "S-A-C1",
+          "domain_id": "domain_m02_a",
+          "refund_at": "2026-09-08T23:59:59.999999Z",
+          "refund_id": "SR-A-C1",
+          "snapshot_id": "g1-04-r0-test-4aa13b9ad9ed432680fad72f99329774",
+          "source_row_id": "r07-refund-a-c1"
+        },
+        "r07-row-a-c1": {
+          "paid_at": "2026-09-09T00:00:00Z",
+          "order_id": "S-A-C1",
+          "domain_id": "domain_m02_a",
+          "region_id": "region_northwest",
+          "channel_id": "channel_web",
+          "product_id": "product_a",
+          "snapshot_id": "g1-04-r0-test-4aa13b9ad9ed432680fad72f99329774",
+          "source_row_id": "r07-row-a-c1",
+          "is_payment_valid": true
+        }
+      },
+      "quality_sql_sha256": "495f9e49fdb656b4e84eaf1d96885a82526452566b29858d9fb4db07dbf8b169",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "blocked_by_quality",
+      "reasons": [
+        "退款早于支付"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0
+    },
+    {
+      "id": "Q08",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "fixture_sha256": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "722d01e3b4528f0b16f1cfb3d520d25c743fea1cd7f68686780e078e8db71e83",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-a22e69ab062348afb03aaff8eba0c47c",
+        "checked_snapshot_hash": "c9e148a5bb5e5ee2abc2f51f9a5f173527d6f8a1e34c8968996d89bf89ea79b8",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": false,
+        "issues": [
+          {
+            "code": "INVALID_PAID_AT",
+            "relation": "orders",
+            "business_id": "S-A-C1",
+            "order_id": null,
+            "sources": [
+              {
+                "relation": "orders",
+                "position": 3,
+                "source_row_id": "r07-row-a-c1"
+              }
+            ]
+          }
+        ]
+      },
+      "raw_sources": {
+        "r07-row-a-c1": {
+          "order_id": "S-A-C1",
+          "domain_id": "domain_m02_a",
+          "region_id": "region_northwest",
+          "channel_id": "channel_web",
+          "product_id": "product_a",
+          "snapshot_id": "g1-04-r0-test-a22e69ab062348afb03aaff8eba0c47c",
+          "source_row_id": "r07-row-a-c1",
+          "is_payment_valid": true
+        }
+      },
+      "quality_sql_sha256": "ecf28ad1960842ec870422fc3a929e6484fa22b19fb070b2f1b0f4a8e9eff116",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "blocked_by_quality",
+      "reasons": [
+        "支付必需时间缺失或无效"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0
+    },
+    {
+      "id": "Q09",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "fixture_sha256": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "76fad92dceb4e83c4a6812acc159c0c490477dd9654b88129718e7910e5aa677",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-fde1ac9736d54aebb6da369ab01e3c44",
+        "checked_snapshot_hash": "a87d43e2394974bb8ab693f7ddff6e44908e25be179f370965001d292f742edf",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": false,
+        "issues": [
+          {
+            "code": "INVALID_REFUND_AT",
+            "relation": "refunds",
+            "business_id": "SR-A-C1",
+            "order_id": "S-A-C1",
+            "sources": [
+              {
+                "relation": "refunds",
+                "position": 2,
+                "source_row_id": "r07-refund-a-c1"
+              }
+            ]
+          }
+        ]
+      },
+      "raw_sources": {
+        "r07-refund-a-c1": {
+          "status": "success",
+          "order_id": "S-A-C1",
+          "domain_id": "domain_m02_a",
+          "refund_id": "SR-A-C1",
+          "snapshot_id": "g1-04-r0-test-fde1ac9736d54aebb6da369ab01e3c44",
+          "source_row_id": "r07-refund-a-c1"
+        }
+      },
+      "quality_sql_sha256": "ff5f006cfafae75d1258c8135283291ca9966bfa40a74d00ac0801d6569e4d24",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "blocked_by_quality",
+      "reasons": [
+        "退款必需时间缺失或无效"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0
+    },
+    {
+      "id": "Q10",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "fixture_sha256": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "1d37fc19383d1070f5ea60e7d9959470205559aff3cd2803c1a03af7b66f6975",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-948838a61a674558832962e0dac2124c",
+        "checked_snapshot_hash": "e0562786742defd7963f65cf66b77fe6f447fcc054388bfe0f16f06854eb68b0",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": false,
+        "issues": [
+          {
+            "code": "INVALID_REFUND_AT",
+            "relation": "refunds",
+            "business_id": "SR-A-C1",
+            "order_id": "S-A-C1",
+            "sources": [
+              {
+                "relation": "refunds",
+                "position": 2,
+                "source_row_id": "r07-refund-a-c1"
+              }
+            ]
+          }
+        ]
+      },
+      "raw_sources": {
+        "r07-refund-a-c1": {
+          "status": "success",
+          "order_id": "S-A-C1",
+          "domain_id": "domain_m02_a",
+          "refund_at": "2026-09-31T00:00:00Z",
+          "refund_id": "SR-A-C1",
+          "snapshot_id": "g1-04-r0-test-948838a61a674558832962e0dac2124c",
+          "source_row_id": "r07-refund-a-c1"
+        }
+      },
+      "quality_sql_sha256": "9dfd00f8a31fb19ef9ecbb4600ce6ccf34d0518dec8fb4ce065029f2c2bcbe96",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "blocked_by_quality",
+      "reasons": [
+        "退款必需时间缺失或无效"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0
+    },
+    {
+      "id": "Q11",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "fixture_sha256": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "669c09027f84957f8f262801a1c3a3336613250afe47a47b78df4175a53bee45",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-e3c03ddd0f214828a738cad5106f5c28",
+        "checked_snapshot_hash": "54e13c3089dd79707b8b69dd6631fdfda14a1da1be3a3691f9dfabb35967bc79",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": true,
+        "issues": [
+          {
+            "code": "SCOPE_MISMATCH",
+            "relation": "refunds",
+            "business_id": "SR-A-C1",
+            "order_id": "S-A-C1",
+            "sources": [
+              {
+                "relation": "refunds",
+                "position": 2,
+                "source_row_id": "r07-refund-a-c1"
+              }
+            ]
+          }
+        ]
+      },
+      "raw_sources": {
+        "r07-refund-a-c1": {
+          "status": "success",
+          "order_id": "S-A-C1",
+          "domain_id": "domain_m02_a",
+          "refund_at": "2026-09-11T00:00:00Z",
+          "refund_id": "SR-A-C1",
+          "snapshot_id": "other_snapshot",
+          "source_row_id": "r07-refund-a-c1"
+        }
+      },
+      "quality_sql_sha256": "c8782fdc1337348083f37f3349960ef7075ebe6dc5ef5f30cbaafaa796616830",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "blocked_by_quality",
+      "reasons": [
+        "原始记录域或快照不一致"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0,
+      "local_order": {
+        "paid_at": "2026-09-09T00:00:00Z",
+        "order_id": "S-A-C1",
+        "domain_id": "domain_m02_a",
+        "region_id": "region_northwest",
+        "channel_id": "channel_web",
+        "product_id": "product_a",
+        "snapshot_id": "g1-04-r0-test-e3c03ddd0f214828a738cad5106f5c28",
+        "source_row_id": "r07-row-a-c1",
+        "is_payment_valid": true
+      }
+    },
+    {
+      "id": "Q12",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "fixture_sha256": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "7f322cb19d25e967a59f825d0875a99d19e4c4de7f4c8469850499cecb2f0f00",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-75b44c1ca2f84626a2b67b6b580daebc",
+        "checked_snapshot_hash": "e865c19586f21b7e5d9c08f74ab39d4025b82ca1ce720d515344d1886fa0d030",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": false,
+        "issues": [
+          {
+            "code": "MISSING_REFUND_STATUS",
+            "relation": "refunds",
+            "business_id": "SR-A-C1",
+            "order_id": "S-A-C1",
+            "sources": [
+              {
+                "relation": "refunds",
+                "position": 2,
+                "source_row_id": "r07-refund-a-c1"
+              }
+            ]
+          }
+        ]
+      },
+      "raw_sources": {
+        "r07-refund-a-c1": {
+          "order_id": "S-A-C1",
+          "domain_id": "domain_m02_a",
+          "refund_at": "2026-09-11T00:00:00Z",
+          "refund_id": "SR-A-C1",
+          "snapshot_id": "g1-04-r0-test-75b44c1ca2f84626a2b67b6b580daebc",
+          "source_row_id": "r07-refund-a-c1"
+        }
+      },
+      "quality_sql_sha256": "b21a42ae28948fb089fd64640cd6446cda4b5a45e834b993976db144dba5c03c",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "blocked_by_quality",
+      "reasons": [
+        "退款状态缺失"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0
+    },
+    {
+      "id": "Q13",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "fixture_sha256": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "3a2056d48c942b42d469fff60b0525cf55635459bd62bba3356b3c003bd78a0a",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-fac66227bacb4c6292c9a79444d5ee7b",
+        "checked_snapshot_hash": "3e773229347b182f9874f03c02fa6e9e5a64d987be92599fca6319bf51117922",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": false,
+        "issues": [
+          {
+            "code": "MISSING_BUSINESS_KEY",
+            "relation": "refunds",
+            "business_id": null,
+            "order_id": "S-A-C1",
+            "sources": [
+              {
+                "relation": "refunds",
+                "position": 2,
+                "source_row_id": "r07-refund-a-c1"
+              }
+            ]
+          }
+        ]
+      },
+      "raw_sources": {
+        "r07-refund-a-c1": {
+          "status": "success",
+          "order_id": "S-A-C1",
+          "domain_id": "domain_m02_a",
+          "refund_at": "2026-09-11T00:00:00Z",
+          "snapshot_id": "g1-04-r0-test-fac66227bacb4c6292c9a79444d5ee7b",
+          "source_row_id": "r07-refund-a-c1"
+        }
+      },
+      "quality_sql_sha256": "716723b723c5aed5bafd53da0fca47e06ab2ce69e4dfa6b90d7e8c14de4230b8",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "blocked_by_quality",
+      "reasons": [
+        "原始记录缺少业务键"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0
+    },
+    {
+      "id": "Q14",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "fixture_sha256": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "e3b33ac8fcebd5efed9be61968a39a86845d191af52d7e799de3f79fac25769e",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-aecfefe5b3ac439394259fc3b31a92fa",
+        "checked_snapshot_hash": "5e40103cc51c8188a37280cc52a26ac784f3d14627df7d516e11a706edc58ce5",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": false,
+        "issues": [
+          {
+            "code": "INVALID_PAYMENT_FLAG",
+            "relation": "orders",
+            "business_id": "S-A-C1",
+            "order_id": null,
+            "sources": [
+              {
+                "relation": "orders",
+                "position": 3,
+                "source_row_id": "r07-row-a-c1"
+              }
+            ]
+          }
+        ]
+      },
+      "raw_sources": {
+        "r07-row-a-c1": {
+          "paid_at": "2026-09-09T00:00:00Z",
+          "order_id": "S-A-C1",
+          "domain_id": "domain_m02_a",
+          "region_id": "region_northwest",
+          "channel_id": "channel_web",
+          "product_id": "product_a",
+          "snapshot_id": "g1-04-r0-test-aecfefe5b3ac439394259fc3b31a92fa",
+          "source_row_id": "r07-row-a-c1",
+          "is_payment_valid": "true"
+        }
+      },
+      "quality_sql_sha256": "4e6ba1059d295c63aa39f13009171c9301a518d6f4d7aefccb5ae2d545518e6d",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "blocked_by_quality",
+      "reasons": [
+        "支付有效性无效"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0
+    },
+    {
+      "id": "Q15",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "fixture_sha256": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "4b7f81867c07d0d62e73bc01e8159d27dc18285bc0963f5320a560436de61b00",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-87f8f9a94c6c4123b0d7aaed04e4274d",
+        "checked_snapshot_hash": "84de5becd25e03baa863a4a0b831826a77a1e2b1636dcc762037f06a5d03d130",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": true,
+        "issues": [
+          {
+            "code": "DIMENSION_FACT_MISMATCH",
+            "relation": "products",
+            "business_id": "product_a",
+            "order_id": null,
+            "sources": [
+              {
+                "relation": "products",
+                "position": 1,
+                "source_row_id": "synthetic:products:1"
+              }
+            ]
+          }
+        ]
+      },
+      "raw_sources": {
+        "synthetic:products:1": {
+          "domain_id": "domain_m02_a",
+          "product_id": "product_a",
+          "category_id": "category_a",
+          "snapshot_id": "g1-04-r0-test-87f8f9a94c6c4123b0d7aaed04e4274d",
+          "source_row_id": "synthetic:products:1"
+        }
+      },
+      "quality_sql_sha256": "aee183dbbc107b60a7015bf4f229942ec648dd0a5ee62835ae7e9896f133f916",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "blocked_by_quality",
+      "reasons": [
+        "原始维度与规范化目录不一致"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0
+    },
+    {
+      "id": "Q16",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "fixture_sha256": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "f0135fc434cf547cdda10f43da2c8c5f74b4d383271675bbf951d9333dac969d",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-a6b74922b25c4a319d3ca61b285efb4d",
+        "checked_snapshot_hash": "e40839ed3ad1e904a800f8e3a7b7bbd9f5301908813f65a7102390b53568b8ae",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": true,
+        "issues": [
+          {
+            "code": "DIMENSION_FACT_MISMATCH",
+            "relation": "categories",
+            "business_id": "category_a",
+            "order_id": null,
+            "sources": [
+              {
+                "relation": "categories",
+                "position": 1,
+                "source_row_id": "synthetic:categories:1"
+              }
+            ]
+          }
+        ]
+      },
+      "raw_sources": {
+        "synthetic:categories:1": {
+          "label": "图书",
+          "domain_id": "domain_m02_a",
+          "category_id": "category_a",
+          "snapshot_id": "g1-04-r0-test-a6b74922b25c4a319d3ca61b285efb4d",
+          "source_row_id": "synthetic:categories:1"
+        }
+      },
+      "quality_sql_sha256": "5898c8ee76004818a2cb38cd28765eab9ddc794c4ca36f98e689ea9886e9483e",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "blocked_by_quality",
+      "reasons": [
+        "原始维度与规范化目录不一致"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0
+    },
+    {
+      "id": "Q17",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "fixture_sha256": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "cd6cd0e3bd8120704ee18424bf68dcf283fd41c5ed61cb411faaceabec11a541",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-2af7d08c90b5444984df9dc77434ccf4",
+        "checked_snapshot_hash": "d13231de4ac6680d7157a7796ce36babcc6c3d32bcd2283b3efaffeb57a7aa1a",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": true,
+        "issues": [
+          {
+            "code": "DIMENSION_FACT_MISMATCH",
+            "relation": "regions",
+            "business_id": "region_northwest",
+            "order_id": null,
+            "sources": [
+              {
+                "relation": "regions",
+                "position": 1,
+                "source_row_id": "synthetic:regions:1"
+              }
+            ]
+          }
+        ]
+      },
+      "raw_sources": {
+        "synthetic:regions:1": {
+          "label": "西北",
+          "domain_id": "domain_m02_a",
+          "region_id": "region_northwest",
+          "snapshot_id": "g1-04-r0-test-2af7d08c90b5444984df9dc77434ccf4",
+          "source_row_id": "synthetic:regions:1"
+        }
+      },
+      "quality_sql_sha256": "7ff5d63f5be6cedce2308b2fd6e83cbfb7bbc3cf92429894df62d02a81dcb160",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "blocked_by_quality",
+      "reasons": [
+        "原始维度与规范化目录不一致"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0
+    },
+    {
+      "id": "Q18",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "fixture_sha256": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "bcb852433fe22125e995f3b014008d41c35b60f3c31be791a1d721a6588352b3",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-ee1307b37a8d4f5cb69ab77e608630b5",
+        "checked_snapshot_hash": "3412746e8089674628c9be0eccd8b177560be0dd8f427e2feddf3ea85511afa0",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": true,
+        "issues": [
+          {
+            "code": "DIMENSION_FACT_MISMATCH",
+            "relation": "channels",
+            "business_id": "channel_web",
+            "order_id": null,
+            "sources": [
+              {
+                "relation": "channels",
+                "position": 1,
+                "source_row_id": "synthetic:channels:1"
+              }
+            ]
+          }
+        ]
+      },
+      "raw_sources": {
+        "synthetic:channels:1": {
+          "label": "网页",
+          "domain_id": "domain_m02_a",
+          "channel_id": "channel_web",
+          "snapshot_id": "g1-04-r0-test-ee1307b37a8d4f5cb69ab77e608630b5",
+          "source_row_id": "synthetic:channels:1"
+        }
+      },
+      "quality_sql_sha256": "919c14014b72f44ccbf4add71320dd1413ecbea948e4009374a3a449e1953fc5",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "blocked_by_quality",
+      "reasons": [
+        "原始维度与规范化目录不一致"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0
+    },
+    {
+      "id": "Q19",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "fixture_sha256": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "74135f191b45857c2e4f153a445df0e2706ba3736f97aefc3c1c6bcc1320fe48",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-b4c83c0904ad4958822aea7bffbd5542",
+        "checked_snapshot_hash": "823fde1e5e6625e34e4c9fcb1b883ff84a90e2ac89dd5680011c5b2e64b91467",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": false,
+        "issues": []
+      },
+      "raw_sources": {},
+      "quality_sql_sha256": "1decfeabe0cd20396044abd7a525bc0b5879b7631919004f710f56537d53b20a",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "insufficient_evidence",
+      "reasons": [
+        "缺少完整质量证据"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0,
+      "watermarks": [
+        "2026-09-15T00:00:00.000000Z",
+        "2026-09-23T00:00:00.000000Z",
+        "2026-09-23T00:00:00.000000Z"
+      ]
+    },
+    {
+      "id": "Q20",
+      "fixture": "tests/fixtures/order_boundaries/07_same_label_distinct_category_ids.json",
+      "fixture_sha256": "e03a1c005e6f99f5e497e452bb3de5e75aa2096f83106f730a45ebcbbec737ac",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "52b6a18f82544f37132892fd10417fd2af2f776adb687983214271aae7af448c",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-95828b2e841e44c0beb77bb1cdadc139",
+        "checked_snapshot_hash": "a5bfeabd4987c17f267de5f9d7a9061c7161b934e44df9a53337ce8ad8cf2b73",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": false,
+        "issues": []
+      },
+      "raw_sources": {},
+      "quality_sql_sha256": "0b0b0ed28cbd53e936bcf0560ba06402578c073b4d634d12e012bd9a74048645",
+      "aggregate_templates": [],
+      "aggregate_sql_sha256": [],
+      "outcome": "insufficient_evidence",
+      "reasons": [
+        "缺少完整质量证据"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0,
+      "watermarks": [
+        "2026-09-15T00:00:00.000000Z",
+        "2026-09-23T00:00:00.000000Z",
+        "2026-09-23T00:00:00.000000Z"
+      ]
+    },
+    {
+      "id": "Q21",
+      "fixture": "tests/fixtures/order_boundaries/01_maturity_watermark.json",
+      "fixture_sha256": "115afb0b7d40387dc0ef39e22af64af7ede26854d7b923e5ca33ba921d9fadba",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "edc7eae2e48cbe5a5bbee4487ef559e1b4f996d18333011b7d01cd14407d58b7",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-ffe242fb63dc41149d97fe0a9cc69b0d",
+        "checked_snapshot_hash": "507304cf612be58fd73ae46eb52d932501ad903b182cf1b15b87aff4122cc726",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": true,
+        "issues": []
+      },
+      "raw_sources": {},
+      "quality_sql_sha256": "eeb86176a3f5b5094db49e921cb513e5e81b5ed54ecd38d0fc6cc2cfca6f4c1f",
+      "aggregate_templates": [
+        "cohort_totals"
+      ],
+      "aggregate_sql_sha256": [
+        "cb72e6dce4060bae8ca4e4a8b413da00b0cfd77297b26377efba376dea2b3db9"
+      ],
+      "outcome": "insufficient_evidence",
+      "reasons": [
+        "退款水位不足"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0,
+      "watermarks": [
+        "2026-09-15T00:00:00.000000Z",
+        "2026-09-14T23:59:59.999999Z",
+        "2026-09-15T00:00:00.000000Z"
+      ]
+    },
+    {
+      "id": "Q22",
+      "fixture": "tests/fixtures/order_boundaries/01_maturity_watermark.json",
+      "fixture_sha256": "115afb0b7d40387dc0ef39e22af64af7ede26854d7b923e5ca33ba921d9fadba",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "3b4d396f7e1ab98dd5d8af3644e6af167b52db60eceeb8c30da1c0b6a477b611",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-bd6089638e6d45248e7b1d8173a86f57",
+        "checked_snapshot_hash": "150a220d4bf9ada8f5e30519d53a500ba11c477a68197d0d689d6a91b96b1ff8",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": true,
+        "issues": []
+      },
+      "raw_sources": {},
+      "quality_sql_sha256": "64bca252274c5192f4df2647dc8345199e47f5e9b5f0feb67f29ba56e8fed4a1",
+      "aggregate_templates": [
+        "cohort_totals"
+      ],
+      "aggregate_sql_sha256": [
+        "8a8ea3dff8c4e8d4ec7cd509f3a344864f4716d8087d990241257691a44eee49"
+      ],
+      "outcome": "insufficient_evidence",
+      "reasons": [
+        "观察期未成熟",
+        "退款水位不足"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0,
+      "watermarks": [
+        "2026-09-15T00:00:00.000000Z",
+        "2026-09-14T23:59:59.999999Z",
+        "2026-09-14T23:59:59.999999Z"
+      ]
+    },
+    {
+      "id": "Q23",
+      "fixture": "tests/fixtures/order_boundaries/01_maturity_watermark.json",
+      "fixture_sha256": "115afb0b7d40387dc0ef39e22af64af7ede26854d7b923e5ca33ba921d9fadba",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "b548fae99c7e340be40e46dcf5429b874aa0416a5e19d5114ba41082e1cb5ae1",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-3300f1d46e8346f3a7769ecb52379670",
+        "checked_snapshot_hash": "96d8bd5f52575930f1042c7feff11f60859614571590ee7debcc1858b5d69470",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": true,
+        "issues": []
+      },
+      "raw_sources": {},
+      "quality_sql_sha256": "bfc98a8821d52c97f62471f9a158437650886d3ff6e46f8a62343db0e0e1fe2d",
+      "aggregate_templates": [
+        "cohort_totals"
+      ],
+      "aggregate_sql_sha256": [
+        "af8b3c0495ff41398e4deca2baf4226eff04beb8717a6a0eca2700fe1a058a23"
+      ],
+      "outcome": "insufficient_evidence",
+      "reasons": [
+        "支付水位不足"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0,
+      "watermarks": [
+        "2026-09-14T23:59:59.999999Z",
+        "2026-09-15T00:00:00.000000Z",
+        "2026-09-15T00:00:00.000000Z"
+      ]
+    },
+    {
+      "id": "Q24",
+      "fixture": "tests/fixtures/order_boundaries/04_zero_denominator_window.json",
+      "fixture_sha256": "5d2da96ec1dded382eb454fe68ee24f6bedaffeffbd45887e3526072a7d924c2",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "8a1bf9636905044b23393710df5fb41ce73621c0e43846fc41655fad9264293b",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-b94853864b7d44faaa2b23d7cc8c5ac7",
+        "checked_snapshot_hash": "fdb0bcaab176ae3769c804ace18a1663d957e743b19b6bb1fdfc5a7c7b1706c0",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": true,
+        "issues": []
+      },
+      "raw_sources": {},
+      "quality_sql_sha256": "3e966cb6c0e93e9df9bc897b2a9c005dcff040e217f2f614dcc4197c9786a650",
+      "aggregate_templates": [
+        "cohort_totals"
+      ],
+      "aggregate_sql_sha256": [
+        "d249bc8297fec7f9048f6f981a34c589a58aa1ffb7d3994c6ed29fc9cea9df83"
+      ],
+      "outcome": "insufficient_evidence",
+      "reasons": [
+        "支付窗口无有效样本"
+      ],
+      "comparison_returned": false,
+      "groups_returned": 0,
+      "watermarks": [
+        "2026-09-15T00:00:00.000000Z",
+        "2026-09-23T00:00:00.000000Z",
+        "2026-09-23T00:00:00.000000Z"
+      ]
+    },
+    {
+      "id": "C01",
+      "fixture": "tests/fixtures/order_boundaries/09_unknown_category_preserved.json",
+      "fixture_sha256": "d9677959c20e91b6965e984035742a6524592896fbf9ce40728192a43bd8439e",
+      "role": "dax_runtime_a",
+      "quality": {
+        "scope_hash": "b639c4ea814ea73a1e59ba41b75359aa0e08ecb85cbc44b83751502281b20e71",
+        "domain_id": "domain_m02_a",
+        "snapshot_id": "g1-04-r0-test-6e191d93335741b1b36d192360b75dd6",
+        "checked_snapshot_hash": "da93b565004f66db83b46b4dfed80b3fda29093eac1085bc6e7cff5e710bcb50",
+        "rule_version": "r0-test-rules",
+        "profile_version": "dd02-r0-v2",
+        "complete": true,
+        "issues": []
+      },
+      "raw_sources": {},
+      "quality_sql_sha256": "3523ff1427a086fdbaaa917a2693f2b619a1b422dea771c659760359d910663a",
+      "aggregate_templates": [
+        "cohort_totals",
+        "cohort_by_dimension"
+      ],
+      "aggregate_sql_sha256": [
+        "b3f74ffadc0f9bd3d076bf6b5108468bbad77d94245134dc9740eeffc1370e7c",
+        "0ae2548f1469bb18d80d3fcca3feda25da7710ad7ab637524b7217b09835a195"
+      ],
+      "outcome": "ready",
+      "reasons": [],
+      "comparison_returned": true,
+      "groups_returned": 4,
+      "unknown_N_U": [
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          1,
+          2,
+          2
+        ]
+      ]
+    }
+  ]
+}

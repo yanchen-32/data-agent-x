@@ -1,0 +1,26 @@
+id,fixture,control,source,gate,rule_or_reason,publication,recovery
+Q01,A3-03,original,d-row-1|d-row-2,blocked_by_quality,DUPLICATE_ORDER_KEY,禁止,核实 D-B 唯一订单
+Q02,A3-10,original,r10-row-c2,blocked_by_quality,MISSING_PRODUCT_JOIN,禁止,补齐 J10-C2 同域同快照产品
+Q03,A3-07,duplicate_product,synthetic:products:1|duplicate-product,blocked_by_quality,DUPLICATE_DIMENSION_KEY|DIMENSION_FACT_MISMATCH,禁止,修复 product_a 一对多关联并校验订单数
+Q04,A3-07,foreign_refund,r07-refund-a-c1,blocked_by_quality,SCOPE_MISMATCH,禁止,隔离 B 域退款并核实 A 域同名订单归属
+Q05,M04-01,original,r07-refund-a-c1|m04-01-refund-a-c1-duplicate,blocked_by_quality,DUPLICATE_REFUND_KEY,禁止,核实 SR-A-C1 唯一事件
+Q06,M04-02,original,r07-refund-a-c1,blocked_by_quality,ORPHAN_REFUND,禁止,核实 S-M04-MISSING 与退款归属
+Q07,M04-03,original,r07-refund-a-c1|r07-row-a-c1,blocked_by_quality,REFUND_BEFORE_PAYMENT,禁止,核实两时刻并恢复支付在先
+Q08,A3-07,no_paid_at,r07-row-a-c1,blocked_by_quality,INVALID_PAID_AT,禁止并说明证据不足,补齐有效支付时刻并重算成熟期
+Q09,A3-07,no_refund_at,r07-refund-a-c1,blocked_by_quality,INVALID_REFUND_AT,禁止并说明证据不足,补齐退款时刻并复核观察窗
+Q10,A3-07,bad_refund_at,r07-refund-a-c1,blocked_by_quality,INVALID_REFUND_AT,禁止,修正不存在的日期
+Q11,A3-07,foreign_snapshot,r07-refund-a-c1,blocked_by_quality,SCOPE_MISMATCH,禁止,剔除异快照关联并重新核验来源
+Q12,A3-07,no_status,r07-refund-a-c1,blocked_by_quality,MISSING_REFUND_STATUS,禁止,查证退款状态
+Q13,A3-07,no_key,r07-refund-a-c1,blocked_by_quality,MISSING_BUSINESS_KEY,禁止,恢复唯一事件键
+Q14,A3-07,bad_flag,r07-row-a-c1,blocked_by_quality,INVALID_PAYMENT_FLAG,禁止,恢复布尔支付标记
+Q15,A3-07,drift_products,synthetic:products:1,blocked_by_quality,DIMENSION_FACT_MISMATCH,禁止,复核产品类别映射
+Q16,A3-07,drift_categories,synthetic:categories:1,blocked_by_quality,DIMENSION_FACT_MISMATCH,禁止,核对类别目录
+Q17,A3-07,drift_regions,synthetic:regions:1,blocked_by_quality,DIMENSION_FACT_MISMATCH,禁止,核对地区目录
+Q18,A3-07,drift_channels,synthetic:channels:1,blocked_by_quality,DIMENSION_FACT_MISMATCH,禁止,核对渠道目录
+Q19,A3-07,missing_raw,refunds,insufficient_evidence,缺少完整质量证据,禁止,补齐原始退款并逐行核验
+Q20,A3-07,normalized_status,r07-refund-a-c1,insufficient_evidence,缺少完整质量证据,禁止,修复规范化退款状态与原始事实差异
+Q21,A3-01,original,refunds_through,insufficient_evidence,退款水位不足,禁止,退款水位覆盖最晚支付加七天
+Q22,A3-01,A3-01-IMMATURE,as_of|refunds_through,insufficient_evidence,观察期未成熟|退款水位不足,禁止,观察截止与退款水位均覆盖最晚成熟点
+Q23,A3-01,short_payments,payments_through,insufficient_evidence,支付水位不足,禁止,支付水位覆盖当前窗末
+Q24,A3-04,original,baseline,insufficient_evidence,支付窗口无有效样本,禁止,取得有效基期样本或另立经确认的新范围
+C01,A3-09,original,__unknown__,ready,保留未知组,允许并披露规模,无需修复且保留未知组参与守恒

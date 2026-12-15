@@ -46,7 +46,7 @@ def install_control(admin):
     installed = []
 
     def install(path, *, side="a", variant=None, normalized=None, drop_raw_relation=None, context_changes=None,
-                raw_change=None, input_change=None, snapshot_id=None, catalog_rule_version="r0-test-rules"):
+                raw_change=None, input_change=None, payload_change=None, snapshot_id=None, catalog_rule_version="r0-test-rules"):
         fixture_bytes = path.read_bytes()
         fixture = json.loads(fixture_bytes)
         data = fixture["input"]
@@ -83,6 +83,8 @@ def install_control(admin):
             return {name: relations.get(name, []) for name in TABLE_COLUMNS}
 
         raw = relabel(data)
+        if payload_change is not None:
+            payload_change(raw)  # 域与快照重标后注入错配，仍纳入输入指纹。
         context = data["context"]
         fingerprint = sha256(canonical_json(data)).hexdigest()
         scope_key = (domain_id, snapshot_id)
