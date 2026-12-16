@@ -149,3 +149,9 @@ M02 回归使用两域冻结输入构造独立授权上下文。替身执行器�
 固定总体与分组 SQL 在聚合和排序后应用 `LIMIT 1001`，执行器最多读取 1001 行并至多保留 1000 行。1000 行为完整结果。读到第 1001 行时设置 `truncated=true`，只记录探针和留存行数，调查返回 `insufficient_evidence`，比较及正式组行均不发布。上限以上的精确总行数不在探针中计算。[限额 SQL](../src/dataagentx/sql_templates.py)
 
 受控调查的 `query_evidence` 逐条记录已完成的聚合 SQL，包括 Scope 和快照、水位、模板及指标版本、同事务 DQ 绑定、驱动实际执行文的 SHA-256、绑定参数名及规范摘要、PostgreSQL 列名和类型 OID、探针行数和执行耗时。记录只保留 SQL 与参数的摘要。聚合前 DQ 阻断时集合为空。完成总体探针后若成熟期或水位不满足，保留总体执行证据并沿用证据不足状态。任务、调用和证据 ID 由后续持久化层分配。[执行证据](../src/dataagentx/query_evidence.py) · [字段映射与验收记录](../reference/regression_checks/G1_04d_query_evidence.txt)
+
+### 单维度退款率贡献分解
+
+[decompose_rate_change](../src/dataagentx/contribution.py) 接收服务端从 `investigate_dimension()` 或 `investigate_category()` 得到的完整 `CohortInvestigation`。入口复核可比性、质量检查、总体和分组查询证据、窗口计数及变化值。分组按维度内的组 ID 配对，保留未知组。用 `Fraction` 对共享组计算组内和结构贡献，单窗组仅计算新增或退出贡献。不可用输入抛出 `ValueError`。
+
+不可变的 `RateDecomposition` 记录方法版本、原始双查询证据、组窗计数与权重、贡献和总体比例差。每次只解释一个维度，精确残差必须为零。该入口依赖受控调用方提供原始查询对象，不能从数字重建授权。运行时 `analysis.run` 的证据 ID 解析和持久化仍待集成。
