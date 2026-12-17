@@ -58,18 +58,32 @@ class CohortInvestigation:
 def _checked_dimension_rows(
     groups: tuple[DimensionTotal, ...], totals: tuple[CohortTotal, CohortTotal],
 ) -> None:
-    keys = {(row.window_index, row.group_id) for row in groups}
-    if len(keys) != len(groups) or any(
-        row.window_index not in (0, 1) or not row.group_id
-        or row.paid_orders <= 0 or not 0 <= row.refunded_orders <= row.paid_orders for row in groups
-    ):
-        raise ValueError("维度结果的窗口、分组身份或计数无效")
+    keys = set()
+    for row in groups:
+        if type(row.window_index) is not int or row.window_index not in (0, 1):
+            raise ValueError("分组 window_index 必须为 0 或 1")
+        if not isinstance(row.group_id, str) or not row.group_id.strip() or len(row.group_id) > 256:
+            raise ValueError("分组 group_id 必须为 1 到 256 字符的非空标识")
+        if row.group_label is not None and (not isinstance(row.group_label, str) or not 1 <= len(row.group_label) <= 256):
+            raise ValueError("分组 group_label 必须为空值或 1 到 256 字符的字符串")
+        key = (row.window_index, row.group_id)
+        if key in keys:
+            raise ValueError(f"窗口 {row.window_index} 重复分组键 group_id")
+        keys.add(key)
+        _check_counts(row, "分组")
     for total in totals:
         window_groups = [row for row in groups if row.window_index == total.window_index]
-        if (sum(row.paid_orders for row in window_groups), sum(row.refunded_orders for row in window_groups)) != (
-            total.paid_orders, total.refunded_orders,
-        ):
-            raise ValueError("分组计数与同口径总体计数不守恒")
+        if sum(row.paid_orders for row in window_groups) != total.paid_orders:
+            raise ValueError(f"窗口 {total.window_index} 分组 N 与总体不守恒")
+        if sum(row.refunded_orders for row in window_groups) != total.refunded_orders:
+            raise ValueError(f"窗口 {total.window_index} 分组 U 与总体不守恒")
+
+
+def _check_counts(row: CohortTotal, kind: str) -> None:
+    if type(row.paid_orders) is not int or row.paid_orders <= 0:
+        raise ValueError(f"窗口 {row.window_index} {kind} N 必须为正整数")
+    if type(row.refunded_orders) is not int or not 0 <= row.refunded_orders <= row.paid_orders:
+        raise ValueError(f"窗口 {row.window_index} {kind} U 必须为 0 到 N 的整数")
 
 
 def investigate_totals(

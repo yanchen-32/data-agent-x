@@ -27,19 +27,19 @@ def investigation():
     groups = tuple(CategoryTotal(r["window_index"], r["paid_orders"], r["refunded_orders"],
                                  r["group_id"], r["group_label"])
                    for r in data["aggregate_rows"] if r["dimension_id"])
-    quality = QualitySummary("scope", "a", "snapshot", "hash", "rules", "dd02-r0-v2", True, ())
+    quality = QualitySummary("d" * 64, "a", "snapshot", "e" * 64, "rules", "dd02-r0-v2", True, ())
     total = QueryEvidence(
-        domain_id="a", scope_hash="scope", scope_version=1, snapshot_id="snapshot", snapshot_hash="hash",
+        domain_id="a", scope_hash="d" * 64, scope_version=1, snapshot_id="snapshot", snapshot_hash="e" * 64,
         snapshot_rule_version="rules", payments_through="pay", refunds_through="refund",
         metric_id=REFUND_RATE_METRIC, metric_version="v1", template_id="cohort_totals", template_version="v1",
-        dimension=None, quality_profile_version=quality.profile_version, quality_checked_snapshot_hash="hash",
+        dimension=None, quality_profile_version=quality.profile_version, quality_checked_snapshot_hash="e" * 64,
         executed_sql_hash="a" * 64, parameter_names=(), parameters_sha256="b" * 64, columns=(),
         probed_row_count=2, row_count=2, elapsed_ms=1,
     )
     grouped = replace(total, template_id="cohort_by_dimension", dimension="category",
                       probed_row_count=4, row_count=4, executed_sql_hash="c" * 64)
     comparison = CohortComparison(CohortTotal(0, 4, 2), CohortTotal(1, 4, 4), Fraction(1, 2), Fraction(1))
-    return CohortInvestigation("scope", "ready", (), quality, CohortReadiness(True, True, True, ()),
+    return CohortInvestigation("d" * 64, "ready", (), quality, CohortReadiness(True, True, True, ()),
                                comparison, groups, query_evidence=(total, grouped))
 
 
