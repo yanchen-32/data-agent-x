@@ -1,0 +1,2419 @@
+{
+  "split": "development",
+  "formal": false,
+  "matrix_sha256": "de70d29cfdb7c51283db7236b66f8a1b70c38693d65905da592f05654c986673",
+  "cases": [
+    {
+      "case_id": "T05-01",
+      "input_sha256": "96865c9a59c94b8e2cbee9bc67de2f3414037c868dbb79317a1242d50304645a",
+      "expected": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 8,
+            "U": 3,
+            "rate": "3/8"
+          },
+          "current": {
+            "N": 8,
+            "U": 5,
+            "rate": "5/8"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 1,
+                "weight": "1/2",
+                "rate": "1/4",
+                "weighted_rate": "1/8"
+              },
+              "current": {
+                "N": 4,
+                "U": 3,
+                "weight": "1/2",
+                "rate": "3/4",
+                "weighted_rate": "3/8"
+              }
+            },
+            "contributions": {
+              "within": "1/4",
+              "structure": "0"
+            },
+            "net_contribution": "1/4"
+          },
+          "b": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "1/2",
+                "weighted_rate": "1/4"
+              },
+              "current": {
+                "N": 4,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "1/2",
+                "weighted_rate": "1/4"
+              }
+            },
+            "contributions": {
+              "within": "0",
+              "structure": "0"
+            },
+            "net_contribution": "0"
+          }
+        },
+        "absolute_change_ratio": "1/4",
+        "relative_change": "2/3",
+        "contribution_sum": "1/4",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-02",
+      "input_sha256": "a5999f4ba3a9ec3738367c5ea98cb052ff9c7ce45c4f2d3f3dc30cf7abbf1211",
+      "expected": {
+        "dimension": "region",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 5,
+            "U": 4,
+            "rate": "4/5"
+          },
+          "current": {
+            "N": 10,
+            "U": 3,
+            "rate": "3/10"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 2,
+                "weight": "2/5",
+                "rate": "1",
+                "weighted_rate": "2/5"
+              },
+              "current": {
+                "N": 4,
+                "U": 1,
+                "weight": "2/5",
+                "rate": "1/4",
+                "weighted_rate": "1/10"
+              }
+            },
+            "contributions": {
+              "within": "-3/10",
+              "structure": "0"
+            },
+            "net_contribution": "-3/10"
+          },
+          "b": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 2,
+                "weight": "3/5",
+                "rate": "2/3",
+                "weighted_rate": "2/5"
+              },
+              "current": {
+                "N": 6,
+                "U": 2,
+                "weight": "3/5",
+                "rate": "1/3",
+                "weighted_rate": "1/5"
+              }
+            },
+            "contributions": {
+              "within": "-1/5",
+              "structure": "0"
+            },
+            "net_contribution": "-1/5"
+          }
+        },
+        "absolute_change_ratio": "-1/2",
+        "relative_change": "-5/8",
+        "contribution_sum": "-1/2",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-03",
+      "input_sha256": "a1a1e442b737241e0763230352b92d22cef2b52dddd6ada7059972916db23a7f",
+      "expected": {
+        "dimension": "channel",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 10,
+            "U": 5,
+            "rate": "1/2"
+          },
+          "current": {
+            "N": 10,
+            "U": 4,
+            "rate": "2/5"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 0,
+                "weight": "1/5",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "1/5",
+                "rate": "1/2",
+                "weighted_rate": "1/10"
+              }
+            },
+            "contributions": {
+              "within": "1/10",
+              "structure": "0"
+            },
+            "net_contribution": "1/10"
+          },
+          "b": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 3,
+                "weight": "3/10",
+                "rate": "1",
+                "weighted_rate": "3/10"
+              },
+              "current": {
+                "N": 3,
+                "U": 1,
+                "weight": "3/10",
+                "rate": "1/3",
+                "weighted_rate": "1/10"
+              }
+            },
+            "contributions": {
+              "within": "-1/5",
+              "structure": "0"
+            },
+            "net_contribution": "-1/5"
+          },
+          "c": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 5,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "2/5",
+                "weighted_rate": "1/5"
+              },
+              "current": {
+                "N": 5,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "2/5",
+                "weighted_rate": "1/5"
+              }
+            },
+            "contributions": {
+              "within": "0",
+              "structure": "0"
+            },
+            "net_contribution": "0"
+          }
+        },
+        "absolute_change_ratio": "-1/10",
+        "relative_change": "-1/5",
+        "contribution_sum": "-1/10",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-04",
+      "input_sha256": "bf9b43154c5d9725f3079d10de77815e7c68ae25c51e82bae93edec4b11f8e8b",
+      "expected": {
+        "dimension": "region",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 7,
+            "U": 5,
+            "rate": "5/7"
+          },
+          "current": {
+            "N": 7,
+            "U": 1,
+            "rate": "1/7"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 5,
+                "U": 5,
+                "weight": "5/7",
+                "rate": "1",
+                "weighted_rate": "5/7"
+              },
+              "current": {
+                "N": 1,
+                "U": 1,
+                "weight": "1/7",
+                "rate": "1",
+                "weighted_rate": "1/7"
+              }
+            },
+            "contributions": {
+              "within": "0",
+              "structure": "-4/7"
+            },
+            "net_contribution": "-4/7"
+          },
+          "b": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 0,
+                "weight": "2/7",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 6,
+                "U": 0,
+                "weight": "6/7",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "contributions": {
+              "within": "0",
+              "structure": "0"
+            },
+            "net_contribution": "0"
+          }
+        },
+        "absolute_change_ratio": "-4/7",
+        "relative_change": "-4/5",
+        "contribution_sum": "-4/7",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-05",
+      "input_sha256": "aae210097e6cac57831a9151f0e7f3d71d6116497283396c09a6f2788e18fa66",
+      "expected": {
+        "dimension": "channel",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 9,
+            "U": 5,
+            "rate": "5/9"
+          },
+          "current": {
+            "N": 12,
+            "U": 7,
+            "rate": "7/12"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 1,
+                "weight": "1/3",
+                "rate": "1/3",
+                "weighted_rate": "1/9"
+              },
+              "current": {
+                "N": 6,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "1/3",
+                "weighted_rate": "1/6"
+              }
+            },
+            "contributions": {
+              "within": "0",
+              "structure": "1/18"
+            },
+            "net_contribution": "1/18"
+          },
+          "b": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 2,
+                "weight": "4/9",
+                "rate": "1/2",
+                "weighted_rate": "2/9"
+              },
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "1/6",
+                "rate": "1/2",
+                "weighted_rate": "1/12"
+              }
+            },
+            "contributions": {
+              "within": "0",
+              "structure": "-5/36"
+            },
+            "net_contribution": "-5/36"
+          },
+          "c": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 2,
+                "weight": "2/9",
+                "rate": "1",
+                "weighted_rate": "2/9"
+              },
+              "current": {
+                "N": 4,
+                "U": 4,
+                "weight": "1/3",
+                "rate": "1",
+                "weighted_rate": "1/3"
+              }
+            },
+            "contributions": {
+              "within": "0",
+              "structure": "1/9"
+            },
+            "net_contribution": "1/9"
+          }
+        },
+        "absolute_change_ratio": "1/36",
+        "relative_change": "1/20",
+        "contribution_sum": "1/36",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-06",
+      "input_sha256": "2252fece4e5d184b88471b3e39adc5bde23aac77d30ecc3ff3a88c6f159ba1cd",
+      "expected": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 8,
+            "U": 4,
+            "rate": "1/2"
+          },
+          "current": {
+            "N": 8,
+            "U": 4,
+            "rate": "1/2"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 1,
+                "weight": "1/4",
+                "rate": "1/2",
+                "weighted_rate": "1/8"
+              },
+              "current": {
+                "N": 6,
+                "U": 3,
+                "weight": "3/4",
+                "rate": "1/2",
+                "weighted_rate": "3/8"
+              }
+            },
+            "contributions": {
+              "within": "0",
+              "structure": "1/4"
+            },
+            "net_contribution": "1/4"
+          },
+          "b": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 6,
+                "U": 3,
+                "weight": "3/4",
+                "rate": "1/2",
+                "weighted_rate": "3/8"
+              },
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "1/4",
+                "rate": "1/2",
+                "weighted_rate": "1/8"
+              }
+            },
+            "contributions": {
+              "within": "0",
+              "structure": "-1/4"
+            },
+            "net_contribution": "-1/4"
+          }
+        },
+        "absolute_change_ratio": "0",
+        "relative_change": "0",
+        "contribution_sum": "0",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-07",
+      "input_sha256": "0c8be3499233b73d1461b46a990912b3fd7a584c2479504f685fca200801de94",
+      "expected": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 10,
+            "U": 6,
+            "rate": "3/5"
+          },
+          "current": {
+            "N": 10,
+            "U": 3,
+            "rate": "3/10"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 0,
+                "weight": "1/5",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 8,
+                "U": 1,
+                "weight": "4/5",
+                "rate": "1/8",
+                "weighted_rate": "1/10"
+              }
+            },
+            "contributions": {
+              "within": "1/16",
+              "structure": "3/80"
+            },
+            "net_contribution": "1/10"
+          },
+          "b": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 8,
+                "U": 6,
+                "weight": "4/5",
+                "rate": "3/4",
+                "weighted_rate": "3/5"
+              },
+              "current": {
+                "N": 2,
+                "U": 2,
+                "weight": "1/5",
+                "rate": "1",
+                "weighted_rate": "1/5"
+              }
+            },
+            "contributions": {
+              "within": "1/8",
+              "structure": "-21/40"
+            },
+            "net_contribution": "-2/5"
+          }
+        },
+        "absolute_change_ratio": "-3/10",
+        "relative_change": "-1/2",
+        "contribution_sum": "-3/10",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-08",
+      "input_sha256": "231aad0d14067fb6e9acc8d39f44a8842596595cc869baa812c14af2c2bc2586",
+      "expected": {
+        "dimension": "region",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 10,
+            "U": 3,
+            "rate": "3/10"
+          },
+          "current": {
+            "N": 10,
+            "U": 7,
+            "rate": "7/10"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 1,
+                "U": 1,
+                "weight": "1/10",
+                "rate": "1",
+                "weighted_rate": "1/10"
+              },
+              "current": {
+                "N": 8,
+                "U": 7,
+                "weight": "4/5",
+                "rate": "7/8",
+                "weighted_rate": "7/10"
+              }
+            },
+            "contributions": {
+              "within": "-9/160",
+              "structure": "21/32"
+            },
+            "net_contribution": "3/5"
+          },
+          "b": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 9,
+                "U": 2,
+                "weight": "9/10",
+                "rate": "2/9",
+                "weighted_rate": "1/5"
+              },
+              "current": {
+                "N": 2,
+                "U": 0,
+                "weight": "1/5",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "contributions": {
+              "within": "-11/90",
+              "structure": "-7/90"
+            },
+            "net_contribution": "-1/5"
+          }
+        },
+        "absolute_change_ratio": "2/5",
+        "relative_change": "4/3",
+        "contribution_sum": "2/5",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-09",
+      "input_sha256": "7fecf78e9f7188bcfb68b8dfddac8a03702781bcf4b02aaff37fd860313d7595",
+      "expected": {
+        "dimension": "channel",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 10,
+            "U": 5,
+            "rate": "1/2"
+          },
+          "current": {
+            "N": 13,
+            "U": 5,
+            "rate": "5/13"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 1,
+                "weight": "1/5",
+                "rate": "1/2",
+                "weighted_rate": "1/10"
+              },
+              "current": {
+                "N": 4,
+                "U": 3,
+                "weight": "4/13",
+                "rate": "3/4",
+                "weighted_rate": "3/13"
+              }
+            },
+            "contributions": {
+              "within": "33/520",
+              "structure": "7/104"
+            },
+            "net_contribution": "17/130"
+          },
+          "b": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 5,
+                "U": 4,
+                "weight": "1/2",
+                "rate": "4/5",
+                "weighted_rate": "2/5"
+              },
+              "current": {
+                "N": 3,
+                "U": 1,
+                "weight": "3/13",
+                "rate": "1/3",
+                "weighted_rate": "1/13"
+              }
+            },
+            "contributions": {
+              "within": "-133/780",
+              "structure": "-119/780"
+            },
+            "net_contribution": "-21/65"
+          },
+          "c": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 0,
+                "weight": "3/10",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 6,
+                "U": 1,
+                "weight": "6/13",
+                "rate": "1/6",
+                "weighted_rate": "1/13"
+              }
+            },
+            "contributions": {
+              "within": "33/520",
+              "structure": "7/520"
+            },
+            "net_contribution": "1/13"
+          }
+        },
+        "absolute_change_ratio": "-3/26",
+        "relative_change": "-3/13",
+        "contribution_sum": "-3/26",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-10",
+      "input_sha256": "a02c5dca50e37867699c4cd8fda3907c6925aac9a90ad1c8de678d488a7de890",
+      "expected": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 4,
+            "U": 1,
+            "rate": "1/4"
+          },
+          "current": {
+            "N": 6,
+            "U": 3,
+            "rate": "1/2"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 1,
+                "weight": "1",
+                "rate": "1/4",
+                "weighted_rate": "1/4"
+              },
+              "current": {
+                "N": 4,
+                "U": 1,
+                "weight": "2/3",
+                "rate": "1/4",
+                "weighted_rate": "1/6"
+              }
+            },
+            "contributions": {
+              "within": "0",
+              "structure": "-1/12"
+            },
+            "net_contribution": "-1/12"
+          },
+          "b": {
+            "lifecycle": "entry",
+            "windows": {
+              "current": {
+                "N": 2,
+                "U": 2,
+                "weight": "1/3",
+                "rate": "1",
+                "weighted_rate": "1/3"
+              }
+            },
+            "contributions": {
+              "entry": "1/3"
+            },
+            "net_contribution": "1/3"
+          }
+        },
+        "absolute_change_ratio": "1/4",
+        "relative_change": "1",
+        "contribution_sum": "1/4",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-11",
+      "input_sha256": "4cd5c6e8d18ef2ca1bb212d9e07c6ccdb9dda9544b5b3120b289411a1a890118",
+      "expected": {
+        "dimension": "channel",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 4,
+            "U": 3,
+            "rate": "3/4"
+          },
+          "current": {
+            "N": 9,
+            "U": 3,
+            "rate": "1/3"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 1,
+                "weight": "1/2",
+                "rate": "1/2",
+                "weighted_rate": "1/4"
+              },
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "2/9",
+                "rate": "1/2",
+                "weighted_rate": "1/9"
+              }
+            },
+            "contributions": {
+              "within": "0",
+              "structure": "-5/36"
+            },
+            "net_contribution": "-5/36"
+          },
+          "b": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "1",
+                "weighted_rate": "1/2"
+              },
+              "current": {
+                "N": 2,
+                "U": 2,
+                "weight": "2/9",
+                "rate": "1",
+                "weighted_rate": "2/9"
+              }
+            },
+            "contributions": {
+              "within": "0",
+              "structure": "-5/18"
+            },
+            "net_contribution": "-5/18"
+          },
+          "c": {
+            "lifecycle": "entry",
+            "windows": {
+              "current": {
+                "N": 5,
+                "U": 0,
+                "weight": "5/9",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "contributions": {
+              "entry": "0"
+            },
+            "net_contribution": "0"
+          }
+        },
+        "absolute_change_ratio": "-5/12",
+        "relative_change": "-5/9",
+        "contribution_sum": "-5/12",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-12",
+      "input_sha256": "26381cc75c86dca0a868727373bb1615f5f3ca6217ecf8de1aca51b19a90e223",
+      "expected": {
+        "dimension": "region",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 3,
+            "U": 2,
+            "rate": "2/3"
+          },
+          "current": {
+            "N": 6,
+            "U": 3,
+            "rate": "1/2"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 2,
+                "weight": "1",
+                "rate": "2/3",
+                "weighted_rate": "2/3"
+              },
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "1/3",
+                "rate": "1/2",
+                "weighted_rate": "1/6"
+              }
+            },
+            "contributions": {
+              "within": "-1/9",
+              "structure": "-7/18"
+            },
+            "net_contribution": "-1/2"
+          },
+          "b": {
+            "lifecycle": "entry",
+            "windows": {
+              "current": {
+                "N": 3,
+                "U": 1,
+                "weight": "1/2",
+                "rate": "1/3",
+                "weighted_rate": "1/6"
+              }
+            },
+            "contributions": {
+              "entry": "1/6"
+            },
+            "net_contribution": "1/6"
+          },
+          "c": {
+            "lifecycle": "entry",
+            "windows": {
+              "current": {
+                "N": 1,
+                "U": 1,
+                "weight": "1/6",
+                "rate": "1",
+                "weighted_rate": "1/6"
+              }
+            },
+            "contributions": {
+              "entry": "1/6"
+            },
+            "net_contribution": "1/6"
+          }
+        },
+        "absolute_change_ratio": "-1/6",
+        "relative_change": "-1/4",
+        "contribution_sum": "-1/6",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-13",
+      "input_sha256": "d44548a5a001463e9e6d1c7f0650021f1062e7b91e58a05f4db780471a599318",
+      "expected": {
+        "dimension": "channel",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 8,
+            "U": 3,
+            "rate": "3/8"
+          },
+          "current": {
+            "N": 6,
+            "U": 1,
+            "rate": "1/6"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 6,
+                "U": 1,
+                "weight": "3/4",
+                "rate": "1/6",
+                "weighted_rate": "1/8"
+              },
+              "current": {
+                "N": 6,
+                "U": 1,
+                "weight": "1",
+                "rate": "1/6",
+                "weighted_rate": "1/6"
+              }
+            },
+            "contributions": {
+              "within": "0",
+              "structure": "1/24"
+            },
+            "net_contribution": "1/24"
+          },
+          "b": {
+            "lifecycle": "exit",
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 2,
+                "weight": "1/4",
+                "rate": "1",
+                "weighted_rate": "1/4"
+              }
+            },
+            "contributions": {
+              "exit": "-1/4"
+            },
+            "net_contribution": "-1/4"
+          }
+        },
+        "absolute_change_ratio": "-5/24",
+        "relative_change": "-5/9",
+        "contribution_sum": "-5/24",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-14",
+      "input_sha256": "b8f05e50ae6a005e5ea48a8249368521fa82d4db1a023539221db907aac6ca7d",
+      "expected": {
+        "dimension": "region",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 6,
+            "U": 2,
+            "rate": "1/3"
+          },
+          "current": {
+            "N": 3,
+            "U": 2,
+            "rate": "2/3"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "exit",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 0,
+                "weight": "1/2",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "contributions": {
+              "exit": "0"
+            },
+            "net_contribution": "0"
+          },
+          "b": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 1,
+                "weight": "1/3",
+                "rate": "1/2",
+                "weighted_rate": "1/6"
+              },
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "2/3",
+                "rate": "1/2",
+                "weighted_rate": "1/3"
+              }
+            },
+            "contributions": {
+              "within": "0",
+              "structure": "1/6"
+            },
+            "net_contribution": "1/6"
+          },
+          "c": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 1,
+                "U": 1,
+                "weight": "1/6",
+                "rate": "1",
+                "weighted_rate": "1/6"
+              },
+              "current": {
+                "N": 1,
+                "U": 1,
+                "weight": "1/3",
+                "rate": "1",
+                "weighted_rate": "1/3"
+              }
+            },
+            "contributions": {
+              "within": "0",
+              "structure": "1/6"
+            },
+            "net_contribution": "1/6"
+          }
+        },
+        "absolute_change_ratio": "1/3",
+        "relative_change": "1",
+        "contribution_sum": "1/3",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-15",
+      "input_sha256": "3f709fb3743acb2a219b6d182c655a64c1625e8fd1381f566748ace81989a04b",
+      "expected": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 9,
+            "U": 5,
+            "rate": "5/9"
+          },
+          "current": {
+            "N": 5,
+            "U": 0,
+            "rate": "0"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 1,
+                "weight": "2/9",
+                "rate": "1/2",
+                "weighted_rate": "1/9"
+              },
+              "current": {
+                "N": 5,
+                "U": 0,
+                "weight": "1",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "contributions": {
+              "within": "-11/36",
+              "structure": "7/36"
+            },
+            "net_contribution": "-1/9"
+          },
+          "b": {
+            "lifecycle": "exit",
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 3,
+                "weight": "4/9",
+                "rate": "3/4",
+                "weighted_rate": "1/3"
+              }
+            },
+            "contributions": {
+              "exit": "-1/3"
+            },
+            "net_contribution": "-1/3"
+          },
+          "c": {
+            "lifecycle": "exit",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 1,
+                "weight": "1/3",
+                "rate": "1/3",
+                "weighted_rate": "1/9"
+              }
+            },
+            "contributions": {
+              "exit": "-1/9"
+            },
+            "net_contribution": "-1/9"
+          }
+        },
+        "absolute_change_ratio": "-5/9",
+        "relative_change": "-1",
+        "contribution_sum": "-5/9",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-16",
+      "input_sha256": "8e724343dea4883e69a7c37d1c1d82326eb2e050066a4222d7229dbadcbae02a",
+      "expected": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 5,
+            "U": 4,
+            "rate": "4/5"
+          },
+          "current": {
+            "N": 6,
+            "U": 2,
+            "rate": "1/3"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "exit",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 3,
+                "weight": "3/5",
+                "rate": "1",
+                "weighted_rate": "3/5"
+              }
+            },
+            "contributions": {
+              "exit": "-3/5"
+            },
+            "net_contribution": "-3/5"
+          },
+          "b": {
+            "lifecycle": "exit",
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 1,
+                "weight": "2/5",
+                "rate": "1/2",
+                "weighted_rate": "1/5"
+              }
+            },
+            "contributions": {
+              "exit": "-1/5"
+            },
+            "net_contribution": "-1/5"
+          },
+          "c": {
+            "lifecycle": "entry",
+            "windows": {
+              "current": {
+                "N": 2,
+                "U": 0,
+                "weight": "1/3",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "contributions": {
+              "entry": "0"
+            },
+            "net_contribution": "0"
+          },
+          "d": {
+            "lifecycle": "entry",
+            "windows": {
+              "current": {
+                "N": 4,
+                "U": 2,
+                "weight": "2/3",
+                "rate": "1/2",
+                "weighted_rate": "1/3"
+              }
+            },
+            "contributions": {
+              "entry": "1/3"
+            },
+            "net_contribution": "1/3"
+          }
+        },
+        "absolute_change_ratio": "-7/15",
+        "relative_change": "-7/12",
+        "contribution_sum": "-7/15",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-17",
+      "input_sha256": "598f22761e0e16bbd53a47dd10fd984bad2e2cd405fc28e680f5b9f0a70b6a0e",
+      "expected": {
+        "dimension": "channel",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 8,
+            "U": 4,
+            "rate": "1/2"
+          },
+          "current": {
+            "N": 7,
+            "U": 4,
+            "rate": "4/7"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 1,
+                "weight": "3/8",
+                "rate": "1/3",
+                "weighted_rate": "1/8"
+              },
+              "current": {
+                "N": 2,
+                "U": 2,
+                "weight": "2/7",
+                "rate": "1",
+                "weighted_rate": "2/7"
+              }
+            },
+            "contributions": {
+              "within": "37/168",
+              "structure": "-5/84"
+            },
+            "net_contribution": "9/56"
+          },
+          "b": {
+            "lifecycle": "exit",
+            "windows": {
+              "baseline": {
+                "N": 1,
+                "U": 0,
+                "weight": "1/8",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "contributions": {
+              "exit": "0"
+            },
+            "net_contribution": "0"
+          },
+          "c": {
+            "lifecycle": "exit",
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 3,
+                "weight": "1/2",
+                "rate": "3/4",
+                "weighted_rate": "3/8"
+              }
+            },
+            "contributions": {
+              "exit": "-3/8"
+            },
+            "net_contribution": "-3/8"
+          },
+          "d": {
+            "lifecycle": "entry",
+            "windows": {
+              "current": {
+                "N": 3,
+                "U": 2,
+                "weight": "3/7",
+                "rate": "2/3",
+                "weighted_rate": "2/7"
+              }
+            },
+            "contributions": {
+              "entry": "2/7"
+            },
+            "net_contribution": "2/7"
+          },
+          "e": {
+            "lifecycle": "entry",
+            "windows": {
+              "current": {
+                "N": 2,
+                "U": 0,
+                "weight": "2/7",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "contributions": {
+              "entry": "0"
+            },
+            "net_contribution": "0"
+          }
+        },
+        "absolute_change_ratio": "1/14",
+        "relative_change": "1/7",
+        "contribution_sum": "1/14",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-18",
+      "input_sha256": "fc35ea0ec7364c2a169cdd02352edd9e2bfa486e473fbe0f0c927620e57c0d11",
+      "expected": {
+        "dimension": "region",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 6,
+            "U": 3,
+            "rate": "1/2"
+          },
+          "current": {
+            "N": 5,
+            "U": 5,
+            "rate": "1"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "exit",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 1,
+                "weight": "1/2",
+                "rate": "1/3",
+                "weighted_rate": "1/6"
+              }
+            },
+            "contributions": {
+              "exit": "-1/6"
+            },
+            "net_contribution": "-1/6"
+          },
+          "b": {
+            "lifecycle": "exit",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "2/3",
+                "weighted_rate": "1/3"
+              }
+            },
+            "contributions": {
+              "exit": "-1/3"
+            },
+            "net_contribution": "-1/3"
+          },
+          "c": {
+            "lifecycle": "entry",
+            "windows": {
+              "current": {
+                "N": 5,
+                "U": 5,
+                "weight": "1",
+                "rate": "1",
+                "weighted_rate": "1"
+              }
+            },
+            "contributions": {
+              "entry": "1"
+            },
+            "net_contribution": "1"
+          }
+        },
+        "absolute_change_ratio": "1/2",
+        "relative_change": "1",
+        "contribution_sum": "1/2",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-19",
+      "input_sha256": "2ef093ea1f083865d753844f240338afe545530d5a35f63e64a0d403c353ce40",
+      "expected": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 5,
+            "U": 1,
+            "rate": "1/5"
+          },
+          "current": {
+            "N": 7,
+            "U": 3,
+            "rate": "3/7"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 1,
+                "weight": "3/5",
+                "rate": "1/3",
+                "weighted_rate": "1/5"
+              },
+              "current": {
+                "N": 3,
+                "U": 1,
+                "weight": "3/7",
+                "rate": "1/3",
+                "weighted_rate": "1/7"
+              }
+            },
+            "contributions": {
+              "within": "0",
+              "structure": "-2/35"
+            },
+            "net_contribution": "-2/35"
+          },
+          "b": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 0,
+                "weight": "2/5",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "2/7",
+                "rate": "1/2",
+                "weighted_rate": "1/7"
+              }
+            },
+            "contributions": {
+              "within": "6/35",
+              "structure": "-1/35"
+            },
+            "net_contribution": "1/7"
+          },
+          "__unknown__": {
+            "lifecycle": "entry",
+            "windows": {
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "2/7",
+                "rate": "1/2",
+                "weighted_rate": "1/7"
+              }
+            },
+            "contributions": {
+              "entry": "1/7"
+            },
+            "net_contribution": "1/7"
+          }
+        },
+        "absolute_change_ratio": "8/35",
+        "relative_change": "8/7",
+        "contribution_sum": "8/35",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-20",
+      "input_sha256": "0f0375ae2956727b1769346589dcfa82ee0991c2198e751801c7ddf133583e01",
+      "expected": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 5,
+            "U": 2,
+            "rate": "2/5"
+          },
+          "current": {
+            "N": 5,
+            "U": 2,
+            "rate": "2/5"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 0,
+                "weight": "2/5",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 5,
+                "U": 2,
+                "weight": "1",
+                "rate": "2/5",
+                "weighted_rate": "2/5"
+              }
+            },
+            "contributions": {
+              "within": "7/25",
+              "structure": "3/25"
+            },
+            "net_contribution": "2/5"
+          },
+          "__unknown__": {
+            "lifecycle": "exit",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 2,
+                "weight": "3/5",
+                "rate": "2/3",
+                "weighted_rate": "2/5"
+              }
+            },
+            "contributions": {
+              "exit": "-2/5"
+            },
+            "net_contribution": "-2/5"
+          }
+        },
+        "absolute_change_ratio": "0",
+        "relative_change": "0",
+        "contribution_sum": "0",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-21",
+      "input_sha256": "778b1a94f254084bbe37b9d983038eef993b973c83bdcd04ea806ce3ed40a047",
+      "expected": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 7,
+            "U": 3,
+            "rate": "3/7"
+          },
+          "current": {
+            "N": 7,
+            "U": 3,
+            "rate": "3/7"
+          }
+        },
+        "groups": {
+          "__unknown__": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 2,
+                "weight": "2/7",
+                "rate": "1",
+                "weighted_rate": "2/7"
+              },
+              "current": {
+                "N": 5,
+                "U": 2,
+                "weight": "5/7",
+                "rate": "2/5",
+                "weighted_rate": "2/7"
+              }
+            },
+            "contributions": {
+              "within": "-3/10",
+              "structure": "3/10"
+            },
+            "net_contribution": "0"
+          },
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 5,
+                "U": 1,
+                "weight": "5/7",
+                "rate": "1/5",
+                "weighted_rate": "1/7"
+              },
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "2/7",
+                "rate": "1/2",
+                "weighted_rate": "1/7"
+              }
+            },
+            "contributions": {
+              "within": "3/20",
+              "structure": "-3/20"
+            },
+            "net_contribution": "0"
+          }
+        },
+        "absolute_change_ratio": "0",
+        "relative_change": "0",
+        "contribution_sum": "0",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-22",
+      "input_sha256": "535f9c982ade0e471e1054cf9270b891fb8f3d12897c31b28ce92b57dfc935f8",
+      "expected": {
+        "dimension": "channel",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 6,
+            "U": 3,
+            "rate": "1/2"
+          },
+          "current": {
+            "N": 6,
+            "U": 3,
+            "rate": "1/2"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 0,
+                "weight": "1/2",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 3,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "2/3",
+                "weighted_rate": "1/3"
+              }
+            },
+            "contributions": {
+              "within": "1/3",
+              "structure": "0"
+            },
+            "net_contribution": "1/3"
+          },
+          "b": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 3,
+                "weight": "1/2",
+                "rate": "1",
+                "weighted_rate": "1/2"
+              },
+              "current": {
+                "N": 3,
+                "U": 1,
+                "weight": "1/2",
+                "rate": "1/3",
+                "weighted_rate": "1/6"
+              }
+            },
+            "contributions": {
+              "within": "-1/3",
+              "structure": "0"
+            },
+            "net_contribution": "-1/3"
+          }
+        },
+        "absolute_change_ratio": "0",
+        "relative_change": "0",
+        "contribution_sum": "0",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-23",
+      "input_sha256": "c5d9e00cbc741c692a33441632b2755662f318e5aa22e40d0a58882c2104a091",
+      "expected": {
+        "dimension": "region",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 6,
+            "U": 2,
+            "rate": "1/3"
+          },
+          "current": {
+            "N": 6,
+            "U": 3,
+            "rate": "1/2"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 1,
+                "weight": "1/3",
+                "rate": "1/2",
+                "weighted_rate": "1/6"
+              },
+              "current": {
+                "N": 3,
+                "U": 1,
+                "weight": "1/2",
+                "rate": "1/3",
+                "weighted_rate": "1/6"
+              }
+            },
+            "contributions": {
+              "within": "-5/72",
+              "structure": "5/72"
+            },
+            "net_contribution": "0"
+          },
+          "b": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 1,
+                "weight": "2/3",
+                "rate": "1/4",
+                "weighted_rate": "1/6"
+              },
+              "current": {
+                "N": 3,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "2/3",
+                "weighted_rate": "1/3"
+              }
+            },
+            "contributions": {
+              "within": "35/144",
+              "structure": "-11/144"
+            },
+            "net_contribution": "1/6"
+          }
+        },
+        "absolute_change_ratio": "1/6",
+        "relative_change": "1/2",
+        "contribution_sum": "1/6",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-24",
+      "input_sha256": "955cab9c9cda23622eb3af050c8f6295b5c41b7fc4f6ae046a19a79834be4d7d",
+      "expected": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 4,
+            "U": 2,
+            "rate": "1/2"
+          },
+          "current": {
+            "N": 4,
+            "U": 2,
+            "rate": "1/2"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 2,
+                "weight": "1",
+                "rate": "1/2",
+                "weighted_rate": "1/2"
+              },
+              "current": {
+                "N": 2,
+                "U": 0,
+                "weight": "1/2",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "contributions": {
+              "within": "-3/8",
+              "structure": "-1/8"
+            },
+            "net_contribution": "-1/2"
+          },
+          "b": {
+            "lifecycle": "entry",
+            "windows": {
+              "current": {
+                "N": 2,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "1",
+                "weighted_rate": "1/2"
+              }
+            },
+            "contributions": {
+              "entry": "1/2"
+            },
+            "net_contribution": "1/2"
+          }
+        },
+        "absolute_change_ratio": "0",
+        "relative_change": "0",
+        "contribution_sum": "0",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-25",
+      "input_sha256": "5ca9e7443857a247e28cde2762972445de04982e745654207463b54aacfd7376",
+      "expected": {
+        "dimension": "region",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 7,
+            "U": 0,
+            "rate": "0"
+          },
+          "current": {
+            "N": 9,
+            "U": 1,
+            "rate": "1/9"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 0,
+                "weight": "3/7",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 2,
+                "U": 0,
+                "weight": "2/9",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "contributions": {
+              "within": "0",
+              "structure": "0"
+            },
+            "net_contribution": "0"
+          },
+          "b": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 0,
+                "weight": "4/7",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 3,
+                "U": 0,
+                "weight": "1/3",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "contributions": {
+              "within": "0",
+              "structure": "0"
+            },
+            "net_contribution": "0"
+          },
+          "c": {
+            "lifecycle": "entry",
+            "windows": {
+              "current": {
+                "N": 4,
+                "U": 1,
+                "weight": "4/9",
+                "rate": "1/4",
+                "weighted_rate": "1/9"
+              }
+            },
+            "contributions": {
+              "entry": "1/9"
+            },
+            "net_contribution": "1/9"
+          }
+        },
+        "absolute_change_ratio": "1/9",
+        "relative_change": null,
+        "contribution_sum": "1/9",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-26",
+      "input_sha256": "a6fe9830cb46b843954357af5e788ffcb63e160d6c8476b541ebee5f29c6a339",
+      "expected": {
+        "dimension": "channel",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 4,
+            "U": 0,
+            "rate": "0"
+          },
+          "current": {
+            "N": 7,
+            "U": 2,
+            "rate": "2/7"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 1,
+                "U": 0,
+                "weight": "1/4",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 5,
+                "U": 1,
+                "weight": "5/7",
+                "rate": "1/5",
+                "weighted_rate": "1/7"
+              }
+            },
+            "contributions": {
+              "within": "27/280",
+              "structure": "13/280"
+            },
+            "net_contribution": "1/7"
+          },
+          "b": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 0,
+                "weight": "3/4",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "2/7",
+                "rate": "1/2",
+                "weighted_rate": "1/7"
+              }
+            },
+            "contributions": {
+              "within": "29/112",
+              "structure": "-13/112"
+            },
+            "net_contribution": "1/7"
+          }
+        },
+        "absolute_change_ratio": "2/7",
+        "relative_change": null,
+        "contribution_sum": "2/7",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-27",
+      "input_sha256": "91337c3122bdae1c245cd408780ca343dad7d8ee71caf2942aef3c00e7192a58",
+      "expected": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 7,
+            "U": 4,
+            "rate": "4/7"
+          },
+          "current": {
+            "N": 8,
+            "U": 0,
+            "rate": "0"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 2,
+                "weight": "3/7",
+                "rate": "2/3",
+                "weighted_rate": "2/7"
+              },
+              "current": {
+                "N": 3,
+                "U": 0,
+                "weight": "3/8",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "contributions": {
+              "within": "-15/56",
+              "structure": "-1/56"
+            },
+            "net_contribution": "-2/7"
+          },
+          "b": {
+            "lifecycle": "exit",
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 2,
+                "weight": "4/7",
+                "rate": "1/2",
+                "weighted_rate": "2/7"
+              }
+            },
+            "contributions": {
+              "exit": "-2/7"
+            },
+            "net_contribution": "-2/7"
+          },
+          "c": {
+            "lifecycle": "entry",
+            "windows": {
+              "current": {
+                "N": 5,
+                "U": 0,
+                "weight": "5/8",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "contributions": {
+              "entry": "0"
+            },
+            "net_contribution": "0"
+          }
+        },
+        "absolute_change_ratio": "-4/7",
+        "relative_change": "-1",
+        "contribution_sum": "-4/7",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-28",
+      "input_sha256": "d9be49d06cbe97f1156a4e9b4e3d52b9c1a64f2c053704cc0a086ff04e595754",
+      "expected": {
+        "dimension": "region",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 11,
+            "U": 6,
+            "rate": "6/11"
+          },
+          "current": {
+            "N": 13,
+            "U": 5,
+            "rate": "5/13"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 1,
+                "weight": "3/11",
+                "rate": "1/3",
+                "weighted_rate": "1/11"
+              },
+              "current": {
+                "N": 7,
+                "U": 4,
+                "weight": "7/13",
+                "rate": "4/7",
+                "weighted_rate": "4/13"
+              }
+            },
+            "contributions": {
+              "within": "290/3003",
+              "structure": "361/3003"
+            },
+            "net_contribution": "31/143"
+          },
+          "b": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 8,
+                "U": 5,
+                "weight": "8/11",
+                "rate": "5/8",
+                "weighted_rate": "5/11"
+              },
+              "current": {
+                "N": 6,
+                "U": 1,
+                "weight": "6/13",
+                "rate": "1/6",
+                "weighted_rate": "1/13"
+              }
+            },
+            "contributions": {
+              "within": "-85/312",
+              "structure": "-361/3432"
+            },
+            "net_contribution": "-54/143"
+          }
+        },
+        "absolute_change_ratio": "-23/143",
+        "relative_change": "-23/78",
+        "contribution_sum": "-23/143",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-29",
+      "input_sha256": "7f7c9a6a38c660ad28f59d4518abf0ea3c9820f4129f70b65acd44d6250f89f3",
+      "expected": {
+        "dimension": "channel",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 13,
+            "U": 6,
+            "rate": "6/13"
+          },
+          "current": {
+            "N": 15,
+            "U": 7,
+            "rate": "7/15"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 13,
+                "U": 6,
+                "weight": "1",
+                "rate": "6/13",
+                "weighted_rate": "6/13"
+              },
+              "current": {
+                "N": 15,
+                "U": 7,
+                "weight": "1",
+                "rate": "7/15",
+                "weighted_rate": "7/15"
+              }
+            },
+            "contributions": {
+              "within": "1/195",
+              "structure": "0"
+            },
+            "net_contribution": "1/195"
+          }
+        },
+        "absolute_change_ratio": "1/195",
+        "relative_change": "1/90",
+        "contribution_sum": "1/195",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-30",
+      "input_sha256": "999af4f186b2acab9f33bd675292d4b7b87e87fc71e0e84bf81ae2f94c18959e",
+      "expected": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 11,
+            "U": 4,
+            "rate": "4/11"
+          },
+          "current": {
+            "N": 13,
+            "U": 4,
+            "rate": "4/13"
+          }
+        },
+        "groups": {
+          "a": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 2,
+                "weight": "3/11",
+                "rate": "2/3",
+                "weighted_rate": "2/11"
+              },
+              "current": {
+                "N": 7,
+                "U": 1,
+                "weight": "7/13",
+                "rate": "1/7",
+                "weighted_rate": "1/13"
+              }
+            },
+            "contributions": {
+              "within": "-58/273",
+              "structure": "323/3003"
+            },
+            "net_contribution": "-15/143"
+          },
+          "b": {
+            "lifecycle": "exit",
+            "windows": {
+              "baseline": {
+                "N": 5,
+                "U": 1,
+                "weight": "5/11",
+                "rate": "1/5",
+                "weighted_rate": "1/11"
+              }
+            },
+            "contributions": {
+              "exit": "-1/11"
+            },
+            "net_contribution": "-1/11"
+          },
+          "c": {
+            "lifecycle": "shared",
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 1,
+                "weight": "3/11",
+                "rate": "1/3",
+                "weighted_rate": "1/11"
+              },
+              "current": {
+                "N": 3,
+                "U": 2,
+                "weight": "3/13",
+                "rate": "2/3",
+                "weighted_rate": "2/13"
+              }
+            },
+            "contributions": {
+              "within": "12/143",
+              "structure": "-3/143"
+            },
+            "net_contribution": "9/143"
+          },
+          "d": {
+            "lifecycle": "entry",
+            "windows": {
+              "current": {
+                "N": 3,
+                "U": 1,
+                "weight": "3/13",
+                "rate": "1/3",
+                "weighted_rate": "1/13"
+              }
+            },
+            "contributions": {
+              "entry": "1/13"
+            },
+            "net_contribution": "1/13"
+          }
+        },
+        "absolute_change_ratio": "-8/143",
+        "relative_change": "-2/13",
+        "contribution_sum": "-8/143",
+        "residual": "0"
+      }
+    }
+  ]
+}

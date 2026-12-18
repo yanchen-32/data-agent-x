@@ -1,0 +1,3745 @@
+{
+  "split": "development",
+  "formal": false,
+  "inputs_sha256": {
+    "matrix.csv": "de70d29cfdb7c51283db7236b66f8a1b70c38693d65905da592f05654c986673",
+    "labels.json": "f4ba6432f2a3ec3f82ec73010485ce106d297a49b6d7e4f7a229bb1eace6a756"
+  },
+  "observations": [
+    {
+      "case_id": "T05-01",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "96865c9a59c94b8e2cbee9bc67de2f3414037c868dbb79317a1242d50304645a",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "c87adad8b0d7c86177f3d7794e436f930171f4f295c14c6d0b4bd63475eb5802",
+      "snapshot_id": "g1-04-r0-test-678584e6f9f84240b5e3fd571c4c93a0",
+      "snapshot_hash": "49bd8b408b9d2118a6c30a7099c2e48d87fcdd19e70b6bf32826ee9b158335b7",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "dc94182c049af512a9d034370afb4be451ea7103977c1897102aa645e782fc85",
+          "parameters_sha256": "24ce3c0ea1fb7804e9922b127bd04c60e94ae4be36bf723706d6e45ac46e0b01",
+          "scope_hash": "c87adad8b0d7c86177f3d7794e436f930171f4f295c14c6d0b4bd63475eb5802",
+          "snapshot_id": "g1-04-r0-test-678584e6f9f84240b5e3fd571c4c93a0",
+          "snapshot_hash": "49bd8b408b9d2118a6c30a7099c2e48d87fcdd19e70b6bf32826ee9b158335b7",
+          "quality_checked_snapshot_hash": "49bd8b408b9d2118a6c30a7099c2e48d87fcdd19e70b6bf32826ee9b158335b7",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "category",
+          "executed_sql_hash": "df095e40740d4cfb3957220e7235be8ab68670aa463ea50c45161d3d40fc9cad",
+          "parameters_sha256": "24ce3c0ea1fb7804e9922b127bd04c60e94ae4be36bf723706d6e45ac46e0b01",
+          "scope_hash": "c87adad8b0d7c86177f3d7794e436f930171f4f295c14c6d0b4bd63475eb5802",
+          "snapshot_id": "g1-04-r0-test-678584e6f9f84240b5e3fd571c4c93a0",
+          "snapshot_hash": "49bd8b408b9d2118a6c30a7099c2e48d87fcdd19e70b6bf32826ee9b158335b7",
+          "quality_checked_snapshot_hash": "49bd8b408b9d2118a6c30a7099c2e48d87fcdd19e70b6bf32826ee9b158335b7",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 4,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 8,
+            "U": 3,
+            "rate": "3/8"
+          },
+          "current": {
+            "N": 8,
+            "U": 5,
+            "rate": "5/8"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 1,
+                "weight": "1/2",
+                "rate": "1/4",
+                "weighted_rate": "1/8"
+              },
+              "current": {
+                "N": 4,
+                "U": 3,
+                "weight": "1/2",
+                "rate": "3/4",
+                "weighted_rate": "3/8"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "1/4",
+              "structure": "0"
+            },
+            "net_contribution": "1/4"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "1/2",
+                "weighted_rate": "1/4"
+              },
+              "current": {
+                "N": 4,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "1/2",
+                "weighted_rate": "1/4"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "0",
+              "structure": "0"
+            },
+            "net_contribution": "0"
+          }
+        },
+        "absolute_change_ratio": "1/4",
+        "relative_change": "2/3",
+        "contribution_sum": "1/4",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-02",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "a5999f4ba3a9ec3738367c5ea98cb052ff9c7ce45c4f2d3f3dc30cf7abbf1211",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "ed009dcb1b97f56b9ed3eac74f2214822901083b11661469e56bb35d2c431e96",
+      "snapshot_id": "g1-04-r0-test-a796462cb44c4ea6add90be871bd31e7",
+      "snapshot_hash": "ab61580099f74dc7970f044276a92889358abdaf41edfdbd03d4ccb65f7bf333",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "d664365164ca001b6f66b6b423ca67905d83254cec9ad013b4e6b0861dc80a1b",
+          "parameters_sha256": "a21ccd35b4c293e29c2922195d56b91cb577251a859732546b0a097461003419",
+          "scope_hash": "ed009dcb1b97f56b9ed3eac74f2214822901083b11661469e56bb35d2c431e96",
+          "snapshot_id": "g1-04-r0-test-a796462cb44c4ea6add90be871bd31e7",
+          "snapshot_hash": "ab61580099f74dc7970f044276a92889358abdaf41edfdbd03d4ccb65f7bf333",
+          "quality_checked_snapshot_hash": "ab61580099f74dc7970f044276a92889358abdaf41edfdbd03d4ccb65f7bf333",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "region",
+          "executed_sql_hash": "e5f90374bc25824b8a6e87eb23e938fd69e2ecbf0753037c517ebfccf863b923",
+          "parameters_sha256": "a21ccd35b4c293e29c2922195d56b91cb577251a859732546b0a097461003419",
+          "scope_hash": "ed009dcb1b97f56b9ed3eac74f2214822901083b11661469e56bb35d2c431e96",
+          "snapshot_id": "g1-04-r0-test-a796462cb44c4ea6add90be871bd31e7",
+          "snapshot_hash": "ab61580099f74dc7970f044276a92889358abdaf41edfdbd03d4ccb65f7bf333",
+          "quality_checked_snapshot_hash": "ab61580099f74dc7970f044276a92889358abdaf41edfdbd03d4ccb65f7bf333",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 4,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "region",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 5,
+            "U": 4,
+            "rate": "4/5"
+          },
+          "current": {
+            "N": 10,
+            "U": 3,
+            "rate": "3/10"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 2,
+                "weight": "2/5",
+                "rate": "1",
+                "weighted_rate": "2/5"
+              },
+              "current": {
+                "N": 4,
+                "U": 1,
+                "weight": "2/5",
+                "rate": "1/4",
+                "weighted_rate": "1/10"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "-3/10",
+              "structure": "0"
+            },
+            "net_contribution": "-3/10"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 2,
+                "weight": "3/5",
+                "rate": "2/3",
+                "weighted_rate": "2/5"
+              },
+              "current": {
+                "N": 6,
+                "U": 2,
+                "weight": "3/5",
+                "rate": "1/3",
+                "weighted_rate": "1/5"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "-1/5",
+              "structure": "0"
+            },
+            "net_contribution": "-1/5"
+          }
+        },
+        "absolute_change_ratio": "-1/2",
+        "relative_change": "-5/8",
+        "contribution_sum": "-1/2",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-03",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "a1a1e442b737241e0763230352b92d22cef2b52dddd6ada7059972916db23a7f",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "a4cf2a2b0efc5a519cd01af983f4bea61e6a10fbf830fda69dab7d378361cbbe",
+      "snapshot_id": "g1-04-r0-test-25bf847a23314704911b1f4d6e6450af",
+      "snapshot_hash": "a93c7809bbb9e1fc99f33f226c21f13a211609d311667473a0d3369f3550d497",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "ffb28d6500100f80052c274b5b07c9db09434e0e2fdb90fbc0d0f18c5e637137",
+          "parameters_sha256": "8e388ed330567631bd644f91fd24bb872a4fb13baa5f4bd69bff18b879609276",
+          "scope_hash": "a4cf2a2b0efc5a519cd01af983f4bea61e6a10fbf830fda69dab7d378361cbbe",
+          "snapshot_id": "g1-04-r0-test-25bf847a23314704911b1f4d6e6450af",
+          "snapshot_hash": "a93c7809bbb9e1fc99f33f226c21f13a211609d311667473a0d3369f3550d497",
+          "quality_checked_snapshot_hash": "a93c7809bbb9e1fc99f33f226c21f13a211609d311667473a0d3369f3550d497",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "channel",
+          "executed_sql_hash": "6ce31cb6b1be31866ff799e7b543d78e115a7be6c218389e4ab9831623191539",
+          "parameters_sha256": "8e388ed330567631bd644f91fd24bb872a4fb13baa5f4bd69bff18b879609276",
+          "scope_hash": "a4cf2a2b0efc5a519cd01af983f4bea61e6a10fbf830fda69dab7d378361cbbe",
+          "snapshot_id": "g1-04-r0-test-25bf847a23314704911b1f4d6e6450af",
+          "snapshot_hash": "a93c7809bbb9e1fc99f33f226c21f13a211609d311667473a0d3369f3550d497",
+          "quality_checked_snapshot_hash": "a93c7809bbb9e1fc99f33f226c21f13a211609d311667473a0d3369f3550d497",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 6,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "channel",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 10,
+            "U": 5,
+            "rate": "1/2"
+          },
+          "current": {
+            "N": 10,
+            "U": 4,
+            "rate": "2/5"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 0,
+                "weight": "1/5",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "1/5",
+                "rate": "1/2",
+                "weighted_rate": "1/10"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "1/10",
+              "structure": "0"
+            },
+            "net_contribution": "1/10"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 3,
+                "weight": "3/10",
+                "rate": "1",
+                "weighted_rate": "3/10"
+              },
+              "current": {
+                "N": 3,
+                "U": 1,
+                "weight": "3/10",
+                "rate": "1/3",
+                "weighted_rate": "1/10"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "-1/5",
+              "structure": "0"
+            },
+            "net_contribution": "-1/5"
+          },
+          "c": {
+            "windows": {
+              "baseline": {
+                "N": 5,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "2/5",
+                "weighted_rate": "1/5"
+              },
+              "current": {
+                "N": 5,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "2/5",
+                "weighted_rate": "1/5"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "0",
+              "structure": "0"
+            },
+            "net_contribution": "0"
+          }
+        },
+        "absolute_change_ratio": "-1/10",
+        "relative_change": "-1/5",
+        "contribution_sum": "-1/10",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-04",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "bf9b43154c5d9725f3079d10de77815e7c68ae25c51e82bae93edec4b11f8e8b",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "a585cbae92acb63adf3ce653eeee850edf3c6664134d09c60dc5178c8abb322d",
+      "snapshot_id": "g1-04-r0-test-e441465dfb7d4d5f95697c6db20364d2",
+      "snapshot_hash": "20f9330c306aa6fdc761eca72c460f923e5f4dd69a7d30d7b1c7f43ad977d0e0",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "d15ad4935656d1c17a2345af547b7753900e954332c1a0655b809d5ec6e1940f",
+          "parameters_sha256": "a986030541598e643f4f692cadf81651114bcd2f64c37033924abe2490e82220",
+          "scope_hash": "a585cbae92acb63adf3ce653eeee850edf3c6664134d09c60dc5178c8abb322d",
+          "snapshot_id": "g1-04-r0-test-e441465dfb7d4d5f95697c6db20364d2",
+          "snapshot_hash": "20f9330c306aa6fdc761eca72c460f923e5f4dd69a7d30d7b1c7f43ad977d0e0",
+          "quality_checked_snapshot_hash": "20f9330c306aa6fdc761eca72c460f923e5f4dd69a7d30d7b1c7f43ad977d0e0",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "region",
+          "executed_sql_hash": "586671387e01854859509fa2b216f861c9019e3ac066cad633e52de57205c751",
+          "parameters_sha256": "a986030541598e643f4f692cadf81651114bcd2f64c37033924abe2490e82220",
+          "scope_hash": "a585cbae92acb63adf3ce653eeee850edf3c6664134d09c60dc5178c8abb322d",
+          "snapshot_id": "g1-04-r0-test-e441465dfb7d4d5f95697c6db20364d2",
+          "snapshot_hash": "20f9330c306aa6fdc761eca72c460f923e5f4dd69a7d30d7b1c7f43ad977d0e0",
+          "quality_checked_snapshot_hash": "20f9330c306aa6fdc761eca72c460f923e5f4dd69a7d30d7b1c7f43ad977d0e0",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 4,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "region",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 7,
+            "U": 5,
+            "rate": "5/7"
+          },
+          "current": {
+            "N": 7,
+            "U": 1,
+            "rate": "1/7"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 5,
+                "U": 5,
+                "weight": "5/7",
+                "rate": "1",
+                "weighted_rate": "5/7"
+              },
+              "current": {
+                "N": 1,
+                "U": 1,
+                "weight": "1/7",
+                "rate": "1",
+                "weighted_rate": "1/7"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "0",
+              "structure": "-4/7"
+            },
+            "net_contribution": "-4/7"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 0,
+                "weight": "2/7",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 6,
+                "U": 0,
+                "weight": "6/7",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "0",
+              "structure": "0"
+            },
+            "net_contribution": "0"
+          }
+        },
+        "absolute_change_ratio": "-4/7",
+        "relative_change": "-4/5",
+        "contribution_sum": "-4/7",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-05",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "aae210097e6cac57831a9151f0e7f3d71d6116497283396c09a6f2788e18fa66",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "67dd9dcd211c1aeccb343de5a5fc252c2d4fb121210844013236705a750f5cd4",
+      "snapshot_id": "g1-04-r0-test-494bc3e47de8409ab8634111acc1a4f3",
+      "snapshot_hash": "39899b622218e2edd380735bc50ed92dbb322fcdd5e8e3bd5d62653a3508a243",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "2838fc96206708ab6f1e239c0bc41006d2cbacc7b8dcc08c36bbdbe4d4a3ed0a",
+          "parameters_sha256": "8eb6365a62ea7082e8fc48f3aecd051c919e5f33cdb0fc3bc378847b04795f0f",
+          "scope_hash": "67dd9dcd211c1aeccb343de5a5fc252c2d4fb121210844013236705a750f5cd4",
+          "snapshot_id": "g1-04-r0-test-494bc3e47de8409ab8634111acc1a4f3",
+          "snapshot_hash": "39899b622218e2edd380735bc50ed92dbb322fcdd5e8e3bd5d62653a3508a243",
+          "quality_checked_snapshot_hash": "39899b622218e2edd380735bc50ed92dbb322fcdd5e8e3bd5d62653a3508a243",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "channel",
+          "executed_sql_hash": "426687a9ca019ec5b0c1e8aba7d154e8d473a4768577bd3a0fd1ff8f8232e45c",
+          "parameters_sha256": "8eb6365a62ea7082e8fc48f3aecd051c919e5f33cdb0fc3bc378847b04795f0f",
+          "scope_hash": "67dd9dcd211c1aeccb343de5a5fc252c2d4fb121210844013236705a750f5cd4",
+          "snapshot_id": "g1-04-r0-test-494bc3e47de8409ab8634111acc1a4f3",
+          "snapshot_hash": "39899b622218e2edd380735bc50ed92dbb322fcdd5e8e3bd5d62653a3508a243",
+          "quality_checked_snapshot_hash": "39899b622218e2edd380735bc50ed92dbb322fcdd5e8e3bd5d62653a3508a243",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 6,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "channel",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 9,
+            "U": 5,
+            "rate": "5/9"
+          },
+          "current": {
+            "N": 12,
+            "U": 7,
+            "rate": "7/12"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 1,
+                "weight": "1/3",
+                "rate": "1/3",
+                "weighted_rate": "1/9"
+              },
+              "current": {
+                "N": 6,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "1/3",
+                "weighted_rate": "1/6"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "0",
+              "structure": "1/18"
+            },
+            "net_contribution": "1/18"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 2,
+                "weight": "4/9",
+                "rate": "1/2",
+                "weighted_rate": "2/9"
+              },
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "1/6",
+                "rate": "1/2",
+                "weighted_rate": "1/12"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "0",
+              "structure": "-5/36"
+            },
+            "net_contribution": "-5/36"
+          },
+          "c": {
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 2,
+                "weight": "2/9",
+                "rate": "1",
+                "weighted_rate": "2/9"
+              },
+              "current": {
+                "N": 4,
+                "U": 4,
+                "weight": "1/3",
+                "rate": "1",
+                "weighted_rate": "1/3"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "0",
+              "structure": "1/9"
+            },
+            "net_contribution": "1/9"
+          }
+        },
+        "absolute_change_ratio": "1/36",
+        "relative_change": "1/20",
+        "contribution_sum": "1/36",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-06",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "2252fece4e5d184b88471b3e39adc5bde23aac77d30ecc3ff3a88c6f159ba1cd",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "7e07915ebad68ffc3db1a790792d13c1c869baf89517666655958f1f885870ee",
+      "snapshot_id": "g1-04-r0-test-911b9e41500041cfa94e69997a5186c2",
+      "snapshot_hash": "34d129052f5b9ca09eb84c25ceec7047827aac09b3e0933d8814ff833561ac6e",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "1e9294d41bfe89d46ef237ac51345fd2d1dfba7aa4912f2858cdd53de102ca0e",
+          "parameters_sha256": "bbb4d6c20f2db9b18b2dab5ff53a9aa20bece820edeb4ba0ae4655f2330d8c54",
+          "scope_hash": "7e07915ebad68ffc3db1a790792d13c1c869baf89517666655958f1f885870ee",
+          "snapshot_id": "g1-04-r0-test-911b9e41500041cfa94e69997a5186c2",
+          "snapshot_hash": "34d129052f5b9ca09eb84c25ceec7047827aac09b3e0933d8814ff833561ac6e",
+          "quality_checked_snapshot_hash": "34d129052f5b9ca09eb84c25ceec7047827aac09b3e0933d8814ff833561ac6e",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "category",
+          "executed_sql_hash": "3a8c81e8413bef90333dae83a230cad050c9b4c8ba012191a32c887e6ebbd040",
+          "parameters_sha256": "bbb4d6c20f2db9b18b2dab5ff53a9aa20bece820edeb4ba0ae4655f2330d8c54",
+          "scope_hash": "7e07915ebad68ffc3db1a790792d13c1c869baf89517666655958f1f885870ee",
+          "snapshot_id": "g1-04-r0-test-911b9e41500041cfa94e69997a5186c2",
+          "snapshot_hash": "34d129052f5b9ca09eb84c25ceec7047827aac09b3e0933d8814ff833561ac6e",
+          "quality_checked_snapshot_hash": "34d129052f5b9ca09eb84c25ceec7047827aac09b3e0933d8814ff833561ac6e",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 4,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 8,
+            "U": 4,
+            "rate": "1/2"
+          },
+          "current": {
+            "N": 8,
+            "U": 4,
+            "rate": "1/2"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 1,
+                "weight": "1/4",
+                "rate": "1/2",
+                "weighted_rate": "1/8"
+              },
+              "current": {
+                "N": 6,
+                "U": 3,
+                "weight": "3/4",
+                "rate": "1/2",
+                "weighted_rate": "3/8"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "0",
+              "structure": "1/4"
+            },
+            "net_contribution": "1/4"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 6,
+                "U": 3,
+                "weight": "3/4",
+                "rate": "1/2",
+                "weighted_rate": "3/8"
+              },
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "1/4",
+                "rate": "1/2",
+                "weighted_rate": "1/8"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "0",
+              "structure": "-1/4"
+            },
+            "net_contribution": "-1/4"
+          }
+        },
+        "absolute_change_ratio": "0",
+        "relative_change": "0",
+        "contribution_sum": "0",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-07",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "0c8be3499233b73d1461b46a990912b3fd7a584c2479504f685fca200801de94",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "47fe04f6978527b81166fdab1ab28ace0c0b6dcf2c309c3b6394933efc991114",
+      "snapshot_id": "g1-04-r0-test-d66505c8cc4847dcb395f9f22fc114cb",
+      "snapshot_hash": "54d7d129d0afff2a3973eeb44b477510bb44b80838fd75e9d172701da48ead32",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "db5822703be99eb1f6052f11ba1ce997888ca60e22fe9b42c1a66233d64ce864",
+          "parameters_sha256": "f4fb43e59dc489f1a9f6b1acda9a7a86e791639c6129bfa46ec8ee956efd08fe",
+          "scope_hash": "47fe04f6978527b81166fdab1ab28ace0c0b6dcf2c309c3b6394933efc991114",
+          "snapshot_id": "g1-04-r0-test-d66505c8cc4847dcb395f9f22fc114cb",
+          "snapshot_hash": "54d7d129d0afff2a3973eeb44b477510bb44b80838fd75e9d172701da48ead32",
+          "quality_checked_snapshot_hash": "54d7d129d0afff2a3973eeb44b477510bb44b80838fd75e9d172701da48ead32",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "category",
+          "executed_sql_hash": "6ed4dd852da9e012eb7dc6bbb14d4b0a43eaca86e7e446bf77e52a775f68f2b4",
+          "parameters_sha256": "f4fb43e59dc489f1a9f6b1acda9a7a86e791639c6129bfa46ec8ee956efd08fe",
+          "scope_hash": "47fe04f6978527b81166fdab1ab28ace0c0b6dcf2c309c3b6394933efc991114",
+          "snapshot_id": "g1-04-r0-test-d66505c8cc4847dcb395f9f22fc114cb",
+          "snapshot_hash": "54d7d129d0afff2a3973eeb44b477510bb44b80838fd75e9d172701da48ead32",
+          "quality_checked_snapshot_hash": "54d7d129d0afff2a3973eeb44b477510bb44b80838fd75e9d172701da48ead32",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 4,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 10,
+            "U": 6,
+            "rate": "3/5"
+          },
+          "current": {
+            "N": 10,
+            "U": 3,
+            "rate": "3/10"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 0,
+                "weight": "1/5",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 8,
+                "U": 1,
+                "weight": "4/5",
+                "rate": "1/8",
+                "weighted_rate": "1/10"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "1/16",
+              "structure": "3/80"
+            },
+            "net_contribution": "1/10"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 8,
+                "U": 6,
+                "weight": "4/5",
+                "rate": "3/4",
+                "weighted_rate": "3/5"
+              },
+              "current": {
+                "N": 2,
+                "U": 2,
+                "weight": "1/5",
+                "rate": "1",
+                "weighted_rate": "1/5"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "1/8",
+              "structure": "-21/40"
+            },
+            "net_contribution": "-2/5"
+          }
+        },
+        "absolute_change_ratio": "-3/10",
+        "relative_change": "-1/2",
+        "contribution_sum": "-3/10",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-08",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "231aad0d14067fb6e9acc8d39f44a8842596595cc869baa812c14af2c2bc2586",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "5be28be07f2e5654bd230d0139f8e8a962165581267ce291c66c4c529c129ded",
+      "snapshot_id": "g1-04-r0-test-f0bb3f04282a4101bf6914900aa67fc2",
+      "snapshot_hash": "71db44ae8c31b3d3d16d8a4c9248507edf196181ad80e9b1291f449e9b1518e6",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "98f3424477a17ac0c61b61af99b111d4cad8cbd3157926cde84a9cca9f785424",
+          "parameters_sha256": "e6de7c1dfebd604255c47f5e3beb1763cc42be03a62b79601a6e593366b18f8f",
+          "scope_hash": "5be28be07f2e5654bd230d0139f8e8a962165581267ce291c66c4c529c129ded",
+          "snapshot_id": "g1-04-r0-test-f0bb3f04282a4101bf6914900aa67fc2",
+          "snapshot_hash": "71db44ae8c31b3d3d16d8a4c9248507edf196181ad80e9b1291f449e9b1518e6",
+          "quality_checked_snapshot_hash": "71db44ae8c31b3d3d16d8a4c9248507edf196181ad80e9b1291f449e9b1518e6",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "region",
+          "executed_sql_hash": "2652f8df3935aa2c3fd6ed600fcf9d75de185d9dc3ca1cd402723fd7e322e142",
+          "parameters_sha256": "e6de7c1dfebd604255c47f5e3beb1763cc42be03a62b79601a6e593366b18f8f",
+          "scope_hash": "5be28be07f2e5654bd230d0139f8e8a962165581267ce291c66c4c529c129ded",
+          "snapshot_id": "g1-04-r0-test-f0bb3f04282a4101bf6914900aa67fc2",
+          "snapshot_hash": "71db44ae8c31b3d3d16d8a4c9248507edf196181ad80e9b1291f449e9b1518e6",
+          "quality_checked_snapshot_hash": "71db44ae8c31b3d3d16d8a4c9248507edf196181ad80e9b1291f449e9b1518e6",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 4,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "region",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 10,
+            "U": 3,
+            "rate": "3/10"
+          },
+          "current": {
+            "N": 10,
+            "U": 7,
+            "rate": "7/10"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 1,
+                "U": 1,
+                "weight": "1/10",
+                "rate": "1",
+                "weighted_rate": "1/10"
+              },
+              "current": {
+                "N": 8,
+                "U": 7,
+                "weight": "4/5",
+                "rate": "7/8",
+                "weighted_rate": "7/10"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "-9/160",
+              "structure": "21/32"
+            },
+            "net_contribution": "3/5"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 9,
+                "U": 2,
+                "weight": "9/10",
+                "rate": "2/9",
+                "weighted_rate": "1/5"
+              },
+              "current": {
+                "N": 2,
+                "U": 0,
+                "weight": "1/5",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "-11/90",
+              "structure": "-7/90"
+            },
+            "net_contribution": "-1/5"
+          }
+        },
+        "absolute_change_ratio": "2/5",
+        "relative_change": "4/3",
+        "contribution_sum": "2/5",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-09",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "7fecf78e9f7188bcfb68b8dfddac8a03702781bcf4b02aaff37fd860313d7595",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "dafd47b43b5af0de57d619eaa65ab9f606bb1e523768c7e2d1747b6f0e7cd4cc",
+      "snapshot_id": "g1-04-r0-test-ae95906dd4dd4bb9ab0280b6d771a858",
+      "snapshot_hash": "d11ecb99c9ad8921532a9b94ce61457f8875765b9648aa54ebddc926bb7a52a6",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "49a9b80831d612138e85a216440ad2c3bd53796805f6783fa699af4b02167f56",
+          "parameters_sha256": "158b1d8a4fcc83efad8109e37e56ec341904b0dea243c69f9b6fb034c6d8e7cc",
+          "scope_hash": "dafd47b43b5af0de57d619eaa65ab9f606bb1e523768c7e2d1747b6f0e7cd4cc",
+          "snapshot_id": "g1-04-r0-test-ae95906dd4dd4bb9ab0280b6d771a858",
+          "snapshot_hash": "d11ecb99c9ad8921532a9b94ce61457f8875765b9648aa54ebddc926bb7a52a6",
+          "quality_checked_snapshot_hash": "d11ecb99c9ad8921532a9b94ce61457f8875765b9648aa54ebddc926bb7a52a6",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "channel",
+          "executed_sql_hash": "1f96020cc7f370460bf73a8c706c393c0d30e45f0baf1f4d7457131c2a2a1060",
+          "parameters_sha256": "158b1d8a4fcc83efad8109e37e56ec341904b0dea243c69f9b6fb034c6d8e7cc",
+          "scope_hash": "dafd47b43b5af0de57d619eaa65ab9f606bb1e523768c7e2d1747b6f0e7cd4cc",
+          "snapshot_id": "g1-04-r0-test-ae95906dd4dd4bb9ab0280b6d771a858",
+          "snapshot_hash": "d11ecb99c9ad8921532a9b94ce61457f8875765b9648aa54ebddc926bb7a52a6",
+          "quality_checked_snapshot_hash": "d11ecb99c9ad8921532a9b94ce61457f8875765b9648aa54ebddc926bb7a52a6",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 6,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "channel",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 10,
+            "U": 5,
+            "rate": "1/2"
+          },
+          "current": {
+            "N": 13,
+            "U": 5,
+            "rate": "5/13"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 1,
+                "weight": "1/5",
+                "rate": "1/2",
+                "weighted_rate": "1/10"
+              },
+              "current": {
+                "N": 4,
+                "U": 3,
+                "weight": "4/13",
+                "rate": "3/4",
+                "weighted_rate": "3/13"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "33/520",
+              "structure": "7/104"
+            },
+            "net_contribution": "17/130"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 5,
+                "U": 4,
+                "weight": "1/2",
+                "rate": "4/5",
+                "weighted_rate": "2/5"
+              },
+              "current": {
+                "N": 3,
+                "U": 1,
+                "weight": "3/13",
+                "rate": "1/3",
+                "weighted_rate": "1/13"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "-133/780",
+              "structure": "-119/780"
+            },
+            "net_contribution": "-21/65"
+          },
+          "c": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 0,
+                "weight": "3/10",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 6,
+                "U": 1,
+                "weight": "6/13",
+                "rate": "1/6",
+                "weighted_rate": "1/13"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "33/520",
+              "structure": "7/520"
+            },
+            "net_contribution": "1/13"
+          }
+        },
+        "absolute_change_ratio": "-3/26",
+        "relative_change": "-3/13",
+        "contribution_sum": "-3/26",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-10",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "a02c5dca50e37867699c4cd8fda3907c6925aac9a90ad1c8de678d488a7de890",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "b2427b04f0dd61d53f8aaf1c8bcc619cc8dff4eed884b2180d8be28904a908a4",
+      "snapshot_id": "g1-04-r0-test-eee0745b1a574d9b9b713eea58c17f59",
+      "snapshot_hash": "db2893d635e118e68292719a2751e1d533cc0f0da0845cb3dbdf9936fc5f4f6d",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "b56ba8b956edf088d2fef3595df8228eeb7b32f7e60d791d6ad93030d0959e07",
+          "parameters_sha256": "a29f0f90f8d86bf93814cf82776261848145cca893674c3c2741a5f6a78acbc7",
+          "scope_hash": "b2427b04f0dd61d53f8aaf1c8bcc619cc8dff4eed884b2180d8be28904a908a4",
+          "snapshot_id": "g1-04-r0-test-eee0745b1a574d9b9b713eea58c17f59",
+          "snapshot_hash": "db2893d635e118e68292719a2751e1d533cc0f0da0845cb3dbdf9936fc5f4f6d",
+          "quality_checked_snapshot_hash": "db2893d635e118e68292719a2751e1d533cc0f0da0845cb3dbdf9936fc5f4f6d",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "category",
+          "executed_sql_hash": "38584b4572ebd229130d108882ed2d8a7f31fa48ec3f527973d4c7870e0e368b",
+          "parameters_sha256": "a29f0f90f8d86bf93814cf82776261848145cca893674c3c2741a5f6a78acbc7",
+          "scope_hash": "b2427b04f0dd61d53f8aaf1c8bcc619cc8dff4eed884b2180d8be28904a908a4",
+          "snapshot_id": "g1-04-r0-test-eee0745b1a574d9b9b713eea58c17f59",
+          "snapshot_hash": "db2893d635e118e68292719a2751e1d533cc0f0da0845cb3dbdf9936fc5f4f6d",
+          "quality_checked_snapshot_hash": "db2893d635e118e68292719a2751e1d533cc0f0da0845cb3dbdf9936fc5f4f6d",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 3,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 4,
+            "U": 1,
+            "rate": "1/4"
+          },
+          "current": {
+            "N": 6,
+            "U": 3,
+            "rate": "1/2"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 1,
+                "weight": "1",
+                "rate": "1/4",
+                "weighted_rate": "1/4"
+              },
+              "current": {
+                "N": 4,
+                "U": 1,
+                "weight": "2/3",
+                "rate": "1/4",
+                "weighted_rate": "1/6"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "0",
+              "structure": "-1/12"
+            },
+            "net_contribution": "-1/12"
+          },
+          "b": {
+            "windows": {
+              "current": {
+                "N": 2,
+                "U": 2,
+                "weight": "1/3",
+                "rate": "1",
+                "weighted_rate": "1/3"
+              }
+            },
+            "lifecycle": "entry",
+            "contributions": {
+              "entry": "1/3"
+            },
+            "net_contribution": "1/3"
+          }
+        },
+        "absolute_change_ratio": "1/4",
+        "relative_change": "1",
+        "contribution_sum": "1/4",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-11",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "4cd5c6e8d18ef2ca1bb212d9e07c6ccdb9dda9544b5b3120b289411a1a890118",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "3b4ce28c3da47095e3eec88b51ae211619f2630227059e9aa0624e0f38a22260",
+      "snapshot_id": "g1-04-r0-test-3bc86cdd17c54ada85a0af2cbbc8b70d",
+      "snapshot_hash": "f9eff0839831728b93c33eee17e7d598e46748bc0abdeb974fedb98e26e7ee5e",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "87711d375841f5c9eb979bee53c7fa81bcaa25077a4b46f7ec81935d9694aa41",
+          "parameters_sha256": "0cae2d8f71bdc69b2351cba9d1162bc349507d2b48c2ebef0f2c28f6bea848e7",
+          "scope_hash": "3b4ce28c3da47095e3eec88b51ae211619f2630227059e9aa0624e0f38a22260",
+          "snapshot_id": "g1-04-r0-test-3bc86cdd17c54ada85a0af2cbbc8b70d",
+          "snapshot_hash": "f9eff0839831728b93c33eee17e7d598e46748bc0abdeb974fedb98e26e7ee5e",
+          "quality_checked_snapshot_hash": "f9eff0839831728b93c33eee17e7d598e46748bc0abdeb974fedb98e26e7ee5e",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "channel",
+          "executed_sql_hash": "cee3c0635edaadb4b24ad3e69178ed538b504151998f2c4295c04a250cbeaa93",
+          "parameters_sha256": "0cae2d8f71bdc69b2351cba9d1162bc349507d2b48c2ebef0f2c28f6bea848e7",
+          "scope_hash": "3b4ce28c3da47095e3eec88b51ae211619f2630227059e9aa0624e0f38a22260",
+          "snapshot_id": "g1-04-r0-test-3bc86cdd17c54ada85a0af2cbbc8b70d",
+          "snapshot_hash": "f9eff0839831728b93c33eee17e7d598e46748bc0abdeb974fedb98e26e7ee5e",
+          "quality_checked_snapshot_hash": "f9eff0839831728b93c33eee17e7d598e46748bc0abdeb974fedb98e26e7ee5e",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 5,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "channel",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 4,
+            "U": 3,
+            "rate": "3/4"
+          },
+          "current": {
+            "N": 9,
+            "U": 3,
+            "rate": "1/3"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 1,
+                "weight": "1/2",
+                "rate": "1/2",
+                "weighted_rate": "1/4"
+              },
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "2/9",
+                "rate": "1/2",
+                "weighted_rate": "1/9"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "0",
+              "structure": "-5/36"
+            },
+            "net_contribution": "-5/36"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "1",
+                "weighted_rate": "1/2"
+              },
+              "current": {
+                "N": 2,
+                "U": 2,
+                "weight": "2/9",
+                "rate": "1",
+                "weighted_rate": "2/9"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "0",
+              "structure": "-5/18"
+            },
+            "net_contribution": "-5/18"
+          },
+          "c": {
+            "windows": {
+              "current": {
+                "N": 5,
+                "U": 0,
+                "weight": "5/9",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "lifecycle": "entry",
+            "contributions": {
+              "entry": "0"
+            },
+            "net_contribution": "0"
+          }
+        },
+        "absolute_change_ratio": "-5/12",
+        "relative_change": "-5/9",
+        "contribution_sum": "-5/12",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-12",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "26381cc75c86dca0a868727373bb1615f5f3ca6217ecf8de1aca51b19a90e223",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "63e8acd10a906355cf89115a3dfb18aa71fc40db64105bbc2461970c92650237",
+      "snapshot_id": "g1-04-r0-test-eeed36970d3e42539725edd2e6d5672c",
+      "snapshot_hash": "d7cca5db5ffd85696c632465dfed071e3eb4dc057a0e0f7628ca5f1cb6f5685b",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "c2c20fd8511f0c28039f577a7f626e4da291bdd39b727798ea0816563fc891e1",
+          "parameters_sha256": "2d8a0dec759f6c4df3a1878ac10dc6a3d928098ebef0a46019e5c26dee25baf1",
+          "scope_hash": "63e8acd10a906355cf89115a3dfb18aa71fc40db64105bbc2461970c92650237",
+          "snapshot_id": "g1-04-r0-test-eeed36970d3e42539725edd2e6d5672c",
+          "snapshot_hash": "d7cca5db5ffd85696c632465dfed071e3eb4dc057a0e0f7628ca5f1cb6f5685b",
+          "quality_checked_snapshot_hash": "d7cca5db5ffd85696c632465dfed071e3eb4dc057a0e0f7628ca5f1cb6f5685b",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "region",
+          "executed_sql_hash": "925ea1673cb4ddd9b07a9fe0a523a323826535698193a7d45d8eb6573b32cdc0",
+          "parameters_sha256": "2d8a0dec759f6c4df3a1878ac10dc6a3d928098ebef0a46019e5c26dee25baf1",
+          "scope_hash": "63e8acd10a906355cf89115a3dfb18aa71fc40db64105bbc2461970c92650237",
+          "snapshot_id": "g1-04-r0-test-eeed36970d3e42539725edd2e6d5672c",
+          "snapshot_hash": "d7cca5db5ffd85696c632465dfed071e3eb4dc057a0e0f7628ca5f1cb6f5685b",
+          "quality_checked_snapshot_hash": "d7cca5db5ffd85696c632465dfed071e3eb4dc057a0e0f7628ca5f1cb6f5685b",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 4,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "region",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 3,
+            "U": 2,
+            "rate": "2/3"
+          },
+          "current": {
+            "N": 6,
+            "U": 3,
+            "rate": "1/2"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 2,
+                "weight": "1",
+                "rate": "2/3",
+                "weighted_rate": "2/3"
+              },
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "1/3",
+                "rate": "1/2",
+                "weighted_rate": "1/6"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "-1/9",
+              "structure": "-7/18"
+            },
+            "net_contribution": "-1/2"
+          },
+          "b": {
+            "windows": {
+              "current": {
+                "N": 3,
+                "U": 1,
+                "weight": "1/2",
+                "rate": "1/3",
+                "weighted_rate": "1/6"
+              }
+            },
+            "lifecycle": "entry",
+            "contributions": {
+              "entry": "1/6"
+            },
+            "net_contribution": "1/6"
+          },
+          "c": {
+            "windows": {
+              "current": {
+                "N": 1,
+                "U": 1,
+                "weight": "1/6",
+                "rate": "1",
+                "weighted_rate": "1/6"
+              }
+            },
+            "lifecycle": "entry",
+            "contributions": {
+              "entry": "1/6"
+            },
+            "net_contribution": "1/6"
+          }
+        },
+        "absolute_change_ratio": "-1/6",
+        "relative_change": "-1/4",
+        "contribution_sum": "-1/6",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-13",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "d44548a5a001463e9e6d1c7f0650021f1062e7b91e58a05f4db780471a599318",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "5789c73038f45a0a6488796246b427f6f2516e13cda147b393275205da9ab0d3",
+      "snapshot_id": "g1-04-r0-test-a8f75f97cb874c5c9baf9371e2617465",
+      "snapshot_hash": "fd9f0fd9df898e63734fa6d887a63f2cf5a8807cc427ac2271f822b95babb340",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "1e67ed683372da645c106fa8bebf8ffcc8835c4d95280f9e407079951afe9783",
+          "parameters_sha256": "7c847656572d75a5e4fbc4883900afd8db01d703d1fc1b0599cbb8037fc261a7",
+          "scope_hash": "5789c73038f45a0a6488796246b427f6f2516e13cda147b393275205da9ab0d3",
+          "snapshot_id": "g1-04-r0-test-a8f75f97cb874c5c9baf9371e2617465",
+          "snapshot_hash": "fd9f0fd9df898e63734fa6d887a63f2cf5a8807cc427ac2271f822b95babb340",
+          "quality_checked_snapshot_hash": "fd9f0fd9df898e63734fa6d887a63f2cf5a8807cc427ac2271f822b95babb340",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "channel",
+          "executed_sql_hash": "66b24791017cd61fdacfd70ffe8a4df1d5f52a3bad5902095b23fdce263497db",
+          "parameters_sha256": "7c847656572d75a5e4fbc4883900afd8db01d703d1fc1b0599cbb8037fc261a7",
+          "scope_hash": "5789c73038f45a0a6488796246b427f6f2516e13cda147b393275205da9ab0d3",
+          "snapshot_id": "g1-04-r0-test-a8f75f97cb874c5c9baf9371e2617465",
+          "snapshot_hash": "fd9f0fd9df898e63734fa6d887a63f2cf5a8807cc427ac2271f822b95babb340",
+          "quality_checked_snapshot_hash": "fd9f0fd9df898e63734fa6d887a63f2cf5a8807cc427ac2271f822b95babb340",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 3,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "channel",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 8,
+            "U": 3,
+            "rate": "3/8"
+          },
+          "current": {
+            "N": 6,
+            "U": 1,
+            "rate": "1/6"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 6,
+                "U": 1,
+                "weight": "3/4",
+                "rate": "1/6",
+                "weighted_rate": "1/8"
+              },
+              "current": {
+                "N": 6,
+                "U": 1,
+                "weight": "1",
+                "rate": "1/6",
+                "weighted_rate": "1/6"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "0",
+              "structure": "1/24"
+            },
+            "net_contribution": "1/24"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 2,
+                "weight": "1/4",
+                "rate": "1",
+                "weighted_rate": "1/4"
+              }
+            },
+            "lifecycle": "exit",
+            "contributions": {
+              "exit": "-1/4"
+            },
+            "net_contribution": "-1/4"
+          }
+        },
+        "absolute_change_ratio": "-5/24",
+        "relative_change": "-5/9",
+        "contribution_sum": "-5/24",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-14",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "b8f05e50ae6a005e5ea48a8249368521fa82d4db1a023539221db907aac6ca7d",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "cbc3f57db21bb33511f56009b27338cdf4305453a5525f85e02d1ade419cb2fa",
+      "snapshot_id": "g1-04-r0-test-5f9e3a481ed244a99f2a0581218c265f",
+      "snapshot_hash": "c7d14ccbb96094c3ca1741860324c53e9544ba99256f3ba58b1b68df44b34d74",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "7a121b2b2e56d6d6cb561d7dc3c77c7b072d84e2a3949e39397f6cef3bdf1fcf",
+          "parameters_sha256": "284f85301e38c84fca475fc9c4b79c6fcba066a2a07df17d78064a6e9c945312",
+          "scope_hash": "cbc3f57db21bb33511f56009b27338cdf4305453a5525f85e02d1ade419cb2fa",
+          "snapshot_id": "g1-04-r0-test-5f9e3a481ed244a99f2a0581218c265f",
+          "snapshot_hash": "c7d14ccbb96094c3ca1741860324c53e9544ba99256f3ba58b1b68df44b34d74",
+          "quality_checked_snapshot_hash": "c7d14ccbb96094c3ca1741860324c53e9544ba99256f3ba58b1b68df44b34d74",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "region",
+          "executed_sql_hash": "4a8565d18090b03b2e89c4a2a6f2148efc299f716e7d0729f287189d1e91d6d9",
+          "parameters_sha256": "284f85301e38c84fca475fc9c4b79c6fcba066a2a07df17d78064a6e9c945312",
+          "scope_hash": "cbc3f57db21bb33511f56009b27338cdf4305453a5525f85e02d1ade419cb2fa",
+          "snapshot_id": "g1-04-r0-test-5f9e3a481ed244a99f2a0581218c265f",
+          "snapshot_hash": "c7d14ccbb96094c3ca1741860324c53e9544ba99256f3ba58b1b68df44b34d74",
+          "quality_checked_snapshot_hash": "c7d14ccbb96094c3ca1741860324c53e9544ba99256f3ba58b1b68df44b34d74",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 5,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "region",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 6,
+            "U": 2,
+            "rate": "1/3"
+          },
+          "current": {
+            "N": 3,
+            "U": 2,
+            "rate": "2/3"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 0,
+                "weight": "1/2",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "lifecycle": "exit",
+            "contributions": {
+              "exit": "0"
+            },
+            "net_contribution": "0"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 1,
+                "weight": "1/3",
+                "rate": "1/2",
+                "weighted_rate": "1/6"
+              },
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "2/3",
+                "rate": "1/2",
+                "weighted_rate": "1/3"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "0",
+              "structure": "1/6"
+            },
+            "net_contribution": "1/6"
+          },
+          "c": {
+            "windows": {
+              "baseline": {
+                "N": 1,
+                "U": 1,
+                "weight": "1/6",
+                "rate": "1",
+                "weighted_rate": "1/6"
+              },
+              "current": {
+                "N": 1,
+                "U": 1,
+                "weight": "1/3",
+                "rate": "1",
+                "weighted_rate": "1/3"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "0",
+              "structure": "1/6"
+            },
+            "net_contribution": "1/6"
+          }
+        },
+        "absolute_change_ratio": "1/3",
+        "relative_change": "1",
+        "contribution_sum": "1/3",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-15",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "3f709fb3743acb2a219b6d182c655a64c1625e8fd1381f566748ace81989a04b",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "16b624b34527f749659f065920da3a03ddef851b9c0b67bbea93bccc6ae183cb",
+      "snapshot_id": "g1-04-r0-test-31b23a3cd74a48869f86131a2482c8aa",
+      "snapshot_hash": "0d2d8babf50c9b8f6bcbf196c6c763fd2d4d583cce3838416304b9f112953995",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "b6746639fcc52b242e83c49d9ef85531362a0b7cb60d33ccaa465744f3db68b4",
+          "parameters_sha256": "714a1840df2885c9c341bfa367301387f484ba9695112adeb8301a024a371598",
+          "scope_hash": "16b624b34527f749659f065920da3a03ddef851b9c0b67bbea93bccc6ae183cb",
+          "snapshot_id": "g1-04-r0-test-31b23a3cd74a48869f86131a2482c8aa",
+          "snapshot_hash": "0d2d8babf50c9b8f6bcbf196c6c763fd2d4d583cce3838416304b9f112953995",
+          "quality_checked_snapshot_hash": "0d2d8babf50c9b8f6bcbf196c6c763fd2d4d583cce3838416304b9f112953995",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "category",
+          "executed_sql_hash": "91bef816b6ae5114317a865166a404a94d8d88ca3869e472cda6ab98ae217e07",
+          "parameters_sha256": "714a1840df2885c9c341bfa367301387f484ba9695112adeb8301a024a371598",
+          "scope_hash": "16b624b34527f749659f065920da3a03ddef851b9c0b67bbea93bccc6ae183cb",
+          "snapshot_id": "g1-04-r0-test-31b23a3cd74a48869f86131a2482c8aa",
+          "snapshot_hash": "0d2d8babf50c9b8f6bcbf196c6c763fd2d4d583cce3838416304b9f112953995",
+          "quality_checked_snapshot_hash": "0d2d8babf50c9b8f6bcbf196c6c763fd2d4d583cce3838416304b9f112953995",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 4,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 9,
+            "U": 5,
+            "rate": "5/9"
+          },
+          "current": {
+            "N": 5,
+            "U": 0,
+            "rate": "0"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 1,
+                "weight": "2/9",
+                "rate": "1/2",
+                "weighted_rate": "1/9"
+              },
+              "current": {
+                "N": 5,
+                "U": 0,
+                "weight": "1",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "-11/36",
+              "structure": "7/36"
+            },
+            "net_contribution": "-1/9"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 3,
+                "weight": "4/9",
+                "rate": "3/4",
+                "weighted_rate": "1/3"
+              }
+            },
+            "lifecycle": "exit",
+            "contributions": {
+              "exit": "-1/3"
+            },
+            "net_contribution": "-1/3"
+          },
+          "c": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 1,
+                "weight": "1/3",
+                "rate": "1/3",
+                "weighted_rate": "1/9"
+              }
+            },
+            "lifecycle": "exit",
+            "contributions": {
+              "exit": "-1/9"
+            },
+            "net_contribution": "-1/9"
+          }
+        },
+        "absolute_change_ratio": "-5/9",
+        "relative_change": "-1",
+        "contribution_sum": "-5/9",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-16",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "8e724343dea4883e69a7c37d1c1d82326eb2e050066a4222d7229dbadcbae02a",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "780fe4af17777632003fb22aa03f7c9d0cc5936a60763f4bc49c1c5675c5c4ab",
+      "snapshot_id": "g1-04-r0-test-3359e4caad8748d08b25a12dddfb1baf",
+      "snapshot_hash": "1fffe28d3e7d6b103669b9bd6cad64958ccb46ad3be3cd5c035014ccc9b88218",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "9281fd0ba84fc500d98e13a6e9940e3b8ac7edbf14851eb289701adadc43e444",
+          "parameters_sha256": "9005252a6afc9ddded9ff9e5e890a9fd37942f011942a596fb28e5007950a4ff",
+          "scope_hash": "780fe4af17777632003fb22aa03f7c9d0cc5936a60763f4bc49c1c5675c5c4ab",
+          "snapshot_id": "g1-04-r0-test-3359e4caad8748d08b25a12dddfb1baf",
+          "snapshot_hash": "1fffe28d3e7d6b103669b9bd6cad64958ccb46ad3be3cd5c035014ccc9b88218",
+          "quality_checked_snapshot_hash": "1fffe28d3e7d6b103669b9bd6cad64958ccb46ad3be3cd5c035014ccc9b88218",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "category",
+          "executed_sql_hash": "7d90cbf80dc53e3aee4aedb84c9acc08c2dd6deefd7d8fdfb94ab813795f34aa",
+          "parameters_sha256": "9005252a6afc9ddded9ff9e5e890a9fd37942f011942a596fb28e5007950a4ff",
+          "scope_hash": "780fe4af17777632003fb22aa03f7c9d0cc5936a60763f4bc49c1c5675c5c4ab",
+          "snapshot_id": "g1-04-r0-test-3359e4caad8748d08b25a12dddfb1baf",
+          "snapshot_hash": "1fffe28d3e7d6b103669b9bd6cad64958ccb46ad3be3cd5c035014ccc9b88218",
+          "quality_checked_snapshot_hash": "1fffe28d3e7d6b103669b9bd6cad64958ccb46ad3be3cd5c035014ccc9b88218",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 4,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 5,
+            "U": 4,
+            "rate": "4/5"
+          },
+          "current": {
+            "N": 6,
+            "U": 2,
+            "rate": "1/3"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 3,
+                "weight": "3/5",
+                "rate": "1",
+                "weighted_rate": "3/5"
+              }
+            },
+            "lifecycle": "exit",
+            "contributions": {
+              "exit": "-3/5"
+            },
+            "net_contribution": "-3/5"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 1,
+                "weight": "2/5",
+                "rate": "1/2",
+                "weighted_rate": "1/5"
+              }
+            },
+            "lifecycle": "exit",
+            "contributions": {
+              "exit": "-1/5"
+            },
+            "net_contribution": "-1/5"
+          },
+          "c": {
+            "windows": {
+              "current": {
+                "N": 2,
+                "U": 0,
+                "weight": "1/3",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "lifecycle": "entry",
+            "contributions": {
+              "entry": "0"
+            },
+            "net_contribution": "0"
+          },
+          "d": {
+            "windows": {
+              "current": {
+                "N": 4,
+                "U": 2,
+                "weight": "2/3",
+                "rate": "1/2",
+                "weighted_rate": "1/3"
+              }
+            },
+            "lifecycle": "entry",
+            "contributions": {
+              "entry": "1/3"
+            },
+            "net_contribution": "1/3"
+          }
+        },
+        "absolute_change_ratio": "-7/15",
+        "relative_change": "-7/12",
+        "contribution_sum": "-7/15",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-17",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "598f22761e0e16bbd53a47dd10fd984bad2e2cd405fc28e680f5b9f0a70b6a0e",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "0d41f40e2d7eec02ad23de40cb14cc23abc5134b9e7b4c6670b7fde7e122a70d",
+      "snapshot_id": "g1-04-r0-test-a2e44c9e92834e3bb992b59a443d8247",
+      "snapshot_hash": "9b837cc5ec58670d1ba0e5336b6f4cb5e8afed9ef3e247eb4f210b0fdf7c18bd",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "f48b5b5102ead37ad66f6f9c3a4894174efcffe28a3c187712d4c25f7e3baf1e",
+          "parameters_sha256": "60894c77924a80291d19f53668be75ef7a194233770f1b719fb2501dbe19adf3",
+          "scope_hash": "0d41f40e2d7eec02ad23de40cb14cc23abc5134b9e7b4c6670b7fde7e122a70d",
+          "snapshot_id": "g1-04-r0-test-a2e44c9e92834e3bb992b59a443d8247",
+          "snapshot_hash": "9b837cc5ec58670d1ba0e5336b6f4cb5e8afed9ef3e247eb4f210b0fdf7c18bd",
+          "quality_checked_snapshot_hash": "9b837cc5ec58670d1ba0e5336b6f4cb5e8afed9ef3e247eb4f210b0fdf7c18bd",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "channel",
+          "executed_sql_hash": "5c0a985f7269c52b5d57982a314d42dbeb28309b94654ebe948f77a0324b72c4",
+          "parameters_sha256": "60894c77924a80291d19f53668be75ef7a194233770f1b719fb2501dbe19adf3",
+          "scope_hash": "0d41f40e2d7eec02ad23de40cb14cc23abc5134b9e7b4c6670b7fde7e122a70d",
+          "snapshot_id": "g1-04-r0-test-a2e44c9e92834e3bb992b59a443d8247",
+          "snapshot_hash": "9b837cc5ec58670d1ba0e5336b6f4cb5e8afed9ef3e247eb4f210b0fdf7c18bd",
+          "quality_checked_snapshot_hash": "9b837cc5ec58670d1ba0e5336b6f4cb5e8afed9ef3e247eb4f210b0fdf7c18bd",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 6,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "channel",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 8,
+            "U": 4,
+            "rate": "1/2"
+          },
+          "current": {
+            "N": 7,
+            "U": 4,
+            "rate": "4/7"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 1,
+                "weight": "3/8",
+                "rate": "1/3",
+                "weighted_rate": "1/8"
+              },
+              "current": {
+                "N": 2,
+                "U": 2,
+                "weight": "2/7",
+                "rate": "1",
+                "weighted_rate": "2/7"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "37/168",
+              "structure": "-5/84"
+            },
+            "net_contribution": "9/56"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 1,
+                "U": 0,
+                "weight": "1/8",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "lifecycle": "exit",
+            "contributions": {
+              "exit": "0"
+            },
+            "net_contribution": "0"
+          },
+          "c": {
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 3,
+                "weight": "1/2",
+                "rate": "3/4",
+                "weighted_rate": "3/8"
+              }
+            },
+            "lifecycle": "exit",
+            "contributions": {
+              "exit": "-3/8"
+            },
+            "net_contribution": "-3/8"
+          },
+          "d": {
+            "windows": {
+              "current": {
+                "N": 3,
+                "U": 2,
+                "weight": "3/7",
+                "rate": "2/3",
+                "weighted_rate": "2/7"
+              }
+            },
+            "lifecycle": "entry",
+            "contributions": {
+              "entry": "2/7"
+            },
+            "net_contribution": "2/7"
+          },
+          "e": {
+            "windows": {
+              "current": {
+                "N": 2,
+                "U": 0,
+                "weight": "2/7",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "lifecycle": "entry",
+            "contributions": {
+              "entry": "0"
+            },
+            "net_contribution": "0"
+          }
+        },
+        "absolute_change_ratio": "1/14",
+        "relative_change": "1/7",
+        "contribution_sum": "1/14",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-18",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "fc35ea0ec7364c2a169cdd02352edd9e2bfa486e473fbe0f0c927620e57c0d11",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "cd26ae02a42db9989d29a69803fc376c299a2ff1408df3745f02b15412ac2816",
+      "snapshot_id": "g1-04-r0-test-0f41ff2848cd4c2aaff7501e37ef6f61",
+      "snapshot_hash": "27869af426ecb2d94d706e0c67326b909a2df4124e9f0c2c53ffd4d2559c1302",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "a6f743a6ad9a02ffb8422c710cbbf1990596701268c4068073c14abb476dad32",
+          "parameters_sha256": "9ec64b1b883c282b30cafb04b5a1ea5bbfd959569dd81497e90c1481e13ac3c5",
+          "scope_hash": "cd26ae02a42db9989d29a69803fc376c299a2ff1408df3745f02b15412ac2816",
+          "snapshot_id": "g1-04-r0-test-0f41ff2848cd4c2aaff7501e37ef6f61",
+          "snapshot_hash": "27869af426ecb2d94d706e0c67326b909a2df4124e9f0c2c53ffd4d2559c1302",
+          "quality_checked_snapshot_hash": "27869af426ecb2d94d706e0c67326b909a2df4124e9f0c2c53ffd4d2559c1302",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "region",
+          "executed_sql_hash": "2578edaf2102e4d2f96b28d1ba21c3957ad5ba2af7ad8c0083af1239bf1c0877",
+          "parameters_sha256": "9ec64b1b883c282b30cafb04b5a1ea5bbfd959569dd81497e90c1481e13ac3c5",
+          "scope_hash": "cd26ae02a42db9989d29a69803fc376c299a2ff1408df3745f02b15412ac2816",
+          "snapshot_id": "g1-04-r0-test-0f41ff2848cd4c2aaff7501e37ef6f61",
+          "snapshot_hash": "27869af426ecb2d94d706e0c67326b909a2df4124e9f0c2c53ffd4d2559c1302",
+          "quality_checked_snapshot_hash": "27869af426ecb2d94d706e0c67326b909a2df4124e9f0c2c53ffd4d2559c1302",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 3,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "region",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 6,
+            "U": 3,
+            "rate": "1/2"
+          },
+          "current": {
+            "N": 5,
+            "U": 5,
+            "rate": "1"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 1,
+                "weight": "1/2",
+                "rate": "1/3",
+                "weighted_rate": "1/6"
+              }
+            },
+            "lifecycle": "exit",
+            "contributions": {
+              "exit": "-1/6"
+            },
+            "net_contribution": "-1/6"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "2/3",
+                "weighted_rate": "1/3"
+              }
+            },
+            "lifecycle": "exit",
+            "contributions": {
+              "exit": "-1/3"
+            },
+            "net_contribution": "-1/3"
+          },
+          "c": {
+            "windows": {
+              "current": {
+                "N": 5,
+                "U": 5,
+                "weight": "1",
+                "rate": "1",
+                "weighted_rate": "1"
+              }
+            },
+            "lifecycle": "entry",
+            "contributions": {
+              "entry": "1"
+            },
+            "net_contribution": "1"
+          }
+        },
+        "absolute_change_ratio": "1/2",
+        "relative_change": "1",
+        "contribution_sum": "1/2",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-19",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "2ef093ea1f083865d753844f240338afe545530d5a35f63e64a0d403c353ce40",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "d544d7ee77068223b4c4cc6e11213fea05ce22d4a8535d2e2e7bfa7c0fe15a9d",
+      "snapshot_id": "g1-04-r0-test-b80a83cf5a1040869379a6e320ba916a",
+      "snapshot_hash": "73747af400bcd096d3b0b4855b0dfe344719cc9f2060494a0a69762acb07d771",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "f47797a43318ddd39feb14630870ea2eb045e55f6476526c70168615e604b463",
+          "parameters_sha256": "8928e897dcec4ad0f8392a9a6f38310726d504d1ff4f9939f1f6a1285137a1e9",
+          "scope_hash": "d544d7ee77068223b4c4cc6e11213fea05ce22d4a8535d2e2e7bfa7c0fe15a9d",
+          "snapshot_id": "g1-04-r0-test-b80a83cf5a1040869379a6e320ba916a",
+          "snapshot_hash": "73747af400bcd096d3b0b4855b0dfe344719cc9f2060494a0a69762acb07d771",
+          "quality_checked_snapshot_hash": "73747af400bcd096d3b0b4855b0dfe344719cc9f2060494a0a69762acb07d771",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "category",
+          "executed_sql_hash": "7e5bc176e6d83b4d2d380f5d0088dea6866e24b7fe275af394db908f077ebe87",
+          "parameters_sha256": "8928e897dcec4ad0f8392a9a6f38310726d504d1ff4f9939f1f6a1285137a1e9",
+          "scope_hash": "d544d7ee77068223b4c4cc6e11213fea05ce22d4a8535d2e2e7bfa7c0fe15a9d",
+          "snapshot_id": "g1-04-r0-test-b80a83cf5a1040869379a6e320ba916a",
+          "snapshot_hash": "73747af400bcd096d3b0b4855b0dfe344719cc9f2060494a0a69762acb07d771",
+          "quality_checked_snapshot_hash": "73747af400bcd096d3b0b4855b0dfe344719cc9f2060494a0a69762acb07d771",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 5,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 5,
+            "U": 1,
+            "rate": "1/5"
+          },
+          "current": {
+            "N": 7,
+            "U": 3,
+            "rate": "3/7"
+          }
+        },
+        "groups": {
+          "__unknown__": {
+            "windows": {
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "2/7",
+                "rate": "1/2",
+                "weighted_rate": "1/7"
+              }
+            },
+            "lifecycle": "entry",
+            "contributions": {
+              "entry": "1/7"
+            },
+            "net_contribution": "1/7"
+          },
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 1,
+                "weight": "3/5",
+                "rate": "1/3",
+                "weighted_rate": "1/5"
+              },
+              "current": {
+                "N": 3,
+                "U": 1,
+                "weight": "3/7",
+                "rate": "1/3",
+                "weighted_rate": "1/7"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "0",
+              "structure": "-2/35"
+            },
+            "net_contribution": "-2/35"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 0,
+                "weight": "2/5",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "2/7",
+                "rate": "1/2",
+                "weighted_rate": "1/7"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "6/35",
+              "structure": "-1/35"
+            },
+            "net_contribution": "1/7"
+          }
+        },
+        "absolute_change_ratio": "8/35",
+        "relative_change": "8/7",
+        "contribution_sum": "8/35",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-20",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "0f0375ae2956727b1769346589dcfa82ee0991c2198e751801c7ddf133583e01",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "da1711a869feb96060688c51ff02a29d5216fcb55bde0b1542e5ed4dc880f4cb",
+      "snapshot_id": "g1-04-r0-test-8ad1d4cb94694725916a675e46084ddd",
+      "snapshot_hash": "48296ebbe9cdca73249adc28b05cf05d8d780e522981d022f33a22b08e9905e7",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "f6faa6eab6a66c018509b43db0bd10a469990a0b3223415966b125dcfe9bf2b0",
+          "parameters_sha256": "35bc571f1710c74f84e9993393c749ea19c93b93a71fcb0f271d64169835a28d",
+          "scope_hash": "da1711a869feb96060688c51ff02a29d5216fcb55bde0b1542e5ed4dc880f4cb",
+          "snapshot_id": "g1-04-r0-test-8ad1d4cb94694725916a675e46084ddd",
+          "snapshot_hash": "48296ebbe9cdca73249adc28b05cf05d8d780e522981d022f33a22b08e9905e7",
+          "quality_checked_snapshot_hash": "48296ebbe9cdca73249adc28b05cf05d8d780e522981d022f33a22b08e9905e7",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "category",
+          "executed_sql_hash": "7fc64c25bedb51452bcd98caf13ae234c0c51fc012a9d52417e54c30374a43a7",
+          "parameters_sha256": "35bc571f1710c74f84e9993393c749ea19c93b93a71fcb0f271d64169835a28d",
+          "scope_hash": "da1711a869feb96060688c51ff02a29d5216fcb55bde0b1542e5ed4dc880f4cb",
+          "snapshot_id": "g1-04-r0-test-8ad1d4cb94694725916a675e46084ddd",
+          "snapshot_hash": "48296ebbe9cdca73249adc28b05cf05d8d780e522981d022f33a22b08e9905e7",
+          "quality_checked_snapshot_hash": "48296ebbe9cdca73249adc28b05cf05d8d780e522981d022f33a22b08e9905e7",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 3,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 5,
+            "U": 2,
+            "rate": "2/5"
+          },
+          "current": {
+            "N": 5,
+            "U": 2,
+            "rate": "2/5"
+          }
+        },
+        "groups": {
+          "__unknown__": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 2,
+                "weight": "3/5",
+                "rate": "2/3",
+                "weighted_rate": "2/5"
+              }
+            },
+            "lifecycle": "exit",
+            "contributions": {
+              "exit": "-2/5"
+            },
+            "net_contribution": "-2/5"
+          },
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 0,
+                "weight": "2/5",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 5,
+                "U": 2,
+                "weight": "1",
+                "rate": "2/5",
+                "weighted_rate": "2/5"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "7/25",
+              "structure": "3/25"
+            },
+            "net_contribution": "2/5"
+          }
+        },
+        "absolute_change_ratio": "0",
+        "relative_change": "0",
+        "contribution_sum": "0",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-21",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "778b1a94f254084bbe37b9d983038eef993b973c83bdcd04ea806ce3ed40a047",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "cf59307fbc33c61b9b4b1996c521143ef47bce3844a3b8834c7460cc6676041b",
+      "snapshot_id": "g1-04-r0-test-6f9a6356b6504a7ab314cb65449aa9a8",
+      "snapshot_hash": "5c02ef13c385956148edf0922aad75d4977b1600bf2dc518f0a6a3dbafc7a1ac",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "acb2b45814c6c2136cfa33db8540dec8107331b8f623a0a6126ab22c24280c0f",
+          "parameters_sha256": "eada0a7664387682821f48277ac79148a36d252b7884b54b685dd7d440897ed8",
+          "scope_hash": "cf59307fbc33c61b9b4b1996c521143ef47bce3844a3b8834c7460cc6676041b",
+          "snapshot_id": "g1-04-r0-test-6f9a6356b6504a7ab314cb65449aa9a8",
+          "snapshot_hash": "5c02ef13c385956148edf0922aad75d4977b1600bf2dc518f0a6a3dbafc7a1ac",
+          "quality_checked_snapshot_hash": "5c02ef13c385956148edf0922aad75d4977b1600bf2dc518f0a6a3dbafc7a1ac",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "category",
+          "executed_sql_hash": "3b72300badadc61da331f8e4fbe46411ca10aaaae87b0704c3f377ec5bb3068b",
+          "parameters_sha256": "eada0a7664387682821f48277ac79148a36d252b7884b54b685dd7d440897ed8",
+          "scope_hash": "cf59307fbc33c61b9b4b1996c521143ef47bce3844a3b8834c7460cc6676041b",
+          "snapshot_id": "g1-04-r0-test-6f9a6356b6504a7ab314cb65449aa9a8",
+          "snapshot_hash": "5c02ef13c385956148edf0922aad75d4977b1600bf2dc518f0a6a3dbafc7a1ac",
+          "quality_checked_snapshot_hash": "5c02ef13c385956148edf0922aad75d4977b1600bf2dc518f0a6a3dbafc7a1ac",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 4,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 7,
+            "U": 3,
+            "rate": "3/7"
+          },
+          "current": {
+            "N": 7,
+            "U": 3,
+            "rate": "3/7"
+          }
+        },
+        "groups": {
+          "__unknown__": {
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 2,
+                "weight": "2/7",
+                "rate": "1",
+                "weighted_rate": "2/7"
+              },
+              "current": {
+                "N": 5,
+                "U": 2,
+                "weight": "5/7",
+                "rate": "2/5",
+                "weighted_rate": "2/7"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "-3/10",
+              "structure": "3/10"
+            },
+            "net_contribution": "0"
+          },
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 5,
+                "U": 1,
+                "weight": "5/7",
+                "rate": "1/5",
+                "weighted_rate": "1/7"
+              },
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "2/7",
+                "rate": "1/2",
+                "weighted_rate": "1/7"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "3/20",
+              "structure": "-3/20"
+            },
+            "net_contribution": "0"
+          }
+        },
+        "absolute_change_ratio": "0",
+        "relative_change": "0",
+        "contribution_sum": "0",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-22",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "535f9c982ade0e471e1054cf9270b891fb8f3d12897c31b28ce92b57dfc935f8",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "ec079847d96a36c58e4ce01176bcfedeaafe328a8a06e6900343ad7aac73b06c",
+      "snapshot_id": "g1-04-r0-test-070e66f05e5d43a28973cf79f57ebd96",
+      "snapshot_hash": "7bbd5b61bad4afc18f8d8c3cb1444f403c1b98fa26ac29e9510d6410ff3b8edf",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "57f74bbdb2b0a181453d453a505440428ec2b7990282d38763fa1816c25521a6",
+          "parameters_sha256": "4d8241dd8d311b8dc164e74f0a0daa9dc0cd3d9928ef08a818cbe7367802e5bc",
+          "scope_hash": "ec079847d96a36c58e4ce01176bcfedeaafe328a8a06e6900343ad7aac73b06c",
+          "snapshot_id": "g1-04-r0-test-070e66f05e5d43a28973cf79f57ebd96",
+          "snapshot_hash": "7bbd5b61bad4afc18f8d8c3cb1444f403c1b98fa26ac29e9510d6410ff3b8edf",
+          "quality_checked_snapshot_hash": "7bbd5b61bad4afc18f8d8c3cb1444f403c1b98fa26ac29e9510d6410ff3b8edf",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "channel",
+          "executed_sql_hash": "31743dae88939843b4981336e8b4e2a95a642f6e3f3474c49c38ee9147fff1c8",
+          "parameters_sha256": "4d8241dd8d311b8dc164e74f0a0daa9dc0cd3d9928ef08a818cbe7367802e5bc",
+          "scope_hash": "ec079847d96a36c58e4ce01176bcfedeaafe328a8a06e6900343ad7aac73b06c",
+          "snapshot_id": "g1-04-r0-test-070e66f05e5d43a28973cf79f57ebd96",
+          "snapshot_hash": "7bbd5b61bad4afc18f8d8c3cb1444f403c1b98fa26ac29e9510d6410ff3b8edf",
+          "quality_checked_snapshot_hash": "7bbd5b61bad4afc18f8d8c3cb1444f403c1b98fa26ac29e9510d6410ff3b8edf",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 4,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "channel",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 6,
+            "U": 3,
+            "rate": "1/2"
+          },
+          "current": {
+            "N": 6,
+            "U": 3,
+            "rate": "1/2"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 0,
+                "weight": "1/2",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 3,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "2/3",
+                "weighted_rate": "1/3"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "1/3",
+              "structure": "0"
+            },
+            "net_contribution": "1/3"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 3,
+                "weight": "1/2",
+                "rate": "1",
+                "weighted_rate": "1/2"
+              },
+              "current": {
+                "N": 3,
+                "U": 1,
+                "weight": "1/2",
+                "rate": "1/3",
+                "weighted_rate": "1/6"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "-1/3",
+              "structure": "0"
+            },
+            "net_contribution": "-1/3"
+          }
+        },
+        "absolute_change_ratio": "0",
+        "relative_change": "0",
+        "contribution_sum": "0",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-23",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "c5d9e00cbc741c692a33441632b2755662f318e5aa22e40d0a58882c2104a091",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "614613d7c70dbda14698b49464f791a630d8140f88c68f6c7b18caeb217a3bca",
+      "snapshot_id": "g1-04-r0-test-168e06867d6a491e9130bf9ee372258f",
+      "snapshot_hash": "151f8786b340f6fcdd482825adfe40cfd449467802b2416292d6e97f055b0f8f",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "1744fe36b984561828717c663e98e77b8a33b399910765d95697cf9475d6ec02",
+          "parameters_sha256": "d95cd30e4fc3c8687bd2cf0b92054167dac4a5ca496555ec8e4e701711c5a565",
+          "scope_hash": "614613d7c70dbda14698b49464f791a630d8140f88c68f6c7b18caeb217a3bca",
+          "snapshot_id": "g1-04-r0-test-168e06867d6a491e9130bf9ee372258f",
+          "snapshot_hash": "151f8786b340f6fcdd482825adfe40cfd449467802b2416292d6e97f055b0f8f",
+          "quality_checked_snapshot_hash": "151f8786b340f6fcdd482825adfe40cfd449467802b2416292d6e97f055b0f8f",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "region",
+          "executed_sql_hash": "128c369f7b047c72eba45e213a0fdc54c0ee7d122fd32f1a37b9222949d6ab53",
+          "parameters_sha256": "d95cd30e4fc3c8687bd2cf0b92054167dac4a5ca496555ec8e4e701711c5a565",
+          "scope_hash": "614613d7c70dbda14698b49464f791a630d8140f88c68f6c7b18caeb217a3bca",
+          "snapshot_id": "g1-04-r0-test-168e06867d6a491e9130bf9ee372258f",
+          "snapshot_hash": "151f8786b340f6fcdd482825adfe40cfd449467802b2416292d6e97f055b0f8f",
+          "quality_checked_snapshot_hash": "151f8786b340f6fcdd482825adfe40cfd449467802b2416292d6e97f055b0f8f",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 4,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "region",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 6,
+            "U": 2,
+            "rate": "1/3"
+          },
+          "current": {
+            "N": 6,
+            "U": 3,
+            "rate": "1/2"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 2,
+                "U": 1,
+                "weight": "1/3",
+                "rate": "1/2",
+                "weighted_rate": "1/6"
+              },
+              "current": {
+                "N": 3,
+                "U": 1,
+                "weight": "1/2",
+                "rate": "1/3",
+                "weighted_rate": "1/6"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "-5/72",
+              "structure": "5/72"
+            },
+            "net_contribution": "0"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 1,
+                "weight": "2/3",
+                "rate": "1/4",
+                "weighted_rate": "1/6"
+              },
+              "current": {
+                "N": 3,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "2/3",
+                "weighted_rate": "1/3"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "35/144",
+              "structure": "-11/144"
+            },
+            "net_contribution": "1/6"
+          }
+        },
+        "absolute_change_ratio": "1/6",
+        "relative_change": "1/2",
+        "contribution_sum": "1/6",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-24",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "955cab9c9cda23622eb3af050c8f6295b5c41b7fc4f6ae046a19a79834be4d7d",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "6291b585734b0491692557f4a6bae1920c2b8f3fc78db165da70f61bdc3a0f54",
+      "snapshot_id": "g1-04-r0-test-d3c719dc5ded44eabb45754b6c80759c",
+      "snapshot_hash": "07433d0b131b4b3e80bf3a28f7623f0125ae9a8915bc29f807e5e2f9bda9cdbe",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "ef944f3a8f6edc0631d2c2477c43957d5d05eb284f55ecceb97ce5890cf691ef",
+          "parameters_sha256": "cef39427d146740420b278fe8bc1ca7cc72b6c4ab69bf4cc2dbb05473d1df9b5",
+          "scope_hash": "6291b585734b0491692557f4a6bae1920c2b8f3fc78db165da70f61bdc3a0f54",
+          "snapshot_id": "g1-04-r0-test-d3c719dc5ded44eabb45754b6c80759c",
+          "snapshot_hash": "07433d0b131b4b3e80bf3a28f7623f0125ae9a8915bc29f807e5e2f9bda9cdbe",
+          "quality_checked_snapshot_hash": "07433d0b131b4b3e80bf3a28f7623f0125ae9a8915bc29f807e5e2f9bda9cdbe",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "category",
+          "executed_sql_hash": "4b884f9e45f5daac3b5348c197b0a53a65d3edd3492db4d2f6293f5632ea747c",
+          "parameters_sha256": "cef39427d146740420b278fe8bc1ca7cc72b6c4ab69bf4cc2dbb05473d1df9b5",
+          "scope_hash": "6291b585734b0491692557f4a6bae1920c2b8f3fc78db165da70f61bdc3a0f54",
+          "snapshot_id": "g1-04-r0-test-d3c719dc5ded44eabb45754b6c80759c",
+          "snapshot_hash": "07433d0b131b4b3e80bf3a28f7623f0125ae9a8915bc29f807e5e2f9bda9cdbe",
+          "quality_checked_snapshot_hash": "07433d0b131b4b3e80bf3a28f7623f0125ae9a8915bc29f807e5e2f9bda9cdbe",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 3,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 4,
+            "U": 2,
+            "rate": "1/2"
+          },
+          "current": {
+            "N": 4,
+            "U": 2,
+            "rate": "1/2"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 2,
+                "weight": "1",
+                "rate": "1/2",
+                "weighted_rate": "1/2"
+              },
+              "current": {
+                "N": 2,
+                "U": 0,
+                "weight": "1/2",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "-3/8",
+              "structure": "-1/8"
+            },
+            "net_contribution": "-1/2"
+          },
+          "b": {
+            "windows": {
+              "current": {
+                "N": 2,
+                "U": 2,
+                "weight": "1/2",
+                "rate": "1",
+                "weighted_rate": "1/2"
+              }
+            },
+            "lifecycle": "entry",
+            "contributions": {
+              "entry": "1/2"
+            },
+            "net_contribution": "1/2"
+          }
+        },
+        "absolute_change_ratio": "0",
+        "relative_change": "0",
+        "contribution_sum": "0",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-25",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "5ca9e7443857a247e28cde2762972445de04982e745654207463b54aacfd7376",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "654251490e4cc37e046b3ef5f4bc205e5c311adc7362a0655c95839a2d0d6e89",
+      "snapshot_id": "g1-04-r0-test-d7d93915c44b41df8090a1aa121275a6",
+      "snapshot_hash": "0b4f2c430d01dcb66088e19e9d3a8d61a18d56c675b86c36a24d0edef827b574",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "b68275d9dbf18b2d93de20f219e9ee79cf767749d92944ddadeb658cd4eb571e",
+          "parameters_sha256": "8bd9f0006e57be4802ff1f831fe844f7de6db499274651aac2d71e6aea0166d6",
+          "scope_hash": "654251490e4cc37e046b3ef5f4bc205e5c311adc7362a0655c95839a2d0d6e89",
+          "snapshot_id": "g1-04-r0-test-d7d93915c44b41df8090a1aa121275a6",
+          "snapshot_hash": "0b4f2c430d01dcb66088e19e9d3a8d61a18d56c675b86c36a24d0edef827b574",
+          "quality_checked_snapshot_hash": "0b4f2c430d01dcb66088e19e9d3a8d61a18d56c675b86c36a24d0edef827b574",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "region",
+          "executed_sql_hash": "6e7f83194293f541d171e3ca499112e09eea4053a1b7a04074ff2e02de9ff4a9",
+          "parameters_sha256": "8bd9f0006e57be4802ff1f831fe844f7de6db499274651aac2d71e6aea0166d6",
+          "scope_hash": "654251490e4cc37e046b3ef5f4bc205e5c311adc7362a0655c95839a2d0d6e89",
+          "snapshot_id": "g1-04-r0-test-d7d93915c44b41df8090a1aa121275a6",
+          "snapshot_hash": "0b4f2c430d01dcb66088e19e9d3a8d61a18d56c675b86c36a24d0edef827b574",
+          "quality_checked_snapshot_hash": "0b4f2c430d01dcb66088e19e9d3a8d61a18d56c675b86c36a24d0edef827b574",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 5,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "region",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 7,
+            "U": 0,
+            "rate": "0"
+          },
+          "current": {
+            "N": 9,
+            "U": 1,
+            "rate": "1/9"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 0,
+                "weight": "3/7",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 2,
+                "U": 0,
+                "weight": "2/9",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "0",
+              "structure": "0"
+            },
+            "net_contribution": "0"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 0,
+                "weight": "4/7",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 3,
+                "U": 0,
+                "weight": "1/3",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "0",
+              "structure": "0"
+            },
+            "net_contribution": "0"
+          },
+          "c": {
+            "windows": {
+              "current": {
+                "N": 4,
+                "U": 1,
+                "weight": "4/9",
+                "rate": "1/4",
+                "weighted_rate": "1/9"
+              }
+            },
+            "lifecycle": "entry",
+            "contributions": {
+              "entry": "1/9"
+            },
+            "net_contribution": "1/9"
+          }
+        },
+        "absolute_change_ratio": "1/9",
+        "relative_change": null,
+        "contribution_sum": "1/9",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-26",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "a6fe9830cb46b843954357af5e788ffcb63e160d6c8476b541ebee5f29c6a339",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "bbdf5db564f757f411304241565b2b60fffb560de85ce9c1327121349fca40c1",
+      "snapshot_id": "g1-04-r0-test-4c909db6a7964574b3f7fff6fbd6ec23",
+      "snapshot_hash": "91372dcdb483a1d4cad135e677b39dccaebaca9d6ccccb00ab3696e9e94612e0",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "50afe2aea1998f28b46722051f9bac5029eaa98dfda25e88b22bd45b714e48f1",
+          "parameters_sha256": "1de6004cf64cde85c10f62c941be18482ef8de44d1e26250db5815688f59b3db",
+          "scope_hash": "bbdf5db564f757f411304241565b2b60fffb560de85ce9c1327121349fca40c1",
+          "snapshot_id": "g1-04-r0-test-4c909db6a7964574b3f7fff6fbd6ec23",
+          "snapshot_hash": "91372dcdb483a1d4cad135e677b39dccaebaca9d6ccccb00ab3696e9e94612e0",
+          "quality_checked_snapshot_hash": "91372dcdb483a1d4cad135e677b39dccaebaca9d6ccccb00ab3696e9e94612e0",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "channel",
+          "executed_sql_hash": "cbfd8b1a7e089df11a42b7a70c62d64519bf2b169b42d7c1ecf7306013d925d1",
+          "parameters_sha256": "1de6004cf64cde85c10f62c941be18482ef8de44d1e26250db5815688f59b3db",
+          "scope_hash": "bbdf5db564f757f411304241565b2b60fffb560de85ce9c1327121349fca40c1",
+          "snapshot_id": "g1-04-r0-test-4c909db6a7964574b3f7fff6fbd6ec23",
+          "snapshot_hash": "91372dcdb483a1d4cad135e677b39dccaebaca9d6ccccb00ab3696e9e94612e0",
+          "quality_checked_snapshot_hash": "91372dcdb483a1d4cad135e677b39dccaebaca9d6ccccb00ab3696e9e94612e0",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 4,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "channel",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 4,
+            "U": 0,
+            "rate": "0"
+          },
+          "current": {
+            "N": 7,
+            "U": 2,
+            "rate": "2/7"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 1,
+                "U": 0,
+                "weight": "1/4",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 5,
+                "U": 1,
+                "weight": "5/7",
+                "rate": "1/5",
+                "weighted_rate": "1/7"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "27/280",
+              "structure": "13/280"
+            },
+            "net_contribution": "1/7"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 0,
+                "weight": "3/4",
+                "rate": "0",
+                "weighted_rate": "0"
+              },
+              "current": {
+                "N": 2,
+                "U": 1,
+                "weight": "2/7",
+                "rate": "1/2",
+                "weighted_rate": "1/7"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "29/112",
+              "structure": "-13/112"
+            },
+            "net_contribution": "1/7"
+          }
+        },
+        "absolute_change_ratio": "2/7",
+        "relative_change": null,
+        "contribution_sum": "2/7",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-27",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "91337c3122bdae1c245cd408780ca343dad7d8ee71caf2942aef3c00e7192a58",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "511dea31c4b7dbeaed3f7b0b65d9ec15c9b71fc83bd354ca1ec412ee947f828e",
+      "snapshot_id": "g1-04-r0-test-1d73e432fdd741f696be0b98e55b88d8",
+      "snapshot_hash": "48a0e264da0a65b4dc27345a9e62d370b5c26c881201411b787a87a3d667d7fb",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "d7fd593f143bcae86eb9bff9a4b0ee866edf04ca2099fff6dc27d3cb2d0af628",
+          "parameters_sha256": "6ca3036f18253028efc7ed8890d8aca5ee46d728c7ece4a6c733d157be822815",
+          "scope_hash": "511dea31c4b7dbeaed3f7b0b65d9ec15c9b71fc83bd354ca1ec412ee947f828e",
+          "snapshot_id": "g1-04-r0-test-1d73e432fdd741f696be0b98e55b88d8",
+          "snapshot_hash": "48a0e264da0a65b4dc27345a9e62d370b5c26c881201411b787a87a3d667d7fb",
+          "quality_checked_snapshot_hash": "48a0e264da0a65b4dc27345a9e62d370b5c26c881201411b787a87a3d667d7fb",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "category",
+          "executed_sql_hash": "2a5ffbff1efe5316d1aeb38717e75993b42000e8a74222717f0dfc97f7bb99bd",
+          "parameters_sha256": "6ca3036f18253028efc7ed8890d8aca5ee46d728c7ece4a6c733d157be822815",
+          "scope_hash": "511dea31c4b7dbeaed3f7b0b65d9ec15c9b71fc83bd354ca1ec412ee947f828e",
+          "snapshot_id": "g1-04-r0-test-1d73e432fdd741f696be0b98e55b88d8",
+          "snapshot_hash": "48a0e264da0a65b4dc27345a9e62d370b5c26c881201411b787a87a3d667d7fb",
+          "quality_checked_snapshot_hash": "48a0e264da0a65b4dc27345a9e62d370b5c26c881201411b787a87a3d667d7fb",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 4,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 7,
+            "U": 4,
+            "rate": "4/7"
+          },
+          "current": {
+            "N": 8,
+            "U": 0,
+            "rate": "0"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 2,
+                "weight": "3/7",
+                "rate": "2/3",
+                "weighted_rate": "2/7"
+              },
+              "current": {
+                "N": 3,
+                "U": 0,
+                "weight": "3/8",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "-15/56",
+              "structure": "-1/56"
+            },
+            "net_contribution": "-2/7"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 4,
+                "U": 2,
+                "weight": "4/7",
+                "rate": "1/2",
+                "weighted_rate": "2/7"
+              }
+            },
+            "lifecycle": "exit",
+            "contributions": {
+              "exit": "-2/7"
+            },
+            "net_contribution": "-2/7"
+          },
+          "c": {
+            "windows": {
+              "current": {
+                "N": 5,
+                "U": 0,
+                "weight": "5/8",
+                "rate": "0",
+                "weighted_rate": "0"
+              }
+            },
+            "lifecycle": "entry",
+            "contributions": {
+              "entry": "0"
+            },
+            "net_contribution": "0"
+          }
+        },
+        "absolute_change_ratio": "-4/7",
+        "relative_change": "-1",
+        "contribution_sum": "-4/7",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-28",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "d9be49d06cbe97f1156a4e9b4e3d52b9c1a64f2c053704cc0a086ff04e595754",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "777fd55deab0e8eeb477d7249c805997bb89125b237b9cad03b66874120bdb27",
+      "snapshot_id": "g1-04-r0-test-5d0d0b99bf534867bfe5a4f26a2bb09a",
+      "snapshot_hash": "f813b1670eec60b2578cb382df76ca773529214ba5a85382377fa4822c465d12",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "2e728784198907fc36d4d8f5efa1bd6416879054c76ffca2b104c73443661913",
+          "parameters_sha256": "d72842bb521e05ee0175f418a72334e9cc27b48512031ce5b2d73bbc59941039",
+          "scope_hash": "777fd55deab0e8eeb477d7249c805997bb89125b237b9cad03b66874120bdb27",
+          "snapshot_id": "g1-04-r0-test-5d0d0b99bf534867bfe5a4f26a2bb09a",
+          "snapshot_hash": "f813b1670eec60b2578cb382df76ca773529214ba5a85382377fa4822c465d12",
+          "quality_checked_snapshot_hash": "f813b1670eec60b2578cb382df76ca773529214ba5a85382377fa4822c465d12",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "region",
+          "executed_sql_hash": "fe5fcbfcb6b40168ffb4444d20e0e90f0e000e8f04dda3da16d475267dd3387b",
+          "parameters_sha256": "d72842bb521e05ee0175f418a72334e9cc27b48512031ce5b2d73bbc59941039",
+          "scope_hash": "777fd55deab0e8eeb477d7249c805997bb89125b237b9cad03b66874120bdb27",
+          "snapshot_id": "g1-04-r0-test-5d0d0b99bf534867bfe5a4f26a2bb09a",
+          "snapshot_hash": "f813b1670eec60b2578cb382df76ca773529214ba5a85382377fa4822c465d12",
+          "quality_checked_snapshot_hash": "f813b1670eec60b2578cb382df76ca773529214ba5a85382377fa4822c465d12",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 4,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "region",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 11,
+            "U": 6,
+            "rate": "6/11"
+          },
+          "current": {
+            "N": 13,
+            "U": 5,
+            "rate": "5/13"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 1,
+                "weight": "3/11",
+                "rate": "1/3",
+                "weighted_rate": "1/11"
+              },
+              "current": {
+                "N": 7,
+                "U": 4,
+                "weight": "7/13",
+                "rate": "4/7",
+                "weighted_rate": "4/13"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "290/3003",
+              "structure": "361/3003"
+            },
+            "net_contribution": "31/143"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 8,
+                "U": 5,
+                "weight": "8/11",
+                "rate": "5/8",
+                "weighted_rate": "5/11"
+              },
+              "current": {
+                "N": 6,
+                "U": 1,
+                "weight": "6/13",
+                "rate": "1/6",
+                "weighted_rate": "1/13"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "-85/312",
+              "structure": "-361/3432"
+            },
+            "net_contribution": "-54/143"
+          }
+        },
+        "absolute_change_ratio": "-23/143",
+        "relative_change": "-23/78",
+        "contribution_sum": "-23/143",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-29",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "7f7c9a6a38c660ad28f59d4518abf0ea3c9820f4129f70b65acd44d6250f89f3",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "279a23e4e93d4a7059b3c60eae97fc5ec726432a04a880f5a01551eae9a31832",
+      "snapshot_id": "g1-04-r0-test-a5c7b4d108544732b0853d9b36dc8eeb",
+      "snapshot_hash": "18ca13e87e81c98ce2c357b4a3a04e3e31bf171e1fb90f4dce5ea0c92b6a4e15",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "a59e8216795c4932fd15aa5f55039fc40f14b82e5a1d3b9c72469a3506a92095",
+          "parameters_sha256": "357b6ba2f4325589aaf926cb525e1e7017a3a1d3c4174310cc5228ce118b84a5",
+          "scope_hash": "279a23e4e93d4a7059b3c60eae97fc5ec726432a04a880f5a01551eae9a31832",
+          "snapshot_id": "g1-04-r0-test-a5c7b4d108544732b0853d9b36dc8eeb",
+          "snapshot_hash": "18ca13e87e81c98ce2c357b4a3a04e3e31bf171e1fb90f4dce5ea0c92b6a4e15",
+          "quality_checked_snapshot_hash": "18ca13e87e81c98ce2c357b4a3a04e3e31bf171e1fb90f4dce5ea0c92b6a4e15",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "channel",
+          "executed_sql_hash": "34c141774d21f44e292c13d98b0fa4b555202b5deda45481aab0f2a99e180e3b",
+          "parameters_sha256": "357b6ba2f4325589aaf926cb525e1e7017a3a1d3c4174310cc5228ce118b84a5",
+          "scope_hash": "279a23e4e93d4a7059b3c60eae97fc5ec726432a04a880f5a01551eae9a31832",
+          "snapshot_id": "g1-04-r0-test-a5c7b4d108544732b0853d9b36dc8eeb",
+          "snapshot_hash": "18ca13e87e81c98ce2c357b4a3a04e3e31bf171e1fb90f4dce5ea0c92b6a4e15",
+          "quality_checked_snapshot_hash": "18ca13e87e81c98ce2c357b4a3a04e3e31bf171e1fb90f4dce5ea0c92b6a4e15",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "channel",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 13,
+            "U": 6,
+            "rate": "6/13"
+          },
+          "current": {
+            "N": 15,
+            "U": 7,
+            "rate": "7/15"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 13,
+                "U": 6,
+                "weight": "1",
+                "rate": "6/13",
+                "weighted_rate": "6/13"
+              },
+              "current": {
+                "N": 15,
+                "U": 7,
+                "weight": "1",
+                "rate": "7/15",
+                "weighted_rate": "7/15"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "1/195",
+              "structure": "0"
+            },
+            "net_contribution": "1/195"
+          }
+        },
+        "absolute_change_ratio": "1/195",
+        "relative_change": "1/90",
+        "contribution_sum": "1/195",
+        "residual": "0"
+      }
+    },
+    {
+      "case_id": "T05-30",
+      "stage": "完成",
+      "matched": true,
+      "input_sha256": "999af4f186b2acab9f33bd675292d4b7b87e87fc71e0e84bf81ae2f94c18959e",
+      "role": "dax_runtime_a",
+      "domain_id": "domain_m02_a",
+      "scope_hash": "2eb9c4f87ac1789aa4ce31097c273878c5fccd26807d087724fb1ef0e7a0ddb1",
+      "snapshot_id": "g1-04-r0-test-8805edd606544929a0ecf839d28b215c",
+      "snapshot_hash": "1c4ce2d02d28cb14eb1ce6dcca9c58b82bc9969abadeb9e7070759053895d996",
+      "metric_version": "r0-test-metric",
+      "rule_version": "r0-test-rules",
+      "outcome": "ready",
+      "reasons": [],
+      "quality_complete": true,
+      "issues": [],
+      "queries": [
+        {
+          "template_id": "cohort_totals",
+          "template_version": "cohort_totals-r0-v2",
+          "dimension": null,
+          "executed_sql_hash": "146cf71361e557f5521bf66c372e638c6232d83b909aa6be1dfa1f9a65626de2",
+          "parameters_sha256": "0d0788d5b90f9a208405702924442c6c37edfb23d1df836cfb4f7fda0dfc5ec0",
+          "scope_hash": "2eb9c4f87ac1789aa4ce31097c273878c5fccd26807d087724fb1ef0e7a0ddb1",
+          "snapshot_id": "g1-04-r0-test-8805edd606544929a0ecf839d28b215c",
+          "snapshot_hash": "1c4ce2d02d28cb14eb1ce6dcca9c58b82bc9969abadeb9e7070759053895d996",
+          "quality_checked_snapshot_hash": "1c4ce2d02d28cb14eb1ce6dcca9c58b82bc9969abadeb9e7070759053895d996",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 2,
+          "complete": true
+        },
+        {
+          "template_id": "cohort_by_dimension",
+          "template_version": "cohort_by_dimension-r0-v2",
+          "dimension": "category",
+          "executed_sql_hash": "df7f9a249590005cbd18a13ff2e73be116798596fdd98dc65660ad03ae265f97",
+          "parameters_sha256": "0d0788d5b90f9a208405702924442c6c37edfb23d1df836cfb4f7fda0dfc5ec0",
+          "scope_hash": "2eb9c4f87ac1789aa4ce31097c273878c5fccd26807d087724fb1ef0e7a0ddb1",
+          "snapshot_id": "g1-04-r0-test-8805edd606544929a0ecf839d28b215c",
+          "snapshot_hash": "1c4ce2d02d28cb14eb1ce6dcca9c58b82bc9969abadeb9e7070759053895d996",
+          "quality_checked_snapshot_hash": "1c4ce2d02d28cb14eb1ce6dcca9c58b82bc9969abadeb9e7070759053895d996",
+          "quality_profile_version": "dd02-r0-v2",
+          "rows": 6,
+          "complete": true
+        }
+      ],
+      "method": "symmetric-dd02-v1.2",
+      "actual": {
+        "dimension": "category",
+        "unit": "ratio",
+        "totals": {
+          "baseline": {
+            "N": 11,
+            "U": 4,
+            "rate": "4/11"
+          },
+          "current": {
+            "N": 13,
+            "U": 4,
+            "rate": "4/13"
+          }
+        },
+        "groups": {
+          "a": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 2,
+                "weight": "3/11",
+                "rate": "2/3",
+                "weighted_rate": "2/11"
+              },
+              "current": {
+                "N": 7,
+                "U": 1,
+                "weight": "7/13",
+                "rate": "1/7",
+                "weighted_rate": "1/13"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "-58/273",
+              "structure": "323/3003"
+            },
+            "net_contribution": "-15/143"
+          },
+          "b": {
+            "windows": {
+              "baseline": {
+                "N": 5,
+                "U": 1,
+                "weight": "5/11",
+                "rate": "1/5",
+                "weighted_rate": "1/11"
+              }
+            },
+            "lifecycle": "exit",
+            "contributions": {
+              "exit": "-1/11"
+            },
+            "net_contribution": "-1/11"
+          },
+          "c": {
+            "windows": {
+              "baseline": {
+                "N": 3,
+                "U": 1,
+                "weight": "3/11",
+                "rate": "1/3",
+                "weighted_rate": "1/11"
+              },
+              "current": {
+                "N": 3,
+                "U": 2,
+                "weight": "3/13",
+                "rate": "2/3",
+                "weighted_rate": "2/13"
+              }
+            },
+            "lifecycle": "shared",
+            "contributions": {
+              "within": "12/143",
+              "structure": "-3/143"
+            },
+            "net_contribution": "9/143"
+          },
+          "d": {
+            "windows": {
+              "current": {
+                "N": 3,
+                "U": 1,
+                "weight": "3/13",
+                "rate": "1/3",
+                "weighted_rate": "1/13"
+              }
+            },
+            "lifecycle": "entry",
+            "contributions": {
+              "entry": "1/13"
+            },
+            "net_contribution": "1/13"
+          }
+        },
+        "absolute_change_ratio": "-8/143",
+        "relative_change": "-2/13",
+        "contribution_sum": "-8/143",
+        "residual": "0"
+      }
+    }
+  ],
+  "executed": 30,
+  "matched": 30,
+  "failed": []
+}

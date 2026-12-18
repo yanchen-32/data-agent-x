@@ -1,0 +1,31 @@
+case_id,mechanism,dimension,scenario,baseline,current
+T05-01,within,category,权重相等且仅一组退款率上升,a=4/1 b=4/2,a=4/3 b=4/2
+T05-02,within,region,总量翻倍而各地区退款率同步下降,a=2/2 b=3/2,a=4/1 b=6/2
+T05-03,within,channel,三渠道固定权重且局部方向相反,a=2/0 b=3/3 c=5/2,a=2/1 b=3/1 c=5/2
+T05-04,structure,region,完全退款地区缩小而零退款地区扩大,a=5/5 b=2/0,a=1/1 b=6/0
+T05-05,structure,channel,三个固定率渠道同时重配,a=3/1 b=4/2 c=2/2,a=6/2 b=2/1 c=4/4
+T05-06,structure,category,两组同率权重交换产生相反结构项,a=2/1 b=6/3,a=6/3 b=2/1
+T05-07,mixed,category,低退款率组扩张压过两组率上升,a=2/0 b=8/6,a=8/1 b=2/2
+T05-08,mixed,region,高退款率地区扩张压过两组率下降,a=1/1 b=9/2,a=8/7 b=2/0
+T05-09,mixed,channel,三组规模及退款率同时改变,a=2/1 b=5/4 c=3/0,a=4/3 b=3/1 c=6/1
+T05-10,entry,category,仅新增高退款组且原组率不变,a=4/1,a=4/1 b=2/2
+T05-11,entry,channel,新增无退款渠道稀释总体,a=2/1 b=2/2,a=2/1 b=2/2 c=5/0
+T05-12,entry,region,两个新地区同时进入且退款率不同,a=3/2,a=2/1 b=3/1 c=1/1
+T05-13,exit,channel,高退款渠道退出且余组率不变,a=6/1 b=2/2,a=6/1
+T05-14,exit,region,零退款地区退出导致总体上升,a=3/0 b=2/1 c=1/1,b=2/1 c=1/1
+T05-15,exit,category,多个类别退出且余组退款率归零,a=2/1 b=4/3 c=3/1,a=5/0
+T05-16,turnover,category,两窗完全换组且总体下降,a=3/3 b=2/1,c=2/0 d=4/2
+T05-17,turnover,channel,一个共享渠道与多进多退并存,a=3/1 b=1/0 c=4/3,a=2/2 d=3/2 e=2/0
+T05-18,turnover,region,全部原地区退出且新增唯一地区全退,a=3/1 b=3/2,c=5/5
+T05-19,unknown,category,未知类别新增且有退款,a=3/1 b=2/0,a=3/1 b=2/1 __unknown__=2/1
+T05-20,unknown,category,未知类别退出且已知组扩张,a=2/0 __unknown__=3/2,a=5/2
+T05-21,unknown,category,未知组双窗共享且组内率与权重反向变化,__unknown__=2/2 a=5/1,__unknown__=5/2 a=2/1
+T05-22,cancel,channel,双渠道组内贡献完全抵消,a=3/0 b=3/3,a=3/2 b=3/1
+T05-23,cancel,region,单个地区组内与结构非零但净值为零,a=2/1 b=4/1,a=3/1 b=3/2
+T05-24,cancel,category,新增贡献与共享组下降精确抵消,a=4/2,a=2/0 b=2/2
+T05-25,zero,region,零基期率且仅新增组产生退款,a=3/0 b=4/0,a=2/0 b=3/0 c=4/1
+T05-26,zero,channel,零基期率且两共享组首现退款,a=1/0 b=3/0,a=5/1 b=2/1
+T05-27,zero,category,正基期率降至零且含退出和新增,a=3/2 b=4/2,a=3/0 c=5/0
+T05-28,fraction,region,双窗互素总数且有正负组内项,a=3/1 b=8/5,a=7/4 b=6/1
+T05-29,fraction,channel,极小正变化且两窗均为单组,a=13/6,a=15/7
+T05-30,fraction,category,三组循环小数权重与新增及退出,a=3/2 b=5/1 c=3/1,a=7/1 c=3/2 d=3/1
