@@ -99,3 +99,43 @@ a615d0d1c93b36502b8194a6532128691dcf94d4b74cae202c8a111507525bc1  reference/t05/
 d01f25c9ce5976428bc44a4491d01541b9148111193a69429ecda4c7e8768532  src/dataagentx/contribution.py
 28f13a89447347b9ea866d0a8f83b3fcdcc12f812d9386eac97838f7f9279c04  src/dataagentx/cohort_investigation.py
 ```
+
+## 开发候选独立性审查
+
+2026-12-20，T05-05 至 T05-08。对照公开提交 3e1442588f887da9029d3bada23f9bae36956792。上节 12 项指纹全部匹配。复用原始矩阵、开发真值及首批 PG 观测，未重写历史文件，未重复执行 PG。
+
+**审查覆盖 30/30，正式准入 0 例，正式成绩未测量。** [逐例矩阵](../t05/independence.csv) 绑定原始行、生成函数、机制、维度、同机制案例、输入指纹、派生筛查和资格结论。30 例都从登记的 N/U 展开，每组前 U 单次日退款，支付时间固定、全域无地区过滤。每个机制标签有 3 例。输入、标签与观测指纹对应，但没有逐例上游业务事件谱系。不能从案例编号或不同快照推断独立来源。
+
+[审查程序](../t05_audit.py) 在组内保留跨窗关联，以缺席标记补齐组集合，按双窗 N/U 排序，忽略名称、维度与 ID。对比原始计数、按两窗总量最大公约数约分的计数及逐窗占比，正向与时间反转各核对一次。仅比较计数特征，无法识别所有语义派生。
+
+|检查范围|配对数|等价命中|
+|---|---:|---:|
+|30 个开发输入，两两比较，反向对子去重|435|0|
+|30 个开发输入与 9 个历史对照|270|0|
+
+历史对照为 [B01–B06](../../tests/test_contribution_boundaries.py)、[A3-08 v2](../../tests/fixtures/order_boundaries/08_category_entry_exit.json)、[SRS 纯结构与零基期全量换组](../../tests/test_contribution.py)。这些对照中含同源变体，不增加正式分母。程序逐例检查双方，表内按无序对统计。正反控制能检出重命名、整体缩放、分窗缩放及反转组合，并区分跨窗配对已改变的输入。
+
+人工可复查的同类关系包括 07/08 的反向混合效应、10/13 的单组进入与退出、19/20 的未知组进入与退出。各对组计数或组间关联不同，未发现严格数值反转。01–03 与 22 都有固定权重的组内变化，06 与 22 都出现抵消，标签类别本身也不保证机制互斥。无直接数值命中只排除了所查变换。开发标签已公开，缺正式封存和独立事件审阅，统一保留为开发校准。
+
+[正式验收协议及 G1-06 关闭条件](../t05/formal_protocol.md) 登记了 30 个待建位置、真值隔离、封存与评分步骤，以及证据 ID、Claim、舍入、非因果和离线复算的交付要求。待建位置不计为已取得案例。
+
+### 本轮复验
+
+```bash
+.venv/bin/python -B -m reference.t05_audit
+.venv/bin/python -B -m pytest -q --tb=short -o addopts= -p no:cacheprovider tests/test_t05_audit.py tests/test_t05_analysis.py -k 'not postgres'
+.venv/bin/python -I -B reference/regression_checks/check_g0_development_manifest.py
+```
+
+首次生成和再次核验退出码均为 0。离线测试退出码 0，40 通过、1 个 PG 批次未选，0.29 秒。G0 退出码 0，89 文件、11 主例、65 控制变体及 1 衍生 Oracle 通过。无失败项。
+
+### 审查文件 SHA-256
+
+```text
+b8b4eea5072dba5da1462ebb609f077f8322a9ca5ec4853da607bbfe29a2e196  reference/t05/independence.csv
+1b5a005a6d60dbf78d6d8fbbaf5f424e905e8e05070e167945cb3966cb3babc7  reference/t05/formal_protocol.md
+513be19ca6e889e9cde91d7e33e89441685c7f336cbf85d696846ec5683c1132  reference/t05_audit.py
+597d8a4709af2edeac4abea4a69206417c6be26b0d6c5f78777887d8682e1767  tests/test_t05_audit.py
+7ce6a972780ca07350a7e28996865674c2c040f57fedc2d2134f0d3d8f03a463  tests/test_contribution.py
+2a7fc5bee2c1e49732376e47c874247861571b786d30975865958bd3eed323ac  tests/test_contribution_boundaries.py
+```
