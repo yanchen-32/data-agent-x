@@ -1,0 +1,205 @@
+[
+  {
+    "complete": true,
+    "content_hash": "ed33b69f97bcedca7fd71e673c96190e62ffa244e1202cc6b33f733788042d8d",
+    "domain_id": "domain_m02_a",
+    "evidence_id": "321a1f37-df44-440b-87ff-c73c3587d91d",
+    "kind": "quality",
+    "payload": {
+      "checked_snapshot_hash": "35a6c1a6e95b7b0a979c2e61622f90a3363d36231461c19e657821dba1a866e2",
+      "comparable": true,
+      "issues": []
+    },
+    "schema_version": "1.2",
+    "scope_hash": "7fad3bcf1cdb28c7d5982fb0fe2ba222beb7626be835720619daa0f06b2031a8",
+    "scope_version": 1,
+    "source": {
+      "content_hash": "74f3bbf06badd2690596ac3cda790d1d24c8bc89df842c847f7e6b8c35d9f7b7",
+      "source_id": "g1-04-r0-test-c57ecfd2585847c19f96aa2a456a5cd4",
+      "version": "dd02-r0-v2"
+    },
+    "task_id": "b78fc3e2-fd2a-4bb8-8666-b24a71081822",
+    "upstream_ids": []
+  },
+  {
+    "complete": true,
+    "content_hash": "2692e83b6d1f8ceae675650ade08f2f49c2edfc489afd241c06824820ac9f877",
+    "domain_id": "domain_m02_a",
+    "evidence_id": "52fb558e-7e65-4ede-8d2f-09d66d042aca",
+    "kind": "query",
+    "payload": {
+      "executed_sql_hash": "a89d2f22d8e2cab6e12e514fc4eaf2c59c03d9af8b954a17380f511660cec6b9",
+      "query_id": "9b19af75-390b-4c77-bd07-06d7e57244c3",
+      "reused_from": null,
+      "rows": [
+        {
+          "dimension_id": null,
+          "group_id": null,
+          "group_label": null,
+          "paid_orders": 3,
+          "rate": "0.33333333333333333333333333333333333333333333333333",
+          "refunded_orders": 1,
+          "window_index": 0
+        },
+        {
+          "dimension_id": null,
+          "group_id": null,
+          "group_label": null,
+          "paid_orders": 4,
+          "rate": "0.75",
+          "refunded_orders": 3,
+          "window_index": 1
+        }
+      ],
+      "template_id": "cohort_totals",
+      "truncated": false
+    },
+    "schema_version": "1.2",
+    "scope_hash": "7fad3bcf1cdb28c7d5982fb0fe2ba222beb7626be835720619daa0f06b2031a8",
+    "scope_version": 1,
+    "source": {
+      "content_hash": "03bd6fc5868be1377296f5fcd7b39566e7d5e798f9930cf2b67456c30074a66e",
+      "source_id": "cohort_totals",
+      "version": "cohort_totals-r0-v2"
+    },
+    "task_id": "b78fc3e2-fd2a-4bb8-8666-b24a71081822",
+    "upstream_ids": [
+      "321a1f37-df44-440b-87ff-c73c3587d91d"
+    ]
+  },
+  {
+    "complete": true,
+    "content_hash": "d406d7bf1b06f24279e9d5b401a9b9198eb8f2c9dcded636d5f9bd7a7eecd776",
+    "domain_id": "domain_m02_a",
+    "evidence_id": "b416c23e-3f5e-4c87-8065-bf925b026945",
+    "kind": "query",
+    "payload": {
+      "executed_sql_hash": "5a7f0fc60e95ff176e34331f1095309d825c79f4703f7a5d839c95f9c3f4c845",
+      "query_id": "3f0a3673-1e3a-4e09-b74c-b70b820cd89c",
+      "reused_from": null,
+      "rows": [
+        {
+          "dimension_id": "channel",
+          "group_id": "channel_app",
+          "group_label": "移动应用",
+          "paid_orders": 1,
+          "rate": "1",
+          "refunded_orders": 1,
+          "window_index": 0
+        },
+        {
+          "dimension_id": "channel",
+          "group_id": "channel_web",
+          "group_label": "网页",
+          "paid_orders": 2,
+          "rate": "0",
+          "refunded_orders": 0,
+          "window_index": 0
+        },
+        {
+          "dimension_id": "channel",
+          "group_id": "channel_app",
+          "group_label": "移动应用",
+          "paid_orders": 3,
+          "rate": "0.66666666666666666666666666666666666666666666666667",
+          "refunded_orders": 2,
+          "window_index": 1
+        },
+        {
+          "dimension_id": "channel",
+          "group_id": "channel_web",
+          "group_label": "网页",
+          "paid_orders": 1,
+          "rate": "1",
+          "refunded_orders": 1,
+          "window_index": 1
+        }
+      ],
+      "template_id": "cohort_by_dimension",
+      "truncated": false
+    },
+    "schema_version": "1.2",
+    "scope_hash": "7fad3bcf1cdb28c7d5982fb0fe2ba222beb7626be835720619daa0f06b2031a8",
+    "scope_version": 1,
+    "source": {
+      "content_hash": "7520210516cf8bfd32024e8c8c3cb96c2e4a617e0f07e3ee537d209e120411f9",
+      "source_id": "cohort_by_dimension",
+      "version": "cohort_by_dimension-r0-v2"
+    },
+    "task_id": "b78fc3e2-fd2a-4bb8-8666-b24a71081822",
+    "upstream_ids": [
+      "321a1f37-df44-440b-87ff-c73c3587d91d"
+    ]
+  },
+  {
+    "complete": true,
+    "content_hash": "d6f5363a9e663119037a45af41aa57722850b4827bb76fc0525179bdb031a06b",
+    "domain_id": "domain_m02_a",
+    "evidence_id": "1c50127b-fd9c-482c-9fa3-e34eaf35c718",
+    "kind": "analysis",
+    "payload": {
+      "analysis_id": "a8865637-3541-4e31-be46-f19587307dc0",
+      "decomposition_residual": "0",
+      "formula_version": "symmetric-dd02-v1.2",
+      "results": [
+        {
+          "contribution_type": "within",
+          "dimension_id": "channel",
+          "group_id": "channel_app",
+          "group_label": "移动应用",
+          "name": "decomposition_contribution",
+          "reason_code": null,
+          "unit": "ratio",
+          "value": "-0.18055555555555555555555555555555555555555555555556",
+          "window_index": null
+        },
+        {
+          "contribution_type": "structure",
+          "dimension_id": "channel",
+          "group_id": "channel_app",
+          "group_label": "移动应用",
+          "name": "decomposition_contribution",
+          "reason_code": null,
+          "unit": "ratio",
+          "value": "0.34722222222222222222222222222222222222222222222222",
+          "window_index": null
+        },
+        {
+          "contribution_type": "within",
+          "dimension_id": "channel",
+          "group_id": "channel_web",
+          "group_label": "网页",
+          "name": "decomposition_contribution",
+          "reason_code": null,
+          "unit": "ratio",
+          "value": "0.45833333333333333333333333333333333333333333333333",
+          "window_index": null
+        },
+        {
+          "contribution_type": "structure",
+          "dimension_id": "channel",
+          "group_id": "channel_web",
+          "group_label": "网页",
+          "name": "decomposition_contribution",
+          "reason_code": null,
+          "unit": "ratio",
+          "value": "-0.20833333333333333333333333333333333333333333333333",
+          "window_index": null
+        }
+      ]
+    },
+    "schema_version": "1.2",
+    "scope_hash": "7fad3bcf1cdb28c7d5982fb0fe2ba222beb7626be835720619daa0f06b2031a8",
+    "scope_version": 1,
+    "source": {
+      "content_hash": "20ad9c617c9a61a4b9489bc8dd3545b21e358c1b6426ed19fd266f48017cd6ad",
+      "source_id": "decompose_rate_change",
+      "version": "symmetric-dd02-v1.2"
+    },
+    "task_id": "b78fc3e2-fd2a-4bb8-8666-b24a71081822",
+    "upstream_ids": [
+      "52fb558e-7e65-4ede-8d2f-09d66d042aca",
+      "b416c23e-3f5e-4c87-8065-bf925b026945"
+    ]
+  }
+]
