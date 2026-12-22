@@ -12,6 +12,7 @@ import pytest
 
 from dataagentx.cohort_investigation import investigate_dimension, investigate_totals
 from dataagentx.contribution import decompose_rate_change
+from dataagentx.evidence_resolver import EvidenceResolver
 from dataagentx.evidence_store import EvidenceError, EvidenceStore, canonical, decimal_text, fingerprint
 from dataagentx.scope import BoundaryError
 from test_g1_postgres_publication import (
@@ -69,6 +70,11 @@ def test_real_chain_and_exact_readback(saved):
     store = EvidenceStore()
     assert len(set(ids)) == 4 and all(isinstance(key, UUID) for key in ids)
     docs = [store.read(key, **binding) for key in ids]
+    for key, doc in zip(ids, docs, strict=True):
+        assert EvidenceStore().read(key, **binding) == doc
+        env = doc["envelope"]
+        assert env["source"]["content_hash"] == fingerprint(doc["private"])
+        assert env["content_hash"] == fingerprint({k: v for k, v in env.items() if k != "content_hash"})
     quality, total, groups, analysis = [d["envelope"] for d in docs]
     assert quality["upstream_ids"] == []
     assert total["upstream_ids"] == groups["upstream_ids"] == [str(ids[0])]
@@ -208,3 +214,106 @@ def test_archived_envelopes():
     assert rows[1]["upstream_ids"] == rows[2]["upstream_ids"] == [rows[0]["evidence_id"]]
     assert rows[3]["upstream_ids"] == [rows[1]["evidence_id"], rows[2]["evidence_id"]]
     assert rows[3]["payload"]["decomposition_residual"] == "0"
+
+
+def _resolver(binding, store=None):
+    return EvidenceResolver(
+        store or EvidenceStore(), current_reader=lambda: binding["authorization"],
+        task_scope=lambda task, auth: binding["scope"] if task == binding["task_id"] else None,
+    )
+
+
+def _assert_error(response, status, code, message, **details):
+    actual, body = response
+    assert actual == status
+    assert UUID(body["request_id"]).version == 4
+    assert body == {"request_id": body["request_id"], "error": {
+        "code": code, "message": message, "retryable": status == 503, "details": details,
+    }}
+
+
+def test_resolver_authentication_precedes_lookup():
+    service = _resolver({"authorization": None})
+    _assert_error(service.resolve("bad", "bad"), 401, "UNAUTHENTICATED", "需要有效身份")
+
+
+@requires_state
+def test_resolve_public_envelopes_and_revoke(saved):
+    ids, binding, _ = saved
+    service = _resolver(binding)
+    task = str(binding["task_id"])
+    for key in ids:
+        status, body = service.resolve(task, str(key))
+        assert status == 200
+        assert body == EvidenceStore().read(key, **binding)["envelope"]
+        assert "private" not in body
+    for field in ("task_id", "evidence_id"):
+        args = {"task_id": task, "evidence_id": str(ids[1]), field: "invalid"}
+        _assert_error(service.resolve(**args), 400, "INVALID_REQUEST", "请求格式无效", fields=[field])
+    auth = binding["authorization"]
+    try:
+        binding["authorization"] = replace(auth, auth_version=auth.auth_version + 1)
+        _assert_error(service.resolve(task, str(ids[1])), 404, "NOT_FOUND", "未找到证据")
+    finally:
+        binding["authorization"] = auth
+
+
+@pytest.mark.parametrize("case", [
+    "domain", "snapshot", "snapshot_hash", "staged", "region", "principal",
+    "other_task", "unknown_task", "forged_id",
+])
+@requires_state
+def test_resolve_hidden_relationships(saved, install_control, case, state_db, request):
+    ids, binding, _ = saved
+    task, key = binding["task_id"], ids[1]
+    auth = binding["authorization"]
+    if case in ("domain", "snapshot"):
+        other, scope, _ = install_control(
+            CHANNEL_FIXTURE, side="b" if case == "domain" else "a",
+            snapshot_id=binding["scope"].snapshot_id if case == "domain" else None,
+            context_changes={"dimensions": ["channel"]},
+        )
+        binding = binding | dict(authorization=other, scope=scope)
+    elif case in ("snapshot_hash", "staged", "region"):
+        changes = {"snapshot_hash": dict(snapshot_hash="0" * 64), "staged": dict(status="staged"),
+                   "region": dict(allowed_regions=frozenset())}[case]
+        grant = replace(auth.snapshots[0], **changes)
+        binding = binding | dict(authorization=replace(auth, snapshots=(grant,)))
+    elif case == "principal":
+        binding = binding | dict(authorization=replace(auth, principal_id="another_reader"))
+    elif case == "other_task":
+        # 两个任务属于同一主体、同一 Scope，且都真实存在。
+        _, _, result = saved
+        other = binding | dict(task_id=uuid4())
+        key = EvidenceStore().save(result, **other)[1]
+
+        def cleanup():
+            with state_db, state_db.cursor() as cur:
+                for table in ("evidences", "evidence_scopes"):
+                    cur.execute(f"DELETE FROM dax_state.{table} WHERE task_id=%s", (str(other["task_id"]),))
+
+        request.addfinalizer(cleanup)
+    elif case == "unknown_task":
+        task = uuid4()
+    else:
+        key = uuid4()
+    _assert_error(_resolver(binding).resolve(str(task), str(key)), 404, "NOT_FOUND", "未找到证据")
+
+
+@requires_state
+def test_resolve_corruption_and_unavailable(saved, state_db):
+    import psycopg2
+
+    ids, binding, _ = saved
+    task = str(binding["task_id"])
+
+    def unavailable():
+        raise psycopg2.OperationalError("private connection details")
+
+    _assert_error(_resolver(binding, EvidenceStore(unavailable)).resolve(task, str(ids[1])),
+                  503, "DEPENDENCY_UNAVAILABLE", "证据服务暂不可用")
+    with state_db, state_db.cursor() as cur:
+        cur.execute("""UPDATE dax_state.evidences SET document=replace(document, '"paid_orders":3',
+                       '"paid_orders":999') WHERE evidence_id=%s""", (str(ids[1]),))
+    for key in (ids[1], ids[-1]):
+        _assert_error(_resolver(binding).resolve(task, str(key)), 500, "INTERNAL_ERROR", "证据读取失败")

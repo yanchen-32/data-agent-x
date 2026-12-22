@@ -161,3 +161,7 @@ M02 回归使用两域冻结输入构造独立授权上下文。替身执行器�
 [EvidenceStore](../src/dataagentx/evidence_store.py) 使用与业务库分开的 `app_state` 和专用 `dax_evidence` 身份。管理员在该库执行[初始化 SQL](../sql/g1_evidence_store.sql)，服务账号只有证据表的读取和追加权限。服务端显式调用 `save()`，将一次完整 ready 调查的质量摘要、总体查询、可选分组查询与相应贡献证据写入同一短事务。受信任务 UUID 首次绑定主体、授权版本和单个冻结 Scope，后续访问沿用该关系。当前无任务生命周期服务，调用方负责提供真实任务身份及最新授权。
 
 `read()` 重新校验授权，在同一只读快照内检查上游关系、完整性及内容摘要。冻结 EvidenceEnvelope 与服务端的精确分数及执行来源分开保存。内部读回对象含受控明细，不能直接返回给外部。当前未接入知识证据、阻断调查归档、报告接口或 TTL。[字段映射与实测记录](../reference/regression_checks/G1_06a_evidence.md)
+
+### 证据授权解析
+
+[EvidenceResolver.resolve(task_id, evidence_id)](../src/dataagentx/evidence_resolver.py) 实现 getEvidence 的服务层。服务端注入当前读取者和可见任务 Scope 查询函数，每次调用重新获取身份与任务范围。存储层再次校验当前主体、授权版本、域、已批准快照、地区、任务绑定和上游摘要。成功仅返回 EvidenceEnvelope。跨关系与不存在统一返回 404，内部损坏返回脱敏错误。当前由测试装配读取者和任务目录，尚未挂接 HTTP、Bearer 认证或持久化任务服务。[验收矩阵](../reference/regression_checks/G1_06b_resolution.md)

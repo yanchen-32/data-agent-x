@@ -19,6 +19,10 @@ class EvidenceError(ValueError):
     """证据不可用，不向调用方暴露其他任务的内容。"""
 
 
+class EvidenceNotFound(EvidenceError):
+    """当前任务范围内找不到目标，禁止向外区分具体原因。"""
+
+
 def canonical(value) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
@@ -130,6 +134,8 @@ def _verified(root, load, task, scope):
         active.add(key)
         document = load(key)
         if document is None:
+            if len(active) == 1:
+                raise EvidenceNotFound("证据或上游缺失")
             raise EvidenceError("证据或上游缺失")
         env, private = document["envelope"], document["private"]
         if (env["evidence_id"] != key or env["task_id"] != str(task) or env["domain_id"] != scope.domain_id
@@ -176,13 +182,18 @@ class EvidenceStore:
 
     @contextmanager
     def _transaction(self, *, readonly):
-        with closing(self._connect()) as conn:
-            conn.set_session(isolation_level="REPEATABLE READ", readonly=readonly, autocommit=False)
-            with conn, conn.cursor() as cur:
-                cur.execute("SELECT current_database(), session_user, current_user")
-                if cur.fetchone() != ("app_state", "dax_evidence", "dax_evidence"):
-                    raise EvidenceError("证据存储目标错误")
-                yield cur
+        import psycopg2
+
+        try:
+            with closing(self._connect()) as conn:
+                conn.set_session(isolation_level="REPEATABLE READ", readonly=readonly, autocommit=False)
+                with conn, conn.cursor() as cur:
+                    cur.execute("SELECT current_database(), session_user, current_user")
+                    if cur.fetchone() != ("app_state", "dax_evidence", "dax_evidence"):
+                        raise EvidenceError("证据存储目标错误")
+                    yield cur
+        except (psycopg2.OperationalError, psycopg2.InterfaceError) as exc:
+            raise ConnectionError("证据数据库暂不可用") from exc
 
     @staticmethod
     def _binding(task_id, scope, authorization):
@@ -198,7 +209,7 @@ class EvidenceStore:
                        WHERE (task_id,domain_id,scope_id,scope_version,scope_hash,principal_id,auth_version)
                        = (%s,%s,%s,%s,%s,%s,%s)""", binding)
         if not cur.fetchone():
-            raise EvidenceError("未找到授权的任务范围")
+            raise EvidenceNotFound("未找到授权的任务范围")
 
     def save(self, result: CohortInvestigation, *, task_id: UUID, scope: ScopeSpec,
              authorization: AuthorizationContext) -> tuple[UUID, ...]:
