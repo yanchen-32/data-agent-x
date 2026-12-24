@@ -1,0 +1,511 @@
+{
+  "report": {
+    "task_id": "2714cfdf-9019-4ead-8f18-27f4c416213c",
+    "scope_hash": "d9bf28e634580e167d09df6083528a3d1362d3c0f4d4c6c953467ba0d286efb4",
+    "claims": [
+      {
+        "claim_id": "79da01c1-0fd1-559e-bab6-d556b15d0b71",
+        "kind": "fact",
+        "predicate": "metric_value",
+        "metric_id": "refund_rate_order_horizon",
+        "window_index": 0,
+        "unit": "count",
+        "statement": "基期支付订单 3 笔",
+        "typed_value": 3,
+        "evidence_ids": [
+          "cd3f8ecc-7c31-4a59-991a-301fff337d02",
+          "9e36f342-ec26-4caf-ad8b-80592f889378"
+        ],
+        "support_rule": "paid_orders",
+        "dimension_id": null,
+        "group_id": null,
+        "group_label": null,
+        "contribution_type": null,
+        "formula_version": "r0-test-metric"
+      },
+      {
+        "claim_id": "0b5b48b4-9ab0-5ae5-a9f5-3d3a3ac176e7",
+        "kind": "fact",
+        "predicate": "metric_value",
+        "metric_id": "refund_rate_order_horizon",
+        "window_index": 0,
+        "unit": "count",
+        "statement": "基期退款订单 1 笔",
+        "typed_value": 1,
+        "evidence_ids": [
+          "cd3f8ecc-7c31-4a59-991a-301fff337d02",
+          "9e36f342-ec26-4caf-ad8b-80592f889378"
+        ],
+        "support_rule": "refunded_orders",
+        "dimension_id": null,
+        "group_id": null,
+        "group_label": null,
+        "contribution_type": null,
+        "formula_version": "r0-test-metric"
+      },
+      {
+        "claim_id": "e47caf19-1d56-5a33-a8d0-28c4d9319362",
+        "kind": "fact",
+        "predicate": "metric_value",
+        "metric_id": "refund_rate_order_horizon",
+        "window_index": 0,
+        "unit": "ratio",
+        "statement": "基期退款率 33.33%",
+        "typed_value": "0.33333333333333333333333333333333333333333333333333",
+        "evidence_ids": [
+          "cd3f8ecc-7c31-4a59-991a-301fff337d02",
+          "9e36f342-ec26-4caf-ad8b-80592f889378"
+        ],
+        "support_rule": "refund_rate",
+        "dimension_id": null,
+        "group_id": null,
+        "group_label": null,
+        "contribution_type": null,
+        "formula_version": "r0-test-metric"
+      },
+      {
+        "claim_id": "4fa1c499-52c6-57b5-b92c-1e178b32d61e",
+        "kind": "fact",
+        "predicate": "metric_value",
+        "metric_id": "refund_rate_order_horizon",
+        "window_index": 1,
+        "unit": "count",
+        "statement": "当前期支付订单 4 笔",
+        "typed_value": 4,
+        "evidence_ids": [
+          "cd3f8ecc-7c31-4a59-991a-301fff337d02",
+          "9e36f342-ec26-4caf-ad8b-80592f889378"
+        ],
+        "support_rule": "paid_orders",
+        "dimension_id": null,
+        "group_id": null,
+        "group_label": null,
+        "contribution_type": null,
+        "formula_version": "r0-test-metric"
+      },
+      {
+        "claim_id": "b8845ccc-0516-5721-a924-d3ba385f9d57",
+        "kind": "fact",
+        "predicate": "metric_value",
+        "metric_id": "refund_rate_order_horizon",
+        "window_index": 1,
+        "unit": "count",
+        "statement": "当前期退款订单 3 笔",
+        "typed_value": 3,
+        "evidence_ids": [
+          "cd3f8ecc-7c31-4a59-991a-301fff337d02",
+          "9e36f342-ec26-4caf-ad8b-80592f889378"
+        ],
+        "support_rule": "refunded_orders",
+        "dimension_id": null,
+        "group_id": null,
+        "group_label": null,
+        "contribution_type": null,
+        "formula_version": "r0-test-metric"
+      },
+      {
+        "claim_id": "c8e2881a-1365-5dde-90b9-c13fc338079c",
+        "kind": "fact",
+        "predicate": "metric_value",
+        "metric_id": "refund_rate_order_horizon",
+        "window_index": 1,
+        "unit": "ratio",
+        "statement": "当前期退款率 75.00%",
+        "typed_value": "0.75",
+        "evidence_ids": [
+          "cd3f8ecc-7c31-4a59-991a-301fff337d02",
+          "9e36f342-ec26-4caf-ad8b-80592f889378"
+        ],
+        "support_rule": "refund_rate",
+        "dimension_id": null,
+        "group_id": null,
+        "group_label": null,
+        "contribution_type": null,
+        "formula_version": "r0-test-metric"
+      },
+      {
+        "claim_id": "d35a3f8c-1ee0-542f-877a-67d9d6d6268a",
+        "kind": "fact",
+        "predicate": "delta",
+        "metric_id": "refund_rate_order_horizon",
+        "window_index": null,
+        "unit": "percentage_point",
+        "statement": "绝对变化 41.67 个百分点",
+        "typed_value": "41.666666666666666666666666666666666666666666666667",
+        "evidence_ids": [
+          "cd3f8ecc-7c31-4a59-991a-301fff337d02",
+          "9e36f342-ec26-4caf-ad8b-80592f889378"
+        ],
+        "support_rule": "absolute_change",
+        "dimension_id": null,
+        "group_id": null,
+        "group_label": null,
+        "contribution_type": null,
+        "formula_version": "r0-test-metric"
+      },
+      {
+        "claim_id": "d3c537bb-6791-5336-b5a5-85208b102330",
+        "kind": "fact",
+        "predicate": "delta",
+        "metric_id": "refund_rate_order_horizon",
+        "window_index": null,
+        "unit": "relative_change",
+        "statement": "相对变化 125.00%",
+        "typed_value": "1.25",
+        "evidence_ids": [
+          "cd3f8ecc-7c31-4a59-991a-301fff337d02",
+          "9e36f342-ec26-4caf-ad8b-80592f889378"
+        ],
+        "support_rule": "relative_change",
+        "dimension_id": null,
+        "group_id": null,
+        "group_label": null,
+        "contribution_type": null,
+        "formula_version": "r0-test-metric"
+      },
+      {
+        "claim_id": "eb8a4c53-f326-564f-a324-ef2adade0e98",
+        "kind": "contribution",
+        "predicate": "decomposition_contribution",
+        "metric_id": "refund_rate_order_horizon",
+        "window_index": null,
+        "unit": "ratio",
+        "statement": "组内贡献 -18.06 个百分点",
+        "typed_value": "-0.18055555555555555555555555555555555555555555555556",
+        "evidence_ids": [
+          "cd3f8ecc-7c31-4a59-991a-301fff337d02",
+          "9e36f342-ec26-4caf-ad8b-80592f889378",
+          "b13b3d99-072d-4d23-bccd-8fda0a63a3da",
+          "2f8af11e-ccdf-4709-bf93-b326377345a8"
+        ],
+        "support_rule": "symmetric_decomposition",
+        "dimension_id": "channel",
+        "group_id": "channel_app",
+        "group_label": "移动应用",
+        "contribution_type": "within",
+        "formula_version": "symmetric-dd02-v1.2"
+      },
+      {
+        "claim_id": "73885da3-0c58-594c-8ed4-dd37295cb6cc",
+        "kind": "contribution",
+        "predicate": "decomposition_contribution",
+        "metric_id": "refund_rate_order_horizon",
+        "window_index": null,
+        "unit": "ratio",
+        "statement": "结构贡献 34.72 个百分点",
+        "typed_value": "0.34722222222222222222222222222222222222222222222222",
+        "evidence_ids": [
+          "cd3f8ecc-7c31-4a59-991a-301fff337d02",
+          "9e36f342-ec26-4caf-ad8b-80592f889378",
+          "b13b3d99-072d-4d23-bccd-8fda0a63a3da",
+          "2f8af11e-ccdf-4709-bf93-b326377345a8"
+        ],
+        "support_rule": "symmetric_decomposition",
+        "dimension_id": "channel",
+        "group_id": "channel_app",
+        "group_label": "移动应用",
+        "contribution_type": "structure",
+        "formula_version": "symmetric-dd02-v1.2"
+      },
+      {
+        "claim_id": "e2ce5509-964a-5b9c-bcfc-5bdaa988c54c",
+        "kind": "contribution",
+        "predicate": "decomposition_contribution",
+        "metric_id": "refund_rate_order_horizon",
+        "window_index": null,
+        "unit": "ratio",
+        "statement": "组内贡献 45.83 个百分点",
+        "typed_value": "0.45833333333333333333333333333333333333333333333333",
+        "evidence_ids": [
+          "cd3f8ecc-7c31-4a59-991a-301fff337d02",
+          "9e36f342-ec26-4caf-ad8b-80592f889378",
+          "b13b3d99-072d-4d23-bccd-8fda0a63a3da",
+          "2f8af11e-ccdf-4709-bf93-b326377345a8"
+        ],
+        "support_rule": "symmetric_decomposition",
+        "dimension_id": "channel",
+        "group_id": "channel_web",
+        "group_label": "网页",
+        "contribution_type": "within",
+        "formula_version": "symmetric-dd02-v1.2"
+      },
+      {
+        "claim_id": "d805d72e-255b-5c98-8687-20d36d87b08f",
+        "kind": "contribution",
+        "predicate": "decomposition_contribution",
+        "metric_id": "refund_rate_order_horizon",
+        "window_index": null,
+        "unit": "ratio",
+        "statement": "结构贡献 -20.83 个百分点",
+        "typed_value": "-0.20833333333333333333333333333333333333333333333333",
+        "evidence_ids": [
+          "cd3f8ecc-7c31-4a59-991a-301fff337d02",
+          "9e36f342-ec26-4caf-ad8b-80592f889378",
+          "b13b3d99-072d-4d23-bccd-8fda0a63a3da",
+          "2f8af11e-ccdf-4709-bf93-b326377345a8"
+        ],
+        "support_rule": "symmetric_decomposition",
+        "dimension_id": "channel",
+        "group_id": "channel_web",
+        "group_label": "网页",
+        "contribution_type": "structure",
+        "formula_version": "symmetric-dd02-v1.2"
+      }
+    ],
+    "evidence_refs": [
+      "cd3f8ecc-7c31-4a59-991a-301fff337d02",
+      "9e36f342-ec26-4caf-ad8b-80592f889378",
+      "b13b3d99-072d-4d23-bccd-8fda0a63a3da",
+      "2f8af11e-ccdf-4709-bf93-b326377345a8"
+    ],
+    "quality_summary": "成熟期与支付、退款水位满足要求，质量检查通过，双窗可比。",
+    "limitations": [
+      "贡献只解释本次样本的算术变化，不能据此推断因果关系。不同维度的贡献不能相加。",
+      "各项按精确分数计算后独立舍入，展示值之和可能与总体变化略有差异。"
+    ],
+    "markdown": "# 退款率调查\n\n两窗退款率如何变化？按 `channel` 分组，各项对变化的贡献是多少？\n\n## 总体结果\n\n- 基期支付订单 3 笔 〔Q、T〕\n- 基期退款订单 1 笔 〔Q、T〕\n- 基期退款率 33.33% 〔Q、T〕\n- 当前期支付订单 4 笔 〔Q、T〕\n- 当前期退款订单 3 笔 〔Q、T〕\n- 当前期退款率 75.00% 〔Q、T〕\n- 绝对变化 41.67 个百分点 〔Q、T〕\n- 相对变化 125.00% 〔Q、T〕\n\n## 分组贡献\n\n对称分解公式 `symmetric-dd02-v1.2`。正值表示推高总体退款率，负值表示拉低。\n\n- `移动应用`（`channel_app`） · 组内贡献 -18.06 个百分点 〔Q、T、G、A〕\n- `移动应用`（`channel_app`） · 结构贡献 34.72 个百分点 〔Q、T、G、A〕\n- `网页`（`channel_web`） · 组内贡献 45.83 个百分点 〔Q、T、G、A〕\n- `网页`（`channel_web`） · 结构贡献 -20.83 个百分点 〔Q、T、G、A〕\n\n## 调查范围与质量\n\n- 授权域 `domain_m02_a`，地区 `region_northwest`\n- 指标 `refund_rate_order_horizon`，版本 `r0-test-metric`\n- 基期支付窗 [2026-09-01T00:00:00.000000Z, 2026-09-08T00:00:00.000000Z)\n- 当前期支付窗 [2026-09-08T00:00:00.000000Z, 2026-09-15T00:00:00.000000Z)\n- 时间以 UTC 表示，业务时区 `UTC`，观察期 604800 秒\n- 观察截止 2026-09-23T00:00:00.000000Z，支付水位 2026-09-15T00:00:00.000000Z，退款水位 2026-09-23T00:00:00.000000Z\n- 快照 `g1-04-r0-test-68b1497e1b254e8b961ce62de21a3962`，成熟期与支付、退款水位满足要求，质量检查通过，双窗可比。〔Q〕\n\n## 分析局限与下一步\n\n- 贡献只解释本次样本的算术变化，不能据此推断因果关系。不同维度的贡献不能相加。\n- 各项按精确分数计算后独立舍入，展示值之和可能与总体变化略有差异。\n- 尚未检验订单构成变化的业务原因。可在相同口径下核对各组订单明细和退款原因。\n\n## 证据索引\n\n任务 `2714cfdf-9019-4ead-8f18-27f4c416213c`，Scope `d9bf28e634580e167d09df6083528a3d1362d3c0f4d4c6c953467ba0d286efb4`。\n\n- Q · 质量 `cd3f8ecc-7c31-4a59-991a-301fff337d02`\n- T · 总体查询 `9e36f342-ec26-4caf-ad8b-80592f889378`\n- G · 分组查询 `b13b3d99-072d-4d23-bccd-8fda0a63a3da`\n- A · 贡献分析 `2f8af11e-ccdf-4709-bf93-b326377345a8`\n"
+  },
+  "envelopes": [
+    {
+      "complete": true,
+      "content_hash": "6b50b349a258a5047627120a16c6fdcfef3fda822638ea77284276ad72c92f98",
+      "domain_id": "domain_m02_a",
+      "evidence_id": "cd3f8ecc-7c31-4a59-991a-301fff337d02",
+      "kind": "quality",
+      "payload": {
+        "checked_snapshot_hash": "d3d32b901ba60d9a8372a030675ffe5ac4e97e7d69fec0b13dac066ac220162b",
+        "comparable": true,
+        "issues": []
+      },
+      "schema_version": "1.2",
+      "scope_hash": "d9bf28e634580e167d09df6083528a3d1362d3c0f4d4c6c953467ba0d286efb4",
+      "scope_version": 1,
+      "source": {
+        "content_hash": "f133c59996c2a9465e66dd8ddf752254139813e41f140248c26f7273f0ec3fd8",
+        "source_id": "g1-04-r0-test-68b1497e1b254e8b961ce62de21a3962",
+        "version": "dd02-r0-v2"
+      },
+      "task_id": "2714cfdf-9019-4ead-8f18-27f4c416213c",
+      "upstream_ids": []
+    },
+    {
+      "complete": true,
+      "content_hash": "c086e69800724252892087d176e82e9fa2870682a9a28a533d5ceb37a0739d8d",
+      "domain_id": "domain_m02_a",
+      "evidence_id": "9e36f342-ec26-4caf-ad8b-80592f889378",
+      "kind": "query",
+      "payload": {
+        "executed_sql_hash": "d4038784c1065ee846698cf003d0ba22d87e9bab0a3e9ec9c6d2f46c513f9d83",
+        "query_id": "59017f34-16d1-4c6f-b389-5054bc49af61",
+        "reused_from": null,
+        "rows": [
+          {
+            "dimension_id": null,
+            "group_id": null,
+            "group_label": null,
+            "paid_orders": 3,
+            "rate": "0.33333333333333333333333333333333333333333333333333",
+            "refunded_orders": 1,
+            "window_index": 0
+          },
+          {
+            "dimension_id": null,
+            "group_id": null,
+            "group_label": null,
+            "paid_orders": 4,
+            "rate": "0.75",
+            "refunded_orders": 3,
+            "window_index": 1
+          }
+        ],
+        "template_id": "cohort_totals",
+        "truncated": false
+      },
+      "schema_version": "1.2",
+      "scope_hash": "d9bf28e634580e167d09df6083528a3d1362d3c0f4d4c6c953467ba0d286efb4",
+      "scope_version": 1,
+      "source": {
+        "content_hash": "88283200f1acb4336bc087c6adc8987249b966cc0006cc70dd7e3855b70f92f5",
+        "source_id": "cohort_totals",
+        "version": "cohort_totals-r0-v2"
+      },
+      "task_id": "2714cfdf-9019-4ead-8f18-27f4c416213c",
+      "upstream_ids": [
+        "cd3f8ecc-7c31-4a59-991a-301fff337d02"
+      ]
+    },
+    {
+      "complete": true,
+      "content_hash": "eb0f60cbe127841654a2c3f3e18f5599b02157fdb3f872453bbf25e96bd8e192",
+      "domain_id": "domain_m02_a",
+      "evidence_id": "b13b3d99-072d-4d23-bccd-8fda0a63a3da",
+      "kind": "query",
+      "payload": {
+        "executed_sql_hash": "ea694cbb33ef1e283321cb17c62d4653ae62e5b1281ccf09af44177c44ac2587",
+        "query_id": "4b0ebf17-a203-4a65-a200-162eca777d33",
+        "reused_from": null,
+        "rows": [
+          {
+            "dimension_id": "channel",
+            "group_id": "channel_app",
+            "group_label": "移动应用",
+            "paid_orders": 1,
+            "rate": "1",
+            "refunded_orders": 1,
+            "window_index": 0
+          },
+          {
+            "dimension_id": "channel",
+            "group_id": "channel_web",
+            "group_label": "网页",
+            "paid_orders": 2,
+            "rate": "0",
+            "refunded_orders": 0,
+            "window_index": 0
+          },
+          {
+            "dimension_id": "channel",
+            "group_id": "channel_app",
+            "group_label": "移动应用",
+            "paid_orders": 3,
+            "rate": "0.66666666666666666666666666666666666666666666666667",
+            "refunded_orders": 2,
+            "window_index": 1
+          },
+          {
+            "dimension_id": "channel",
+            "group_id": "channel_web",
+            "group_label": "网页",
+            "paid_orders": 1,
+            "rate": "1",
+            "refunded_orders": 1,
+            "window_index": 1
+          }
+        ],
+        "template_id": "cohort_by_dimension",
+        "truncated": false
+      },
+      "schema_version": "1.2",
+      "scope_hash": "d9bf28e634580e167d09df6083528a3d1362d3c0f4d4c6c953467ba0d286efb4",
+      "scope_version": 1,
+      "source": {
+        "content_hash": "a12efae1f9f8cc0789af772ce018d2e5100e169184600b8ce3678c3df7a29bf4",
+        "source_id": "cohort_by_dimension",
+        "version": "cohort_by_dimension-r0-v2"
+      },
+      "task_id": "2714cfdf-9019-4ead-8f18-27f4c416213c",
+      "upstream_ids": [
+        "cd3f8ecc-7c31-4a59-991a-301fff337d02"
+      ]
+    },
+    {
+      "complete": true,
+      "content_hash": "ef9500f1ae3fdbf47a7608b180561c01e5e2035bd9d67cd027526e8b6a359779",
+      "domain_id": "domain_m02_a",
+      "evidence_id": "2f8af11e-ccdf-4709-bf93-b326377345a8",
+      "kind": "analysis",
+      "payload": {
+        "analysis_id": "7f746e7a-0888-42bc-aa3c-a7b80a20a7d5",
+        "decomposition_residual": "0",
+        "formula_version": "symmetric-dd02-v1.2",
+        "results": [
+          {
+            "contribution_type": "within",
+            "dimension_id": "channel",
+            "group_id": "channel_app",
+            "group_label": "移动应用",
+            "name": "decomposition_contribution",
+            "reason_code": null,
+            "unit": "ratio",
+            "value": "-0.18055555555555555555555555555555555555555555555556",
+            "window_index": null
+          },
+          {
+            "contribution_type": "structure",
+            "dimension_id": "channel",
+            "group_id": "channel_app",
+            "group_label": "移动应用",
+            "name": "decomposition_contribution",
+            "reason_code": null,
+            "unit": "ratio",
+            "value": "0.34722222222222222222222222222222222222222222222222",
+            "window_index": null
+          },
+          {
+            "contribution_type": "within",
+            "dimension_id": "channel",
+            "group_id": "channel_web",
+            "group_label": "网页",
+            "name": "decomposition_contribution",
+            "reason_code": null,
+            "unit": "ratio",
+            "value": "0.45833333333333333333333333333333333333333333333333",
+            "window_index": null
+          },
+          {
+            "contribution_type": "structure",
+            "dimension_id": "channel",
+            "group_id": "channel_web",
+            "group_label": "网页",
+            "name": "decomposition_contribution",
+            "reason_code": null,
+            "unit": "ratio",
+            "value": "-0.20833333333333333333333333333333333333333333333333",
+            "window_index": null
+          }
+        ]
+      },
+      "schema_version": "1.2",
+      "scope_hash": "d9bf28e634580e167d09df6083528a3d1362d3c0f4d4c6c953467ba0d286efb4",
+      "scope_version": 1,
+      "source": {
+        "content_hash": "ccf4afcac372cd756205140b14e1e83bea23bb2ecadf975ed813b501887c5fbe",
+        "source_id": "decompose_rate_change",
+        "version": "symmetric-dd02-v1.2"
+      },
+      "task_id": "2714cfdf-9019-4ead-8f18-27f4c416213c",
+      "upstream_ids": [
+        "9e36f342-ec26-4caf-ad8b-80592f889378",
+        "b13b3d99-072d-4d23-bccd-8fda0a63a3da"
+      ]
+    }
+  ],
+  "scope": {
+    "schema_version": "1.2",
+    "domain_id": "domain_m02_a",
+    "metric_id": "refund_rate_order_horizon",
+    "metric_version": "r0-test-metric",
+    "windows": [
+      {
+        "start": "2026-09-01T00:00:00.000000Z",
+        "end": "2026-09-08T00:00:00.000000Z"
+      },
+      {
+        "start": "2026-09-08T00:00:00.000000Z",
+        "end": "2026-09-15T00:00:00.000000Z"
+      }
+    ],
+    "horizon_seconds": 604800,
+    "as_of": "2026-09-23T00:00:00.000000Z",
+    "business_timezone": "UTC",
+    "dimensions": [
+      "channel"
+    ],
+    "snapshot_id": "g1-04-r0-test-68b1497e1b254e8b961ce62de21a3962",
+    "snapshot_hash": "d3d32b901ba60d9a8372a030675ffe5ac4e97e7d69fec0b13dac066ac220162b",
+    "knowledge_snapshot_id": "r0_test_knowledge",
+    "knowledge_snapshot_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "watermark": {
+      "payments_through": "2026-09-15T00:00:00.000000Z",
+      "refunds_through": "2026-09-23T00:00:00.000000Z"
+    },
+    "filters": {
+      "region_ids": [
+        "region_northwest"
+      ]
+    },
+    "scope_id": "af69e3a0-79cf-411b-8d23-6441d5111c50",
+    "scope_version": 1,
+    "scope_hash": "d9bf28e634580e167d09df6083528a3d1362d3c0f4d4c6c953467ba0d286efb4"
+  }
+}

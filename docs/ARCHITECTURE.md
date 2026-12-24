@@ -165,3 +165,9 @@ M02 回归使用两域冻结输入构造独立授权上下文。替身执行器�
 ### 证据授权解析
 
 [EvidenceResolver.resolve(task_id, evidence_id)](../src/dataagentx/evidence_resolver.py) 实现 getEvidence 的服务层。服务端注入当前读取者和可见任务 Scope 查询函数，每次调用重新获取身份与任务范围。存储层再次校验当前主体、授权版本、域、已批准快照、地区、任务绑定和上游摘要。成功仅返回 EvidenceEnvelope。跨关系与不存在统一返回 404，内部损坏返回脱敏错误。当前由测试装配读取者和任务目录，尚未挂接 HTTP、Bearer 认证或持久化任务服务。[验收矩阵](../reference/regression_checks/G1_06b_resolution.md)
+
+### 调查数值断言与报告正文
+
+[数值 Claim](../src/dataagentx/claims.py) 以任务、冻结 Scope 和分析证据 ID 为输入。服务端沿授权解析入口取回分析、两项查询和质量证据，以组窗计数复算精确贡献与残差。校验时重新授权，按固定谓词重建全部断言，逐字段匹配引用、语义、数值和陈述。仅支持完整单维度调查，超出 100 条 Claim 拒绝生成。
+
+[报告渲染](../src/dataagentx/investigation_report.py) 使用重验后的断言生成结构化正文和 Markdown。比率计算使用 Fraction，展示按百分数或百分点保留两位。未签发任务终态，未接入预算、三时钟、报告持久化或 HTTP ReportView。[示例与验收](../reference/regression_checks/G1_06c_report.md)
