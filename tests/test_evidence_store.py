@@ -317,3 +317,24 @@ def test_resolve_corruption_and_unavailable(saved, state_db):
                        '"paid_orders":999') WHERE evidence_id=%s""", (str(ids[1]),))
     for key in (ids[1], ids[-1]):
         _assert_error(_resolver(binding).resolve(task, str(key)), 500, "INTERNAL_ERROR", "证据读取失败")
+
+
+@requires_state
+@pytest.mark.parametrize("index,change", [
+    (0, {"template_version": "cohort_totals-r0-v1"}),
+    (1, {"parameters_sha256": "0" * 64}),
+    (0, {"parameter_names": ("domain_id",)}),
+])
+def test_persistence_rechecks_compiled_source(saved, state_db, index, change):
+    ids, binding, result = saved
+    store = EvidenceStore()
+    original = store.read(ids[index + 1], **binding)
+    assert original["private"]["details"] == json.loads(canonical(result.query_evidence[index].as_record()))
+    changed = list(result.query_evidence)
+    changed[index] = replace(changed[index], **change)
+    with pytest.raises(EvidenceError, match="查询来源"):
+        store.save(replace(result, query_evidence=tuple(changed)), **binding)
+    with state_db, state_db.cursor() as cur:
+        cur.execute("SELECT count(*) FROM dax_state.evidences WHERE task_id=%s", (str(binding["task_id"]),))
+        assert cur.fetchone() == (len(ids),)
+    assert store.read(ids[index + 1], **binding) == original

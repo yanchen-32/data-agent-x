@@ -158,7 +158,7 @@ M02 回归使用两域冻结输入构造独立授权上下文。替身执行器�
 
 ### PostgreSQL 证据存储
 
-[EvidenceStore](../src/dataagentx/evidence_store.py) 使用与业务库分开的 `app_state` 和专用 `dax_evidence` 身份。管理员在该库执行[初始化 SQL](../sql/g1_evidence_store.sql)，服务账号只有证据表的读取和追加权限。服务端显式调用 `save()`，将一次完整 ready 调查的质量摘要、总体查询、可选分组查询与相应贡献证据写入同一短事务。受信任务 UUID 首次绑定主体、授权版本和单个冻结 Scope，后续访问沿用该关系。当前无任务生命周期服务，调用方负责提供真实任务身份及最新授权。
+[EvidenceStore](../src/dataagentx/evidence_store.py) 使用与业务库分开的 `app_state` 和专用 `dax_evidence` 身份。管理员在该库执行[初始化 SQL](../sql/g1_evidence_store.sql)，服务账号只有证据表的读取和追加权限。服务端显式调用 `save()`，将一次完整 ready 调查的质量摘要、总体查询、可选分组查询与相应贡献证据写入同一短事务。写入前按当前授权和冻结 Scope 重建受信查询规格，校验模板版本、参数名及参数摘要，不重新执行查询。[来源绑定与端到端验收](../reference/regression_checks/G1_06_REV.md) 记录了实测结果。受信任务 UUID 首次绑定主体、授权版本和单个冻结 Scope，后续访问沿用该关系。当前无任务生命周期服务，调用方负责提供真实任务身份及最新授权。
 
 `read()` 重新校验授权，在同一只读快照内检查上游关系、完整性及内容摘要。冻结 EvidenceEnvelope 与服务端的精确分数及执行来源分开保存。内部读回对象含受控明细，不能直接返回给外部。当前未接入知识证据、阻断调查归档、报告接口或 TTL。[字段映射与实测记录](../reference/regression_checks/G1_06a_evidence.md)
 

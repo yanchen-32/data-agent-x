@@ -12,7 +12,9 @@ from .business_admission import check_r0_scope
 from .cohort_investigation import CohortInvestigation, _check_counts
 from .contribution import decompose_rate_change
 from .quality_query import QUALITY_PROFILE_VERSION
+from .query_spec import build_query_spec
 from .scope import AuthorizationContext, HASH_PATTERN, SCHEMA_VERSION, ScopeSpec, authorize_scope
+from .sql_templates import compile_dimension_query, compile_query
 
 
 class EvidenceError(ValueError):
@@ -70,7 +72,21 @@ def _analysis(output):
                 decomposition_residual=decimal_text(output.residual)), dict(fractions=exact)
 
 
-def _documents(task, scope, result):
+def _check_query_source(item, scope, authorization):
+    """只重建受信模板和参数，不连接业务库或重跑查询。"""
+    request = dict(template_id=item.template_id, scope_hash=scope.scope_hash)
+    if item.dimension is not None:
+        request["dimension"] = item.dimension
+    spec = build_query_spec(request, scope=scope, authorization=authorization)
+    compiled = (compile_query(spec, with_latest_payment=True) if spec.dimension is None
+                else compile_dimension_query(spec))
+    if (item.template_version != compiled.template_version
+            or item.parameter_names != tuple(sorted(compiled.parameters))
+            or item.parameters_sha256 != fingerprint(compiled.parameters)):
+        raise EvidenceError("查询来源与受信模板版本或参数不一致")
+
+
+def _documents(task, scope, result, authorization):
     check_r0_scope(scope)
     q, ready, comparison = result.quality, result.readiness, result.comparison
     if (result.scope_hash != scope.scope_hash or result.outcome != "ready" or result.reasons or not comparison
@@ -105,6 +121,7 @@ def _documents(task, scope, result):
                     "scope_hash", "scope_version", "snapshot_id", "snapshot_hash", "domain_id",
                     "metric_id", "metric_version", "payments_through", "refunds_through"))):
             raise EvidenceError("查询证据与 Scope、质量或行数不一致")
+        _check_query_source(item, scope, authorization)
         aggregate = [dict(window_index=r.window_index, paid_orders=r.paid_orders, refunded_orders=r.refunded_orders,
                           rate=decimal_text(r.candidate_rate), dimension_id=item.dimension,
                           group_id=r.group_id if i else None, group_label=r.group_label if i else None) for r in rows]
@@ -214,7 +231,7 @@ class EvidenceStore:
     def save(self, result: CohortInvestigation, *, task_id: UUID, scope: ScopeSpec,
              authorization: AuthorizationContext) -> tuple[UUID, ...]:
         binding = self._binding(task_id, scope, authorization)
-        chain = _documents(task_id, scope, result)
+        chain = _documents(task_id, scope, result, authorization)
         documents = {d["envelope"]["evidence_id"]: d for d in chain}
         _verified(chain[-1]["envelope"]["evidence_id"], documents.get, task_id, scope)
         with self._transaction(readonly=False) as cur:
