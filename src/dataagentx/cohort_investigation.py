@@ -4,6 +4,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Literal
+from uuid import UUID
 
 from .business_admission import CohortReadiness, check_r0_scope, check_readiness
 from .postgres_query import CohortTotal, authorized_cursor, checked_totals, connect_postgres
@@ -45,6 +46,9 @@ class CohortInvestigation:
     category_rows: tuple[CategoryTotal, ...] = ()
     _other_dimension_rows: tuple[DimensionTotal, ...] = field(default=(), repr=False)
     query_evidence: tuple[QueryEvidence, ...] = field(default=(), compare=False)
+
+    # 仅在受控执行返回后绑定。构造或 replace 的结果不能冒充已执行的阻断调查。
+    _execution_scope_id: UUID | None = field(default=None, init=False, repr=False, compare=False)
 
     @property
     def dimension_rows(self) -> tuple[DimensionTotal, ...]:
@@ -176,4 +180,7 @@ def _investigate(
                 query_evidence=evidence,
             )
 
-    return dispatch_query(request, scope=scope, authorization=authorization, execute=execute)
+    result = dispatch_query(request, scope=scope, authorization=authorization, execute=execute)
+    if result.outcome != "ready":
+        object.__setattr__(result, "_execution_scope_id", scope.scope_id)
+    return result

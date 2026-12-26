@@ -1,5 +1,6 @@
-"""仅供受信服务端调用。一次完整调查的证据在 app_state 中原子追加。"""
+"""仅供受信服务端调用。一次调查的证据在 app_state 中原子追加。"""
 
+from collections import Counter
 from contextlib import closing, contextmanager
 from dataclasses import asdict
 from decimal import Decimal, ROUND_HALF_EVEN, localcontext
@@ -14,7 +15,7 @@ from .contribution import decompose_rate_change
 from .quality_query import QUALITY_PROFILE_VERSION
 from .query_spec import build_query_spec
 from .scope import AuthorizationContext, HASH_PATTERN, SCHEMA_VERSION, ScopeSpec, authorize_scope
-from .sql_templates import compile_dimension_query, compile_query
+from .sql_templates import MAX_RESULT_ROWS, RESULT_PROBE_ROWS, compile_dimension_query, compile_query
 
 
 class EvidenceError(ValueError):
@@ -42,14 +43,14 @@ def decimal_text(value: Fraction) -> str:
     return text.rstrip("0").rstrip(".") if "." in text else text
 
 
-def _document(task, scope, kind, source_id, version, payload, details, parents=()):
+def _document(task, scope, kind, source_id, version, payload, details, parents=(), *, complete=True):
     private = dict(scope_id=str(scope.scope_id), details=details,
                    upstream_hashes=[p["envelope"]["content_hash"] for p in parents])
     envelope = dict(schema_version=SCHEMA_VERSION, evidence_id=str(uuid4()), task_id=str(task),
                     domain_id=scope.domain_id, scope_version=scope.scope_version, scope_hash=scope.scope_hash,
                     source=dict(source_id=source_id, version=version, content_hash=fingerprint(private)),
                     upstream_ids=[p["envelope"]["evidence_id"] for p in parents],
-                    complete=True, kind=kind, payload=payload)
+                    complete=complete, kind=kind, payload=payload)
     envelope["content_hash"] = fingerprint(envelope)
     return dict(envelope=envelope, private=private)
 
@@ -86,35 +87,76 @@ def _check_query_source(item, scope, authorization):
         raise EvidenceError("查询来源与受信模板版本或参数不一致")
 
 
+def _stopped_shape(result, scope):
+    """按真实执行顺序核对阻断原因、准入结果及已执行查询数量。"""
+    q, ready = result.quality, result.readiness
+    if result.comparison is not None or result.category_rows or result._other_dimension_rows:
+        raise EvidenceError("阻断调查不得携带比较或分组结果")
+    if q.issues:
+        outcome = "blocked_by_quality"
+        reasons = tuple(dict.fromkeys(issue.reason for issue in q.issues))
+        count = 0
+    else:
+        outcome = "insufficient_evidence"
+        if not q.complete:
+            reasons, count = ("缺少完整质量证据",), 0
+        elif ready and ready.reasons:
+            reasons, count = ready.reasons, 1
+        else:
+            reasons, count = ("分组结果超出查询行数上限",), 2
+    if (result.outcome != outcome or result.reasons != reasons
+            or (ready is None) != (count == 0) or len(result.query_evidence) != count):
+        raise EvidenceError("调查状态、原因与执行阶段不一致")
+    if result._execution_scope_id != scope.scope_id:
+        raise EvidenceError("缺少当前 Scope 的受控执行来源")
+
+
 def _documents(task, scope, result, authorization):
     check_r0_scope(scope)
     q, ready, comparison = result.quality, result.readiness, result.comparison
-    if (result.scope_hash != scope.scope_hash or result.outcome != "ready" or result.reasons or not comparison
-            or not ready or ready.empty_windows != () or ready.all_orders_mature is not True
-            or ready.payments_watermark_covered is not True or ready.refunds_watermark_covered is not True
-            or not q or q.complete is not True or q.issues != () or q.scope_hash != scope.scope_hash
-            or q.domain_id != scope.domain_id or q.snapshot_id != scope.snapshot_id
+    if (result.scope_hash != scope.scope_hash or not q or type(q.complete) is not bool
+            or q.scope_hash != scope.scope_hash or q.domain_id != scope.domain_id or q.snapshot_id != scope.snapshot_id
             or q.checked_snapshot_hash != scope.snapshot_hash or not q.rule_version
             or q.rule_version != scope.snapshot_rule_version or q.profile_version != QUALITY_PROFILE_VERSION):
-        raise EvidenceError("仅接受已通过同一 Scope 质量与可比性检查的调查")
-    totals = comparison.baseline, comparison.current
-    for i, row in enumerate(totals):
-        _check_counts(row, "总体")
-        if type(row.window_index) is not int or row.window_index != i or hasattr(row, "group_id"):
-            raise EvidenceError("总体行身份错误")
-    if len(result.query_evidence) != (2 if result.dimension_rows else 1):
-        raise EvidenceError("缺少匹配的查询执行证据")
-    output = decompose_rate_change(result) if result.dimension_rows else None
+        raise EvidenceError("缺少当前 Scope 的真实质量摘要")
+    publish = result.outcome == "ready"
+    output = None
+    totals = ()
+    if publish:
+        if (result.reasons or not comparison or not ready or ready.empty_windows != ()
+                or ready.all_orders_mature is not True or ready.payments_watermark_covered is not True
+                or ready.refunds_watermark_covered is not True or not q.complete or q.issues != ()):
+            raise EvidenceError("调查未通过质量与可比性检查")
+        totals = comparison.baseline, comparison.current
+        for i, row in enumerate(totals):
+            _check_counts(row, "总体")
+            if type(row.window_index) is not int or row.window_index != i or hasattr(row, "group_id"):
+                raise EvidenceError("总体行身份错误")
+        if len(result.query_evidence) != (2 if result.dimension_rows else 1):
+            raise EvidenceError("缺少匹配的查询执行证据")
+        if result.dimension_rows:
+            output = decompose_rate_change(result)
+    else:
+        _stopped_shape(result, scope)
+
+    details = dict(summary=asdict(q), readiness=asdict(ready) if ready else None, scope=scope.as_payload())
+    if not publish:
+        details.update(outcome=result.outcome, reasons=result.reasons)
+    issues = [dict(code=code, severity="critical", count=count, disposition="block")
+              for code, count in sorted(Counter(issue.code for issue in q.issues).items())]
     quality = _document(task, scope, "quality", q.snapshot_id, q.profile_version,
-                        dict(issues=[], comparable=True, checked_snapshot_hash=q.checked_snapshot_hash),
-                        dict(summary=asdict(q), readiness=asdict(ready), scope=scope.as_payload()))
+                        dict(issues=issues, comparable=publish, checked_snapshot_hash=q.checked_snapshot_hash),
+                        details, complete=q.complete)
     queries = []
     for i, item in enumerate(result.query_evidence):
         rows = result.dimension_rows if i else totals
+        truncated = not publish and i == 1
+        expected_count = len(rows) if publish else MAX_RESULT_ROWS if truncated else 2
+        expected_probe = RESULT_PROBE_ROWS if truncated else expected_count
         if (item.template_id != ("cohort_by_dimension" if i else "cohort_totals")
                 or (item.dimension not in scope.dimensions if i else item.dimension is not None)
-                or not item.complete or not item.template_version or item.row_count != len(rows)
-                or item.probed_row_count != len(rows) or item.snapshot_rule_version != q.rule_version
+                or item.truncated != truncated or not item.template_version or item.row_count != expected_count
+                or item.probed_row_count != expected_probe or item.snapshot_rule_version != q.rule_version
                 or item.quality_checked_snapshot_hash != scope.snapshot_hash or item.quality_profile_version != q.profile_version
                 or not HASH_PATTERN.fullmatch(item.executed_sql_hash) or not HASH_PATTERN.fullmatch(item.parameters_sha256)
                 or any(getattr(item, key) != getattr(scope, key) for key in (
@@ -126,9 +168,9 @@ def _documents(task, scope, result, authorization):
                           rate=decimal_text(r.candidate_rate), dimension_id=item.dimension,
                           group_id=r.group_id if i else None, group_label=r.group_label if i else None) for r in rows]
         payload = dict(query_id=str(uuid4()), template_id=item.template_id, executed_sql_hash=item.executed_sql_hash,
-                       rows=aggregate, truncated=False, reused_from=None)
+                       rows=aggregate, truncated=item.truncated, reused_from=None)
         queries.append(_document(task, scope, "query", item.template_id, item.template_version, payload,
-                                 item.as_record(), [quality]))
+                                 item.as_record(), [quality], complete=publish))
     chain = [quality, *queries]
     if output:
         payload, details = _analysis(output)
@@ -157,7 +199,7 @@ def _verified(root, load, task, scope):
         env, private = document["envelope"], document["private"]
         if (env["evidence_id"] != key or env["task_id"] != str(task) or env["domain_id"] != scope.domain_id
                 or env["scope_hash"] != scope.scope_hash or env["scope_version"] != scope.scope_version
-                or private["scope_id"] != str(scope.scope_id) or env["complete"] is not True):
+                or private["scope_id"] != str(scope.scope_id) or type(env["complete"]) is not bool):
             raise EvidenceError("证据身份或 Scope 不匹配")
         ids = env["upstream_ids"]
         if len(ids) > 2 or len(set(ids)) != len(ids):
@@ -166,8 +208,22 @@ def _verified(root, load, task, scope):
         kinds = {"quality": [], "query": ["quality"], "analysis": ["query", "query"]}
         if [p["kind"] for p in parents] != kinds.get(env["kind"]):
             raise EvidenceError("上游证据类型不匹配")
+        if env["kind"] == "quality":
+            summary = private["details"]["summary"]
+            if (env["complete"] is not summary["complete"]
+                    or env["payload"]["checked_snapshot_hash"] != scope.snapshot_hash
+                    or (env["payload"]["comparable"] and (not env["complete"] or summary["issues"]))):
+                raise EvidenceError("质量完整性与证据不符")
+        if env["kind"] == "query":
+            parent = parents[0]
+            if (not parent["complete"] or parent["payload"]["issues"]
+                    or env["complete"] is not parent["payload"]["comparable"]
+                    or (not env["complete"] and env["payload"]["rows"])
+                    or (env["complete"] and env["payload"]["truncated"])):
+                raise EvidenceError("查询证据与质量处置不一致")
         if env["kind"] == "analysis" and (
-            [p["payload"]["template_id"] for p in parents] != ["cohort_totals", "cohort_by_dimension"]
+            not env["complete"] or not all(p["complete"] for p in parents)
+            or [p["payload"]["template_id"] for p in parents] != ["cohort_totals", "cohort_by_dimension"]
             or parents[0]["upstream_ids"] != parents[1]["upstream_ids"]
         ):
             raise EvidenceError("分析输入须来自同次质量检查")
@@ -233,7 +289,8 @@ class EvidenceStore:
         binding = self._binding(task_id, scope, authorization)
         chain = _documents(task_id, scope, result, authorization)
         documents = {d["envelope"]["evidence_id"]: d for d in chain}
-        _verified(chain[-1]["envelope"]["evidence_id"], documents.get, task_id, scope)
+        for key in documents:
+            _verified(key, documents.get, task_id, scope)
         with self._transaction(readonly=False) as cur:
             cur.execute("""INSERT INTO dax_state.evidence_scopes
                            (task_id,domain_id,scope_id,scope_version,scope_hash,principal_id,auth_version)

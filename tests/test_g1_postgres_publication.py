@@ -197,14 +197,18 @@ def test_payments_watermark_precedes_latest_window_end(install_control):
     assert result.reasons == ("支付水位不足",)
 
 
-@pytest.mark.parametrize("context_changes", (None, {"as_of": "2026-09-08T00:00:00Z"}), ids=("A3-03", "combined"))
-def test_duplicate_orders_block_even_with_normalized_rows(install_control, context_changes):
+def install_duplicate_orders(install_control, context_changes=None):
     def one_copy(data):
         data["orders"] = [row for row in data["orders"] if row["source_row_id"] != "d-row-2"]
         return data
 
-    auth, scope, expected = install_control(FIXTURES / "03_duplicate_orders.json", normalized=one_copy,
-                                            context_changes=context_changes)
+    return install_control(FIXTURES / "03_duplicate_orders.json", normalized=one_copy,
+                           context_changes=context_changes)
+
+
+@pytest.mark.parametrize("context_changes", (None, {"as_of": "2026-09-08T00:00:00Z"}), ids=("A3-03", "combined"))
+def test_duplicate_orders_block_even_with_normalized_rows(install_control, context_changes):
+    auth, scope, expected = install_duplicate_orders(install_control, context_changes)
     result = investigate_totals(request_for(scope), authorization=auth, scope=scope)
     assert_comparison(result, expected)
     assert result.reasons == tuple(expected["reasons"])
@@ -561,8 +565,7 @@ def test_quality_block_hides_dimension_rows(install_control, dimension):
     assert {issue.code for issue in result.quality.issues} == {"DIMENSION_FACT_MISMATCH"}
 
 
-@pytest.mark.parametrize("group_count", (1000, 1001, 1002))
-def test_postgres_group_result_probe_and_execution_evidence(install_control, admin, group_count):
+def install_channel_probe(install_control, group_count):
     def boundary_fixture(data):
         data["orders"] = []
         data["refunds"] = []
@@ -583,9 +586,14 @@ def test_postgres_group_result_probe_and_execution_evidence(install_control, adm
                     "order_id": order_id, "refund_at": at, "status": "success",
                 })
 
-    auth, scope, _ = install_control(
+    return install_control(
         CHANNEL_FIXTURE, context_changes={"dimensions": ["channel"]}, input_change=boundary_fixture,
     )
+
+
+@pytest.mark.parametrize("group_count", (1000, 1001, 1002))
+def test_postgres_group_result_probe_and_execution_evidence(install_control, admin, group_count):
+    auth, scope, _ = install_channel_probe(install_control, group_count)
     request = dimension_request(scope, "channel")
     result = investigate_dimension(request, authorization=auth, scope=scope)
     totals, grouped = result.query_evidence

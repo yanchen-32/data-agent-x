@@ -1,0 +1,237 @@
+{
+  "duplicate": [
+    {
+      "complete": false,
+      "content_hash": "324ab4500804c2edbd3fc6f05b123ca1f50237427970627fff1274609951970c",
+      "domain_id": "domain_m02_a",
+      "evidence_id": "08e14e5e-0f52-4aaf-b618-4c2efe73833f",
+      "kind": "quality",
+      "payload": {
+        "checked_snapshot_hash": "ccf135548166096be1b8ac8dffe4a3c05d108f94e0b7fd30700d3414321fa3a3",
+        "comparable": false,
+        "issues": [
+          {
+            "code": "DUPLICATE_ORDER_KEY",
+            "count": 1,
+            "disposition": "block",
+            "severity": "critical"
+          }
+        ]
+      },
+      "schema_version": "1.2",
+      "scope_hash": "e5a5ccd95cdc6559f4dfd805b4e5962ac158c102bd1debf72805a5cf5609922b",
+      "scope_version": 1,
+      "source": {
+        "content_hash": "77e9141d98294b256527739678c24d9a9f606931c5aeff54f144ce955a7ca078",
+        "source_id": "g1-04-r0-test-621efc105931439da8932ede7566f26f",
+        "version": "dd02-r0-v2"
+      },
+      "task_id": "a93b9173-5422-4f1d-808f-485e6b954f40",
+      "upstream_ids": []
+    }
+  ],
+  "partial": [
+    {
+      "complete": false,
+      "content_hash": "f5e64d5478633fcb5a0747d89d9389b3f19ed7318d2a9b10ecc1d74f86e0fdc3",
+      "domain_id": "domain_m02_a",
+      "evidence_id": "3fe0a387-c814-4655-b153-b2a94ae02a28",
+      "kind": "quality",
+      "payload": {
+        "checked_snapshot_hash": "9699c4e265be651b91d2319524337915d2d43f5b7449e12f175e8c63aa04738e",
+        "comparable": false,
+        "issues": []
+      },
+      "schema_version": "1.2",
+      "scope_hash": "724068aeb6027b1991c5b3a5b74d9827636b30a7c84dc25dae63f18e0694631c",
+      "scope_version": 1,
+      "source": {
+        "content_hash": "d39e632840ba98476add0738586c9bb063bdcc0bdc92413ff16a87ea8d9dbb36",
+        "source_id": "g1-04-r0-test-6ad274520f5f45829f9e7cdd1bb11208",
+        "version": "dd02-r0-v2"
+      },
+      "task_id": "f39798ad-175c-43c2-b00a-1a1cc87c2dcb",
+      "upstream_ids": []
+    }
+  ],
+  "watermark": [
+    {
+      "complete": true,
+      "content_hash": "e3e333aaee9656802dd2f1762fef9215025b3be427912cef8c3b1bfe3eaaf53d",
+      "domain_id": "domain_m02_a",
+      "evidence_id": "1b42e840-8a80-481e-aadc-b40b2e261e10",
+      "kind": "quality",
+      "payload": {
+        "checked_snapshot_hash": "83a47caba5392dd4c29fbdca4acf5ab985a923dd1867180a5b7140415abb757f",
+        "comparable": false,
+        "issues": []
+      },
+      "schema_version": "1.2",
+      "scope_hash": "a652a3a14709d87bb35b6e27b46bdad18016b5add863057fee95f9f5c77149dc",
+      "scope_version": 1,
+      "source": {
+        "content_hash": "2d9b7db3833a984426e512ab8ee616d238b937b83825ddff18f8b55f49fd100a",
+        "source_id": "g1-04-r0-test-581258d706084d349924913636c94f9a",
+        "version": "dd02-r0-v2"
+      },
+      "task_id": "505d6010-2e44-4d6f-8e16-413fbd2519e2",
+      "upstream_ids": []
+    },
+    {
+      "complete": false,
+      "content_hash": "5f395054d889a0999d9dd45837226651c2f9c8cb325bb7bd2a976e7d1a166111",
+      "domain_id": "domain_m02_a",
+      "evidence_id": "0cbf5df7-af67-4504-9c49-5be7b177eff2",
+      "kind": "query",
+      "payload": {
+        "executed_sql_hash": "f8ea06f468eabd4cf194810aa47a82f54c28fcf5b5dcbd311d0ae1b98297bd59",
+        "query_id": "4a85a460-5a61-4ec5-9c24-85dc596fbed3",
+        "reused_from": null,
+        "rows": [],
+        "template_id": "cohort_totals",
+        "truncated": false
+      },
+      "schema_version": "1.2",
+      "scope_hash": "a652a3a14709d87bb35b6e27b46bdad18016b5add863057fee95f9f5c77149dc",
+      "scope_version": 1,
+      "source": {
+        "content_hash": "feca7a2ceaeaa803d51be8aabdcdb23843f63819e7e32c6c7ca6f403d683c3de",
+        "source_id": "cohort_totals",
+        "version": "cohort_totals-r0-v2"
+      },
+      "task_id": "505d6010-2e44-4d6f-8e16-413fbd2519e2",
+      "upstream_ids": [
+        "1b42e840-8a80-481e-aadc-b40b2e261e10"
+      ]
+    }
+  ],
+  "empty": [
+    {
+      "complete": true,
+      "content_hash": "1b88cb335e3b58a3d4650b8ff10856c6bdf6008a2ce459fbf82b3ff3922719f4",
+      "domain_id": "domain_m02_a",
+      "evidence_id": "20ccef0d-66cb-424f-9b9d-c06071116af3",
+      "kind": "quality",
+      "payload": {
+        "checked_snapshot_hash": "6c6447dc1bb9af3b7b51ab8b533ff81800b1a325dc09767fde5b3365a4ccd8a7",
+        "comparable": false,
+        "issues": []
+      },
+      "schema_version": "1.2",
+      "scope_hash": "00214caef9e641ee33f71d89b0175fde42a409189c8f5657431c9ea2ba5c106b",
+      "scope_version": 1,
+      "source": {
+        "content_hash": "fcb61696808b2e4000ea21f3aa2433811344107cd1eac35e39d33c8fe3f178bd",
+        "source_id": "g1-04-r0-test-fee65137406a49e3b1bdb09ce5ccba1d",
+        "version": "dd02-r0-v2"
+      },
+      "task_id": "614d31d8-d884-4bfa-b846-6a9cec0cace5",
+      "upstream_ids": []
+    },
+    {
+      "complete": false,
+      "content_hash": "ac5f9539d87bd809a2ca24488fcbe003fe4830176f814f865de8d5d08b9e25bc",
+      "domain_id": "domain_m02_a",
+      "evidence_id": "aaf6438b-fd0a-4403-bfb5-488425c44de0",
+      "kind": "query",
+      "payload": {
+        "executed_sql_hash": "d05cedf380a353b50b2d29f3b5e90f51619dce1c83927f4e79ad1d312eb1b0c5",
+        "query_id": "b43dba77-0c4e-46e8-9248-18c5b446338c",
+        "reused_from": null,
+        "rows": [],
+        "template_id": "cohort_totals",
+        "truncated": false
+      },
+      "schema_version": "1.2",
+      "scope_hash": "00214caef9e641ee33f71d89b0175fde42a409189c8f5657431c9ea2ba5c106b",
+      "scope_version": 1,
+      "source": {
+        "content_hash": "bb13c36ba8cf14653c18a035acd4102cbaf9be7f621be6ba8cb8d80655ae57d0",
+        "source_id": "cohort_totals",
+        "version": "cohort_totals-r0-v2"
+      },
+      "task_id": "614d31d8-d884-4bfa-b846-6a9cec0cace5",
+      "upstream_ids": [
+        "20ccef0d-66cb-424f-9b9d-c06071116af3"
+      ]
+    }
+  ],
+  "limit": [
+    {
+      "complete": true,
+      "content_hash": "48809b35f3d50f7396c9aa85a78e233afcd2d7288f63ca591bb7fd9cf46cd6c1",
+      "domain_id": "domain_m02_a",
+      "evidence_id": "d68e2162-0972-47dd-8c60-ba8ba1a8a8fb",
+      "kind": "quality",
+      "payload": {
+        "checked_snapshot_hash": "4c3d5b1f2aea4b293c44d56772696390d86dfe16884ef7740dee0d98daf13fb2",
+        "comparable": false,
+        "issues": []
+      },
+      "schema_version": "1.2",
+      "scope_hash": "ad79fad536ca6632dc4b1e1e54b2fdc940ccc3d5deba3e1414132052b80975a7",
+      "scope_version": 1,
+      "source": {
+        "content_hash": "505b83cc5420bbcf67953635c221866f49890c9f93dab2dbcbb902eeea1361c0",
+        "source_id": "g1-04-r0-test-6a57002bb2d742fd88cc47964d19007e",
+        "version": "dd02-r0-v2"
+      },
+      "task_id": "5977dc1e-029c-4129-8870-8bbd0c9108ff",
+      "upstream_ids": []
+    },
+    {
+      "complete": false,
+      "content_hash": "746df650d97f2e242dfe15f04cee08d7e5aaa80469fde3764779d5c036c1ed04",
+      "domain_id": "domain_m02_a",
+      "evidence_id": "e1a85017-9a78-4f1f-aff8-bf3a99ee4b17",
+      "kind": "query",
+      "payload": {
+        "executed_sql_hash": "03868690372db584945aa4580c80d7449c69d94a404fb16b8d08dc7331837408",
+        "query_id": "f5afe0fe-9fe1-4237-8fb9-4cec853843e3",
+        "reused_from": null,
+        "rows": [],
+        "template_id": "cohort_totals",
+        "truncated": false
+      },
+      "schema_version": "1.2",
+      "scope_hash": "ad79fad536ca6632dc4b1e1e54b2fdc940ccc3d5deba3e1414132052b80975a7",
+      "scope_version": 1,
+      "source": {
+        "content_hash": "6920ccd0739fbf161d1c519a0a157473adf7f0518d6fe99ca9a8860047274985",
+        "source_id": "cohort_totals",
+        "version": "cohort_totals-r0-v2"
+      },
+      "task_id": "5977dc1e-029c-4129-8870-8bbd0c9108ff",
+      "upstream_ids": [
+        "d68e2162-0972-47dd-8c60-ba8ba1a8a8fb"
+      ]
+    },
+    {
+      "complete": false,
+      "content_hash": "14451d51ff1b3bf2710e25ae88baeea76af7bd7973ab9186d60cc9639e2bf914",
+      "domain_id": "domain_m02_a",
+      "evidence_id": "b05632da-d77e-41a6-b5b5-3b59aaad3ec8",
+      "kind": "query",
+      "payload": {
+        "executed_sql_hash": "bc944688da84af94110638bb56b7ff3cd62eee0e99c7fe46c9eed46fdb233c04",
+        "query_id": "02b5dafb-45fc-4a0e-8443-c2c73a2c6c7d",
+        "reused_from": null,
+        "rows": [],
+        "template_id": "cohort_by_dimension",
+        "truncated": true
+      },
+      "schema_version": "1.2",
+      "scope_hash": "ad79fad536ca6632dc4b1e1e54b2fdc940ccc3d5deba3e1414132052b80975a7",
+      "scope_version": 1,
+      "source": {
+        "content_hash": "39aee2ed4cad745467840b88957362761e1e63e64d4663c448d7c96c6783226d",
+        "source_id": "cohort_by_dimension",
+        "version": "cohort_by_dimension-r0-v2"
+      },
+      "task_id": "5977dc1e-029c-4129-8870-8bbd0c9108ff",
+      "upstream_ids": [
+        "d68e2162-0972-47dd-8c60-ba8ba1a8a8fb"
+      ]
+    }
+  ]
+}
