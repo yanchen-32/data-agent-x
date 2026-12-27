@@ -148,7 +148,7 @@ M02 回归使用两域冻结输入构造独立授权上下文。替身执行器�
 
 固定总体与分组 SQL 在聚合和排序后应用 `LIMIT 1001`，执行器最多读取 1001 行并至多保留 1000 行。1000 行为完整结果。读到第 1001 行时设置 `truncated=true`，只记录探针和留存行数，调查返回 `insufficient_evidence`，比较及正式组行均不发布。上限以上的精确总行数不在探针中计算。[限额 SQL](../src/dataagentx/sql_templates.py)
 
-受控调查的 `query_evidence` 逐条记录已完成的聚合 SQL，包括 Scope 和快照、水位、模板及指标版本、同事务 DQ 绑定、驱动实际执行文的 SHA-256、绑定参数名及规范摘要、PostgreSQL 列名和类型 OID、探针行数和执行耗时。记录只保留 SQL 与参数的摘要。聚合前 DQ 阻断时集合为空。完成总体探针后若成熟期或水位不满足，保留总体执行证据并沿用证据不足状态。调用方可显式保存完整调查，由证据存储层签发证据 ID。任务和调用生命周期仍待集成。[执行证据](../src/dataagentx/query_evidence.py) · [字段映射与验收记录](../reference/regression_checks/G1_04d_query_evidence.txt)
+受控调查的 `query_evidence` 逐条记录已完成的聚合 SQL，包括 Scope 和快照、水位、模板及指标版本、同事务 DQ 绑定、驱动实际执行文的 SHA-256、绑定参数名及规范摘要、PostgreSQL 列名和类型 OID、探针行数和执行耗时。记录只保留 SQL 与参数的摘要。聚合前 DQ 阻断时集合为空。完成总体探针后若成熟期或水位不满足，保留总体执行证据并沿用证据不足状态。调用方可显式保存完整调查，由证据存储层签发证据 ID。查询调用账目仍待集成。[执行证据](../src/dataagentx/query_evidence.py) · [字段映射与验收记录](../reference/regression_checks/G1_04d_query_evidence.txt)
 
 ### 单维度退款率贡献分解
 
@@ -158,7 +158,7 @@ M02 回归使用两域冻结输入构造独立授权上下文。替身执行器�
 
 ### PostgreSQL 证据存储
 
-[EvidenceStore](../src/dataagentx/evidence_store.py) 使用与业务库分开的 `app_state` 和专用 `dax_evidence` 身份。管理员在该库执行[初始化 SQL](../sql/g1_evidence_store.sql)，服务账号只有证据表的读取和追加权限。服务端显式调用 `save()`，将一次完整 ready 调查的质量摘要、总体查询、可选分组查询与相应贡献证据写入同一短事务。写入前按当前授权和冻结 Scope 重建受信查询规格，校验模板版本、参数名及参数摘要，不重新执行查询。[来源绑定与端到端验收](../reference/regression_checks/G1_06_REV.md) 记录了实测结果。受信任务 UUID 首次绑定主体、授权版本和单个冻结 Scope，后续访问沿用该关系。当前无任务生命周期服务，调用方负责提供真实任务身份及最新授权。
+[EvidenceStore](../src/dataagentx/evidence_store.py) 使用与业务库分开的 `app_state` 和专用 `dax_evidence` 身份。管理员在该库执行[初始化 SQL](../sql/g1_evidence_store.sql)，服务账号只有证据表的读取和追加权限。服务端显式调用 `save()`，将一次完整 ready 调查的质量摘要、总体查询、可选分组查询与相应贡献证据写入同一短事务。写入前按当前授权和冻结 Scope 重建受信查询规格，校验模板版本、参数名及参数摘要，不重新执行查询。[来源绑定与端到端验收](../reference/regression_checks/G1_06_REV.md) 记录了实测结果。受信任务 UUID 首次绑定主体、授权版本和单个冻结 Scope，后续访问沿用该关系。任务服务可预先建立该绑定，调用方负责提供最新授权。
 
 `read()` 重新校验授权，在同一只读快照内检查上游关系、完整性及内容摘要。冻结 EvidenceEnvelope 与服务端的精确分数及执行来源分开保存。内部读回对象含受控明细，不能直接返回给外部。当前未接入知识证据、报告接口或 TTL。[字段映射与实测记录](../reference/regression_checks/G1_06a_evidence.md)
 
@@ -166,10 +166,14 @@ M02 回归使用两域冻结输入构造独立授权上下文。替身执行器�
 
 ### 证据授权解析
 
-[EvidenceResolver.resolve(task_id, evidence_id)](../src/dataagentx/evidence_resolver.py) 实现 getEvidence 的服务层。服务端注入当前读取者和可见任务 Scope 查询函数，每次调用重新获取身份与任务范围。存储层再次校验当前主体、授权版本、域、已批准快照、地区、任务绑定和上游摘要。成功仅返回 EvidenceEnvelope。跨关系与不存在统一返回 404，内部损坏返回脱敏错误。当前由测试装配读取者和任务目录，尚未挂接 HTTP、Bearer 认证或持久化任务服务。[验收矩阵](../reference/regression_checks/G1_06b_resolution.md)
+[EvidenceResolver.resolve(task_id, evidence_id)](../src/dataagentx/evidence_resolver.py) 实现 getEvidence 的服务层。服务端注入当前读取者和可见任务 Scope 查询函数，每次调用重新获取身份与任务范围。存储层再次校验当前主体、授权版本、域、已批准快照、地区、任务绑定和上游摘要。成功仅返回 EvidenceEnvelope。跨关系与不存在统一返回 404，内部损坏返回脱敏错误。当前由测试装配读取者和任务目录，此解析入口尚未挂接 HTTP、Bearer 认证或任务目录查询。[验收矩阵](../reference/regression_checks/G1_06b_resolution.md)
 
 ### 调查数值断言与报告正文
 
 [数值 Claim](../src/dataagentx/claims.py) 以任务、冻结 Scope 和分析证据 ID 为输入。服务端沿授权解析入口取回分析、两项查询和质量证据，以组窗计数复算精确贡献与残差。校验时重新授权，按固定谓词重建全部断言，逐字段匹配引用、语义、数值和陈述。仅支持完整单维度调查，超出 100 条 Claim 拒绝生成。
 
-[报告渲染](../src/dataagentx/investigation_report.py) 使用重验后的断言生成结构化正文和 Markdown。比率计算使用 Fraction，展示按百分数或百分点保留两位。未签发任务终态，未接入预算、三时钟、报告持久化或 HTTP ReportView。[示例与验收](../reference/regression_checks/G1_06c_report.md)
+[报告渲染](../src/dataagentx/investigation_report.py) 使用重验后的断言生成结构化正文和 Markdown。比率计算使用 Fraction，展示按百分数或百分点保留两位。渲染器仅生成正文，由任务服务在提交时一并保存。尚未接入预算、三时钟或 HTTP ReportView。[示例与验收](../reference/regression_checks/G1_06c_report.md)
+
+### 已冻结 Scope 的最小任务生命周期
+
+[TaskLifecycle](../src/dataagentx/task_lifecycle.py) 复用应用库证据绑定。管理员在证据表之后执行[任务事件 SQL](../sql/g1_task_events.sql)。服务端签发任务 UUID，按 validating、running 和唯一终态依次追加版本。终态提交在同一事务中重新检查身份、Scope、证据关系与摘要。完整单维度分析经 Claim 核验及报告渲染后保存 completed 正文。质量阻断或证据不足保存 insufficient_evidence 原因和证据引用，不生成业务结论。任务版本主键约束并发竞争，应用角色无更新或删除权限。[状态迁移与实测范围](../reference/regression_checks/G1_07b_lifecycle.md)

@@ -307,11 +307,16 @@ class EvidenceStore:
         with self._transaction(readonly=True) as cur:
             self._require_binding(cur, binding)
 
-            def load(key):
-                cur.execute("""SELECT document FROM dax_state.evidences
-                               WHERE (evidence_id,task_id,domain_id,scope_id,scope_version,scope_hash)
-                               = (%s,%s,%s,%s,%s,%s)""", (str(UUID(key)), *binding[:5]))
-                row = cur.fetchone()
-                return json.loads(row[0]) if row else None
+            return self._read_bound(cur, binding, evidence_id, task_id, scope)
 
-            return _verified(evidence_id, load, task_id, scope)
+    @staticmethod
+    def _read_bound(cur, binding, evidence_id, task_id, scope):
+        """调用方须在同一事务内先验证任务绑定。"""
+        def load(key):
+            cur.execute("""SELECT document FROM dax_state.evidences
+                           WHERE (evidence_id,task_id,domain_id,scope_id,scope_version,scope_hash)
+                           = (%s,%s,%s,%s,%s,%s)""", (str(UUID(key)), *binding[:5]))
+            row = cur.fetchone()
+            return json.loads(row[0]) if row else None
+
+        return _verified(evidence_id, load, task_id, scope)
