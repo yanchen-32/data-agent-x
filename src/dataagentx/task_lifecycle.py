@@ -74,18 +74,22 @@ class TaskLifecycle:
             cur.execute("""INSERT INTO dax_state.evidence_scopes
                            (task_id,domain_id,scope_id,scope_version,scope_hash,principal_id,auth_version)
                            VALUES (%s,%s,%s,%s,%s,%s,%s)""", binding)
-            cur.execute("""INSERT INTO dax_state.task_events(task_id,state_version,status,phase)
-                           VALUES (%s,0,'validating','queued')""", (str(task_id),))
+            cur.execute("""INSERT INTO dax_state.task_events
+                           (task_id,state_version,status,phase,frozen_scope,snapshot_rule_version)
+                           VALUES (%s,0,'validating','queued',%s,%s)""",
+                        (str(task_id), canonical(scope.as_payload()), scope.snapshot_rule_version))
         return task_id
 
     def _current(self, cur, binding):
         self.store._require_binding(cur, binding)
-        cur.execute("""SELECT state_version,status,phase,reason_code,body FROM dax_state.task_events
+        cur.execute("""SELECT state_version,status,phase,reason_code,body,recorded_at,report_id,report_version
+                       FROM dax_state.task_events
                        WHERE task_id=%s ORDER BY state_version DESC LIMIT 1""", binding[:1])
         row = cur.fetchone()
         if not row:
             raise EvidenceNotFound("未找到授权的调查任务")
-        return dict(zip(("state_version", "status", "phase", "reason_code", "body"), row, strict=True))
+        return dict(zip(("state_version", "status", "phase", "reason_code", "body",
+                         "recorded_at", "report_id", "report_version"), row, strict=True))
 
     def read(self, *, task_id, scope, authorization):
         binding = self.store._binding(task_id, scope, authorization)
@@ -117,9 +121,10 @@ class TaskLifecycle:
                 phase = "terminal"
             try:
                 cur.execute("""INSERT INTO dax_state.task_events
-                               (task_id,state_version,status,phase,reason_code,body)
-                               VALUES (%s,%s,%s,%s,%s,%s)""",
+                               (task_id,state_version,status,phase,reason_code,body,report_id,report_version)
+                               VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",
                             (str(task_id), expected_version + 1, status, phase, reason,
-                             canonical(body) if body is not None else None))
+                             canonical(body) if body is not None else None,
+                             str(uuid4()) if body is not None else None, 1 if body is not None else None))
             except psycopg2.errors.UniqueViolation:
                 raise _conflict() from None

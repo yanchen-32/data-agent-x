@@ -166,7 +166,7 @@ M02 回归使用两域冻结输入构造独立授权上下文。替身执行器�
 
 ### 证据授权解析
 
-[EvidenceResolver.resolve(task_id, evidence_id)](../src/dataagentx/evidence_resolver.py) 实现 getEvidence 的服务层。服务端注入当前读取者和可见任务 Scope 查询函数，每次调用重新获取身份与任务范围。存储层再次校验当前主体、授权版本、域、已批准快照、地区、任务绑定和上游摘要。成功仅返回 EvidenceEnvelope。跨关系与不存在统一返回 404，内部损坏返回脱敏错误。当前由测试装配读取者和任务目录，此解析入口尚未挂接 HTTP、Bearer 认证或任务目录查询。[验收矩阵](../reference/regression_checks/G1_06b_resolution.md)
+[EvidenceResolver.resolve(task_id, evidence_id)](../src/dataagentx/evidence_resolver.py) 默认通过[持久化任务目录](../src/dataagentx/task_directory.py)读取创建事件。服务端每次提供当前读取者，目录复核主体、域和授权版本，从冻结数据重建 Scope，校验当前快照、地区、目录版本和完整口径。证据与任务在同一只读事务中核验，成功只返回 EvidenceEnvelope。跨关系与不存在统一返回 404。显式 task_scope 回调仅供既有独立证据测试兼容，正式装配省略该参数。
 
 ### 调查数值断言与报告正文
 
@@ -177,3 +177,7 @@ M02 回归使用两域冻结输入构造独立授权上下文。替身执行器�
 ### 已冻结 Scope 的最小任务生命周期
 
 [TaskLifecycle](../src/dataagentx/task_lifecycle.py) 复用应用库证据绑定。管理员在证据表之后执行[任务事件 SQL](../sql/g1_task_events.sql)。服务端签发任务 UUID，按 validating、running 和唯一终态依次追加版本。终态提交在同一事务中重新检查身份、Scope、证据关系与摘要。完整单维度分析经 Claim 核验及报告渲染后保存 completed 正文。质量阻断或证据不足保存 insufficient_evidence 原因和证据引用，不生成业务结论。任务版本主键约束并发竞争，应用角色无更新或删除权限。[状态迁移与实测范围](../reference/regression_checks/G1_07b_lifecycle.md)
+
+### 任务与报告的公开字段投影
+
+[TaskViews](../src/dataagentx/task_views.py) 的 task 和 report 只接收任务路径 ID。新创建事件保存冻结 Scope 及规则版本，终态提交时签发唯一报告 ID 和首版版本号。读取时从已提交事件投影任务状态及实际记录时间。报告未就绪返回 409，终态正文需与同任务证据复核一致。旧表需重新执行[任务事件 SQL](../sql/g1_task_events.sql)，不会补造旧任务的口径或报告身份。服务层省略尚无可信来源的预算、计时、配置摘要及取消请求字段，未挂接完整 HTTP TaskView、ReportView 或 Bearer 认证。[字段映射与回归](../reference/regression_checks/G1_07c_views.md)
