@@ -87,9 +87,13 @@ def test_audited_usage_and_release():
 def setup(install_control):  # noqa: F811
     auth, scope, _ = install_control(CHANNEL_FIXTURE, context_changes={"dimensions": ["channel"]})
     token = secrets.token_urlsafe(32)
-    readers = [
-        Reader(auth, sha256(token.encode()).hexdigest(), {"north": {"snapshot_id": scope.snapshot_id}}, "north")
-    ]
+    # 服务端地区目录直接来自本次装载的 A3-11 输入，不读取其预期标签。
+    regions = json.loads(CHANNEL_FIXTURE.read_bytes())["input"]["dimensions"]["regions"]
+    registration = {
+        "snapshot_id": scope.snapshot_id,
+        "region_labels": {row["region_id"]: row["label"] for row in regions},
+    }
+    readers = [Reader(auth, sha256(token.encode()).hexdigest(), {"north": registration}, "north")]
     runtime = InvestigationRuntime(readers=lambda: readers, clock=Clock())
     runtime.sweep(restart=True)
     payload = {k: scope.as_payload()[k] for k in SCOPE_REQUIRED | SCOPE_OPTIONAL}

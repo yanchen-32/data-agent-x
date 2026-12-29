@@ -1,0 +1,287 @@
+{
+  "复核日期": "2026-12-29",
+  "基线": "DAX-RB-1.2.1",
+  "公开基线提交": "0c929c68a77da18805d04f90e75dba8e760db5d9",
+  "版本说明": "本地修复工作树，公开基线提交不含本次增量。两个目录的受测增量逐字节一致。",
+  "环境": {
+    "PostgreSQL": "16.15",
+    "Python": "3.10.12",
+    "psycopg2": "2.9.13"
+  },
+  "补充脚本SHA256": "183da4c99557076731bb04f7ebbcad53cf863301d1fdf282651e1902e5118495",
+  "增量文件SHA256": {
+    "src/dataagentx/claims.py": "d322ae953248cf1a4f15339600a2480c3814dbcbe5494d5472c98cb00f2a96e0",
+    "src/dataagentx/cohort_investigation.py": "562bcb30e91a815d986723def73934e3fd64f9420837a5085b2265934aee5a5a",
+    "src/dataagentx/investigation_report.py": "c7055d9b67acc4fc140145ec4e4647ff324800c6b44cbe0158505d868592b5ac",
+    "src/dataagentx/investigation_runtime.py": "b43b904c7ec970dc396cf6d92cf8412c43cd01eaef3d6fa492cfd4a9b6fb7f07",
+    "src/dataagentx/investigation_tasks.py": "4f524145167b658d3a7b722094cb855fdbcb2cb26ed1f673fd6ab25542d2fe1a",
+    "src/dataagentx/postgres_query.py": "17e0881097dbd90d596cb19098f91dea34f746f3dba91c5564fa9ca568b7694d",
+    "src/dataagentx/runtime_events.py": "826fd0137d2c2b1c2d51e887be4552d01bcbb5c997d3f32705cfd9dd9676b746",
+    "src/dataagentx/runtime_postgres.py": "fbd51b9d20c9a0aa9ed0ca354bf4b70cf4a91d1c2878c9c92e62fd12dae90234",
+    "src/dataagentx/runtime_scope.py": "56c34e19630206dd17beacca8618c2b7a1b9aef0ec76f94fc0247d461c2e2dc4",
+    "src/dataagentx/task_lifecycle.py": "2df35320266118a47591db50dc95fa05abf489bd31a77ffa13f0a04def01a92f",
+    "tests/test_g1_dispatch.py": "159b8eae6ba1696eb9713400aeb4d7feb0ab2d1ad540c3cde76b939a5d085270",
+    "tests/test_g1_region_intent.py": "b35e792b932840035b0222b6fb4a03c80f8747c26aec0463f187fe26b205aac6",
+    "tests/test_g1_report_capacity.py": "d91cea23969e17239fcbf34a014618b4409a6ecdf50c0ee1daa383e80d3c9f41",
+    "tests/test_g1_timeline.py": "78eda4c973f2e5c1855b49ee03cd20a19e38aa5d7d03f69b52189fb6421dd360",
+    "tests/test_http_investigations.py": "5df3fd6012cf1824b199d582a7ef5483057e66762125cde52d63f257e3b0068a"
+  },
+  "回归": [
+    {
+      "范围": "集中修复及原探针",
+      "通过": 129,
+      "失败": 0,
+      "跳过": 0,
+      "pytest耗时秒": 40.75,
+      "退出码": 0,
+      "M02复验退出码": 0
+    },
+    {
+      "范围": "开发工作区全量",
+      "通过": 765,
+      "失败": 0,
+      "跳过": 0,
+      "pytest耗时秒": 67.15,
+      "退出码": 0,
+      "M02复验退出码": 0
+    },
+    {
+      "范围": "公开基线加修复的本地副本全量",
+      "通过": 760,
+      "失败": 0,
+      "跳过": 0,
+      "pytest耗时秒": 67.56,
+      "退出码": 0,
+      "M02复验退出码": 0
+    }
+  ],
+  "静态检查": {
+    "契约项": 125,
+    "G0文件": 89,
+    "主例": 11,
+    "控制变体": 65,
+    "衍生Oracle": 1,
+    "Ruff增量文件": 15,
+    "退出码": 0
+  },
+  "M02复验": [
+    {
+      "case_id": "M02-A",
+      "domain_id": "domain_m02_a",
+      "snapshot_id": "snapshot_m02_pair_v1",
+      "result": "verified",
+      "status": "staged",
+      "raw_rows": 11,
+      "orders": 4,
+      "refunds": 1,
+      "products": 2,
+      "categories": 2,
+      "regions": 1,
+      "channels": 1
+    },
+    {
+      "case_id": "M02-B",
+      "domain_id": "domain_m02_b",
+      "snapshot_id": "snapshot_m02_pair_v1",
+      "result": "verified",
+      "status": "staged",
+      "raw_rows": 14,
+      "orders": 5,
+      "refunds": 3,
+      "products": 2,
+      "categories": 2,
+      "regions": 1,
+      "channels": 1
+    }
+  ],
+  "范围说明": "集中修复含原始 8 项补充检查、93 项新增测试及 28 项原 HTTP 测试。全量包含后两类，未包含原探针。各行有重叠。时间为单次观测。",
+  "观测口径": "region 和 unknown 按基期、当前期列出 [N,U]。verification 使用模拟时钟。pre_send 在真实驱动调用前暂停。server_wait 从确认服务器等待后触发中断时起算，sql_timeout 为观察到锁等待后的剩余耗时。system_clock 为另一条使用真实单调时钟的完整调查。",
+  "原探针复跑": [
+    {
+      "case": "region",
+      "status": "completed",
+      "filters": {
+        "region_ids": [
+          "region_northwest"
+        ]
+      },
+      "explicit": [
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "text_only": [
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "unfiltered": [
+        [
+          5,
+          2
+        ],
+        [
+          6,
+          4
+        ]
+      ]
+    },
+    {
+      "case": "cancel",
+      "after": [],
+      "status": "cancelled",
+      "calls": 1,
+      "claims": 0
+    },
+    {
+      "case": "directory",
+      "failures": 0,
+      "phase": "terminal",
+      "before": "QUEUE_WAIT_TIMEOUT",
+      "after": "QUEUE_WAIT_TIMEOUT"
+    },
+    {
+      "case": "verification",
+      "simulated_ms": 121000,
+      "status": "budget_exceeded",
+      "recorded": 121000
+    },
+    {
+      "case": "requeue",
+      "states": [
+        [
+          "validating",
+          "queued"
+        ],
+        [
+          "validating",
+          "executing"
+        ],
+        [
+          "needs_clarification",
+          "awaiting_user"
+        ],
+        [
+          "needs_clarification",
+          "pending_requeue"
+        ],
+        [
+          "running",
+          "executing"
+        ],
+        [
+          "completed",
+          "terminal"
+        ]
+      ]
+    },
+    {
+      "case": "groups",
+      "groups": 46,
+      "status": "completed",
+      "reason": null,
+      "claims": 100,
+      "calls": 4,
+      "refs": 4
+    },
+    {
+      "case": "groups",
+      "groups": 47,
+      "status": "completed",
+      "reason": null,
+      "claims": 100,
+      "calls": 4,
+      "refs": 4
+    },
+    {
+      "case": "unknown",
+      "rows": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "mention": [
+        "- `__unknown__` · 组内贡献 0.00 个百分点 〔Q、T、G、A〕",
+        "- `__unknown__` · 结构贡献 0.00 个百分点 〔Q、T、G、A〕"
+      ],
+      "residual": true
+    }
+  ],
+  "补充运行观测": [
+    {
+      "case": "pre_send",
+      "position": 1,
+      "stop": "cancel",
+      "sent": 0
+    },
+    {
+      "case": "pre_send",
+      "position": 2,
+      "stop": "cancel",
+      "sent": 1
+    },
+    {
+      "case": "pre_send",
+      "position": 3,
+      "stop": "cancel",
+      "sent": 2
+    },
+    {
+      "case": "pre_send",
+      "position": 1,
+      "stop": "deadline",
+      "sent": 0
+    },
+    {
+      "case": "pre_send",
+      "position": 1,
+      "stop": "revoked",
+      "sent": 0
+    },
+    {
+      "case": "server_wait",
+      "action": "cancel",
+      "reason": "USER_CANCELLED",
+      "close_ms": 15.85,
+      "local_ms": 36.89,
+      "disconnect_ms": 38.18
+    },
+    {
+      "case": "server_wait",
+      "action": "deadline",
+      "reason": "ACTIVE_DEADLINE_EXCEEDED",
+      "close_ms": 13.07,
+      "local_ms": 39.87,
+      "disconnect_ms": 41.0
+    },
+    {
+      "case": "server_wait",
+      "action": "sql_timeout",
+      "reason": "DB_TIMEOUT",
+      "close_ms": null,
+      "local_ms": 1021.16,
+      "disconnect_ms": 1022.16
+    },
+    {
+      "case": "system_clock",
+      "final_verification_ms": 14.86,
+      "active_ms": 285,
+      "terminal_tick_to_worker_return_ms": 8.27
+    }
+  ]
+}

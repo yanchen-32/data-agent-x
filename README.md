@@ -2,7 +2,7 @@
 
 Evidence-Grounded Business Data Investigation Agent：面向成熟历史退款队列的证据调查项目。
 
-公开分支在 DAX-RB-1.2.1 设计基线上提供七个调查 HTTP 操作，支持结构化退款调查、澄清、取消、事件订阅、报告与证据读取。原有健康检查和内存 items 示例仍可独立启动。当前调查不调用真实模型，未完成整体阶段门验收。
+公开分支在 DAX-RB-1.2.1 设计基线上提供七个调查 HTTP 操作，支持结构化退款调查、澄清、取消、事件订阅、报告与证据读取。原有健康检查和内存 items 示例仍可独立启动。当前调查不调用真实模型。确定性调查链路已通过 [G1 集中修复与工程复验](reference/regression_checks/G1_08_fixes.md)，R0 正式验收仍在进行。
 
 设计与实现范围见[当前工程基线](docs/engineering/BASELINE.md)、[项目章程](docs/PROJECT_CHARTER.md)、[里程碑](docs/ROADMAP.md)和[实际架构](docs/ARCHITECTURE.md)。
 

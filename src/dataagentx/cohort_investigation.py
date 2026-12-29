@@ -8,12 +8,24 @@ from typing import Literal
 from uuid import UUID
 
 from .business_admission import CohortReadiness, check_r0_scope, check_readiness
-from .postgres_query import CohortTotal, authorized_cursor, checked_totals, connect_postgres
+from .postgres_query import (
+    CohortTotal,
+    authorized_cursor,
+    checked_totals,
+    connect_postgres,
+)
 from .quality_query import QualitySummary, read_quality_summary
 from .query_evidence import QueryEvidence, execute_aggregate
 from .query_spec import QuerySpec, build_query_spec, dispatch_query
+from .runtime_postgres import RuntimeCursor, SqlReservation
 from .scope import AuthorizationContext, ScopeSpec
-from .sql_templates import CompiledQuery, compile_category_query, compile_dimension_query, compile_quality_summary, compile_query
+from .sql_templates import (
+    CompiledQuery,
+    compile_category_query,
+    compile_dimension_query,
+    compile_quality_summary,
+    compile_query,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,9 +132,14 @@ def investigate_dimension(
                         compile_grouping=compile_dimension_query)
 
 
-def _limit_statement(cursor, remaining_ms):
-    if remaining_ms is not None:
-        cursor.execute("SELECT set_config('statement_timeout', %s, true)", (str(min(10000, remaining_ms)),))
+def _query_cursor(cursor, reservation):
+    if isinstance(cursor, RuntimeCursor):
+        if not isinstance(reservation, SqlReservation):
+            raise TypeError("受管 SQL 缺少调用预留")
+        return cursor.for_call(reservation)
+    if reservation is not None:
+        cursor.execute("SELECT set_config('statement_timeout', %s, true)", (str(min(10000, reservation)),))
+    return cursor
 
 
 def _investigate(
@@ -143,19 +160,18 @@ def _investigate(
         )
         quality_query = compile_quality_summary(quality_spec)
         with authorized_cursor(spec, totals_query, connect) as cursor:
-            with tool("quality.check") as remaining_ms:
-                _limit_statement(cursor, remaining_ms)
-                quality = read_quality_summary(cursor, quality_query, scope)
+            with tool("quality.check") as reservation:
+                quality = read_quality_summary(_query_cursor(cursor, reservation), quality_query, scope)
             if quality is not None and quality.issues:
                 reasons = tuple(dict.fromkeys(issue.reason for issue in quality.issues))
                 return CohortInvestigation(scope_hash, "blocked_by_quality", reasons, quality)
             if quality is None or not quality.complete:
                 return CohortInvestigation(scope_hash, "insufficient_evidence", ("缺少完整质量证据",), quality)
 
-            with tool("sql.query") as remaining_ms:
-                _limit_statement(cursor, remaining_ms)
+            with tool("sql.query") as reservation:
                 rows, totals_evidence = execute_aggregate(
-                    cursor, totals_spec, totals_query, quality_profile_version=quality.profile_version,
+                    _query_cursor(cursor, reservation), totals_spec, totals_query,
+                    quality_profile_version=quality.profile_version,
                 )
             evidence = (totals_evidence,)
             baseline, current = checked_totals(rows)
@@ -177,10 +193,10 @@ def _investigate(
             category_rows = ()
             other_rows = ()
             if grouping_query is not None:
-                with tool("sql.query") as remaining_ms:
-                    _limit_statement(cursor, remaining_ms)
+                with tool("sql.query") as reservation:
                     group_rows, grouping_evidence = execute_aggregate(
-                        cursor, spec, grouping_query, quality_profile_version=quality.profile_version,
+                        _query_cursor(cursor, reservation), spec, grouping_query,
+                        quality_profile_version=quality.profile_version,
                     )
                 evidence += (grouping_evidence,)
                 if grouping_evidence.truncated:

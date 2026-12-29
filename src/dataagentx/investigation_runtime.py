@@ -5,13 +5,13 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 from threading import Event, Lock, Thread
-from uuid import UUID
+from time import monotonic
+from uuid import UUID, uuid4
 
 from .cohort_investigation import investigate_dimension, investigate_totals
-from .evidence_store import EvidenceNotFound, fingerprint
+from .evidence_store import EvidenceError, EvidenceNotFound, fingerprint
 from .http_contract import directory
 from .investigation_tasks import InvestigationTasks, _prompt, active
-from .postgres_query import connect_postgres
 from .runtime_accounting import (
     LimitReached,
     dispatch,
@@ -22,6 +22,12 @@ from .runtime_accounting import (
     utc,
 )
 from .runtime_events import append, bind, current, permitted, report_view, verified_body
+from .runtime_postgres import (
+    RuntimeSession,
+    SqlReservation,
+    StatementTimeout,
+    connect_runtime,
+)
 from .runtime_scope import prepare
 
 logger = logging.getLogger(__name__)
@@ -32,7 +38,7 @@ class Stopped(Exception):
 
 
 class InvestigationRuntime(InvestigationTasks):
-    def __init__(self, *, connect=connect_postgres, **kwargs):
+    def __init__(self, *, connect=connect_runtime, **kwargs):
         super().__init__(**kwargs)
         self.connect = connect
         self.slot = Lock()
@@ -47,32 +53,80 @@ class InvestigationRuntime(InvestigationTasks):
                 return r, scope
         raise EvidenceNotFound()
 
+    def _check(self, cur, s):
+        """到界结算不依赖目录。查授权期间也会消耗当前阶段的时间。"""
+        now = self.clock.now()
+        expired = timeout(s, now, self.limits)
+        if expired:
+            return now, expired, None
+        access = failure = None
+        try:
+            access = self._reader(cur, s)
+        except EvidenceNotFound:
+            failure = ("failed", "AUTH_REVOKED")
+        except ConnectionError:
+            failure = ("failed", "DEPENDENCY_UNAVAILABLE")
+        now = self.clock.now()
+        return now, timeout(s, now, self.limits) or failure, access
+
     @contextmanager
     def _gate(self, task):
         with self.lock, self.store._transaction(readonly=False) as cur:
             s = current(cur, task)[0]
             if s["phase"] == "terminal":
                 raise Stopped()
-            try:
-                reader, scope = self._reader(cur, s)
-            except EvidenceNotFound:
-                append(cur, s, self.clock.now(), status="failed", phase="terminal", reason="AUTH_REVOKED")
-            else:
-                now = self.clock.now()
-                expired = timeout(s, now, self.limits)
-                if not expired:
-                    yield cur, s, now, reader, scope
-                    return
-                append(cur, s, now, status=expired[0], phase="terminal", reason=expired[1])
+            self._sync_dispatch(s)
+            now, failure, access = self._check(cur, s)
+            if failure is None:
+                reader, scope = access
+                yield cur, s, now, reader, scope
+                return
+            append(cur, s, now, status=failure[0], phase="terminal", reason=failure[1])
         raise Stopped()
 
     def _stop(self, task, status, reason):
         with self.lock, self.store._transaction(readonly=False) as cur:
             s = current(cur, task)[0]
             if s["phase"] != "terminal":
+                self._sync_dispatch(s)
                 now = self.clock.now()
                 status, reason = timeout(s, now, self.limits) or (status, reason)
                 append(cur, s, now, status=status, phase="terminal", reason=reason)
+
+    def _remaining(self, s, now):
+        return self.limits["active_seconds"] - elapsed(s, now)["active"] / 10**9
+
+    @staticmethod
+    def _reservation(s, call_id):
+        call = s["calls"][-1]
+        if (
+            call["call_id"] != call_id
+            or call["scope_hash"] != s["scope_hash"]
+            or call["scope_version"] != s["scope_version"]
+            or call["outcome"] != "reserved"
+        ):
+            raise EvidenceError("工具预留与当前调查不匹配")
+        return call
+
+    def _send_sql(self, task, session, reservation, begin):
+        """发送裁决与取消共用同一锁。在锁内只启动异步 SQL，锁外才等结果。"""
+        with self._gate(task) as (cur, s, now, _, _):
+            if (s["status"] != "running" or s["cancel_requested"]
+                    or self.connections.get(str(task)) is not session or session.cancelled.is_set()):
+                raise Stopped()
+            left = min(10, self.limits["sql_seconds"], self._remaining(s, now))
+            if left <= 0:
+                raise LimitReached()
+            if reservation is not None:
+                call = self._reservation(s, reservation.call_id)
+            deadline = monotonic() + left
+            begin()
+            if reservation is not None:
+                dispatch(call, now, left)
+                # 驱动已接受。即使本次追加或提交失败，后续结算也不能将其当作未发。
+                session.sent_call = call.copy()
+                append(cur, s, now)
+        return deadline
 
     @contextmanager
     def _tool(self, task, name):
@@ -82,45 +136,66 @@ class InvestigationRuntime(InvestigationTasks):
             call = reserve(s, self.limits, name)
             call.update(logical_operation_id=call["call_id"], attempt=1, scope_version=s["scope_version"])
             append(cur, s, now)
-        with self._gate(task) as (cur, s, now, _, _):
-            left = self.limits["active_seconds"] - elapsed(s, now)["active"] / 10**9
-            if name != "analysis.run":
-                left = min(left, self.limits["sql_seconds"])
-            dispatch(s["calls"][-1], now, left)
-            append(cur, s, now)
+            call_id = call["call_id"]
+            left = min(10, self.limits["sql_seconds"], self._remaining(s, now))
         outcome = "error"
         try:
-            yield max(1, int(left * 1000))
+            if name == "analysis.run":
+                # 本地确定性算术没有网络等待。登记后不允许取消先于算子启动。
+                with self.lock:
+                    with self._gate(task) as (cur, s, now, _, _):
+                        dispatch(self._reservation(s, call_id), now, self._remaining(s, now))
+                        append(cur, s, now)
+                    yield
+            else:
+                yield SqlReservation(call_id, max(1, int(left * 1000)))
             outcome = "returned"
         finally:
             with self._gate(task) as (cur, s, now, _, _):
-                settle(s["calls"][-1], now, outcome)
+                call = s["calls"][-1]
+                if call["call_id"] != call_id:
+                    raise EvidenceError("不能结算其他调用")
+                if call["outcome"] == "reserved":
+                    call["outcome"] = "released"
+                else:
+                    settle(call, now, outcome)
                 append(cur, s, now)
 
     def _execute(self, task):
         with self._gate(task) as (cur, s, now, reader, scope):
             if s["phase"] not in ("queued", "pending_requeue"):
                 return
-            s["first_started_at"] = s["first_started_at"] or utc(now[1])
-            append(cur, s, now, phase="executing", status="validating")
-            if scope is None:
+            if s["phase"] == "pending_requeue":
+                # 充分答复已在澄清事务中冻结口径。重入只切换计时阶段，不再发 validating。
+                if scope is None or not s["first_started_at"] or s["status"] != "needs_clarification":
+                    raise EvidenceError("重入任务缺少首次执行记录或已冻结口径")
+                append(cur, s, now, phase="executing", status="running")
+            else:
+                s["first_started_at"] = utc(now[1])
+                append(cur, s, now, phase="executing", status="validating")
                 scope, missing = prepare(reader, s["request"])
+                now = self.clock.now()
+                expired = timeout(s, now, self.limits)
+                if expired:
+                    append(cur, s, now, status=expired[0], phase="terminal", reason=expired[1])
+                    return
                 if missing:
-                    now = self.clock.now()
                     _prompt(s, missing, now, self.limits)
                     append(cur, s, now, status="needs_clarification", phase="awaiting_user")
                     return
                 bind(cur, self.store, s, reader, scope)
-                frozen = scope
-            else:
-                frozen = None
-            append(cur, s, self.clock.now(), status="running", scope=frozen)
+                append(cur, s, self.clock.now(), status="running", scope=scope)
 
         def connect(target):
-            connection = self.connect(target)
-            with self.lock:
+            def send(session, reservation, begin):
+                return self._send_sql(task, session, reservation, begin)
+
+            with self._gate(task) as (_, state, _, current_reader, _):
+                if state["status"] != "running" or current_reader.auth.database != target:
+                    raise Stopped()
+                connection = RuntimeSession(self.connect(target), send)
                 self.connections[str(task)] = connection
-            return connection
+                return connection
 
         def tool(name):
             return self._tool(task, name)
@@ -152,16 +227,59 @@ class InvestigationRuntime(InvestigationTasks):
                 break
             chains.append(chain)
 
-        with self._gate(task) as (cur, s, now, reader, scope):
-            status, reason, body = verified_body(cur, self.store, reader, scope, task, chains)
+        self._finish(task, chains)
+
+    def _evidence_snapshot(self, cur, task, reader, scope, chains):
+        """批量比对两次事务看到的完整原文及绑定，不依赖文档自报的摘要。"""
+        binding = self.store._binding(task, scope, reader.auth)
+        self.store._require_binding(cur, binding)
+        keys = [key for chain in chains for key in chain]
+        cur.execute(
+            """SELECT evidence_id::text, encode(sha256(convert_to(document, 'UTF8')), 'hex')
+               FROM dax_state.evidences
+               WHERE (task_id,domain_id,scope_id,scope_version,scope_hash)=(%s,%s,%s,%s,%s)
+                 AND evidence_id=ANY(%s::uuid[])
+               ORDER BY evidence_id""",
+            (*binding[:5], keys),
+        )
+        rows = cur.fetchall()
+        if not keys or len(rows) != len(keys):
+            raise EvidenceError("终态证据缺失或重复")
+        return binding, rows
+
+    def _finish(self, task, chains):
+        # 在同一只读快照内生成候选正文并二次核验，不占用取消和超时结算的锁。
+        with self.store._transaction(readonly=True) as cur:
+            initial = current(cur, task)[0]
+            if initial["phase"] == "terminal":
+                return
+            now, failure, access = self._check(cur, initial)
+            if failure is None:
+                reader, scope = access
+                snapshot = self._evidence_snapshot(cur, task, reader, scope, chains)
+                status, reason, body = verified_body(
+                    cur, self.store, reader, scope, task, chains, _legacy="report_policy" not in initial
+                )
+                report_id = uuid4()
+                draft = dict(initial, phase="terminal", status=status, reason_code=reason, chains=chains,
+                             elapsed_ns=elapsed(initial, now), terminal_at=utc(now[1]))
+                report_view(cur, self.store, reader, scope, (draft, body, report_id, 1), now)
+        if failure:
+            self._stop(task, *failure)
+            return
+
+        # 重新裁决当前授权、版本和证据。核验期间若其他终态先提交，_gate 阻止覆盖。
+        with self._gate(task) as (cur, s, _, reader, scope):
+            if (s["state_version"] != initial["state_version"]
+                    or self._evidence_snapshot(cur, task, reader, scope, chains) != snapshot):
+                raise EvidenceError("核验期间任务或证据发生变化")
             now = self.clock.now()
             expired = timeout(s, now, self.limits)
             if expired:
                 append(cur, s, now, status=expired[0], phase="terminal", reason=expired[1])
                 return
             s["chains"] = chains
-            append(cur, s, now, status=status, phase="terminal", reason=reason, body=body)
-            report_view(cur, self.store, reader, scope, current(cur, task), now)
+            append(cur, s, now, status=status, phase="terminal", reason=reason, body=body, report_id=report_id)
 
     def sweep(self, *, restart=False):
         """每轮同时检查等待与执行中的任务。重启后不跨进程外推单调时间。"""
@@ -169,8 +287,9 @@ class InvestigationRuntime(InvestigationTasks):
         ready = []
         with self.lock, self.store._transaction(readonly=False) as cur:
             for s in active(cur):
-                now = self.clock.now()
+                self._sync_dispatch(s)
                 if restart:
+                    now = self.clock.now()
                     # 仅用 UTC 恢复全程观测，进程停机期间不推断排队、执行或人工用量。
                     accepted = datetime.fromisoformat(s["accepted_at"].replace("Z", "+00:00"))
                     wall_us = (now[1] - accepted) // timedelta(microseconds=1)
@@ -181,11 +300,10 @@ class InvestigationRuntime(InvestigationTasks):
                     s["tick"] = now[0]
                     expired = ("failed", "PROCESS_RESTARTED")
                 else:
-                    expired = timeout(s, now, self.limits)
-                    try:
-                        self._reader(cur, s)
-                    except EvidenceNotFound:
-                        expired = ("failed", "AUTH_REVOKED")
+                    now, expired, _ = self._check(cur, s)
+                    # 目录暂不可读时不调度该任务，继续处理其他任务及累计到期。
+                    if expired and expired[1] == "DEPENDENCY_UNAVAILABLE":
+                        continue
                 if expired:
                     append(cur, s, now, status=expired[0], phase="terminal", reason=expired[1])
                     interrupts.append(self.connections.get(s["task_id"]))
@@ -208,12 +326,16 @@ class InvestigationRuntime(InvestigationTasks):
                 pass
             except LimitReached:
                 self._stop(task, "budget_exceeded", "CALL_BUDGET_EXCEEDED")
+            except StatementTimeout:
+                self._stop(task, "failed", "DB_TIMEOUT")
             except Exception as exc:  # noqa: BLE001
                 logger.error("调查执行失败 task=%s error=%s", task, type(exc).__name__)
                 self._stop(task, "failed", "EXECUTION_FAILED")
             finally:
                 with self.lock:
-                    self.connections.pop(str(task), None)
+                    session = self.connections.pop(str(task), None)
+                    if session is not None and not session.closed:
+                        session.close()
             return True
         finally:
             self.slot.release()

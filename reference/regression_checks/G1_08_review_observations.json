@@ -1,0 +1,160 @@
+{
+  "复核日期": "2026-12-29",
+  "公开提交": "0c929c68a77da18805d04f90e75dba8e760db5d9",
+  "补充脚本SHA256": "183da4c99557076731bb04f7ebbcad53cf863301d1fdf282651e1902e5118495",
+  "环境": {
+    "PostgreSQL": "16.15",
+    "Python": "3.10.12",
+    "psycopg2": "2.9.13"
+  },
+  "复跑": {
+    "公开版HTTP专项": 28,
+    "公开版全量": 667,
+    "开发工作区全量": 672,
+    "契约检查": 125,
+    "G0文件数": 89,
+    "原有检查退出码": 0
+  },
+  "补充检查": {
+    "公开和开发观测逐项相同": true,
+    "执行数": 8,
+    "通过数": 1,
+    "失败数": 7,
+    "退出码": 1,
+    "说明": "专门选取的边界，不能用于估计总体通过率。cancel.after 的第二列是驱动返回状态。verification 的 121000 毫秒为模拟时钟增量。region 和 unknown 的计数按基期、当前期列出 [N,U]。"
+  },
+  "观测": [
+    {
+      "case": "region",
+      "status": "completed",
+      "filters": {
+        "region_ids": []
+      },
+      "explicit": [
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "text_only": [
+        [
+          5,
+          2
+        ],
+        [
+          6,
+          4
+        ]
+      ],
+      "unfiltered": [
+        [
+          5,
+          2
+        ],
+        [
+          6,
+          4
+        ]
+      ]
+    },
+    {
+      "case": "cancel",
+      "after": [
+        [
+          "cancelled",
+          "SELECT 1",
+          true
+        ]
+      ],
+      "status": "cancelled",
+      "calls": 1,
+      "claims": 0
+    },
+    {
+      "case": "directory",
+      "failures": 2,
+      "phase": "queued",
+      "before": null,
+      "after": "QUEUE_WAIT_TIMEOUT"
+    },
+    {
+      "case": "verification",
+      "simulated_ms": 121000,
+      "status": "completed",
+      "recorded": 0
+    },
+    {
+      "case": "requeue",
+      "states": [
+        [
+          "validating",
+          "queued"
+        ],
+        [
+          "validating",
+          "executing"
+        ],
+        [
+          "needs_clarification",
+          "awaiting_user"
+        ],
+        [
+          "needs_clarification",
+          "pending_requeue"
+        ],
+        [
+          "validating",
+          "executing"
+        ],
+        [
+          "running",
+          "executing"
+        ],
+        [
+          "completed",
+          "terminal"
+        ]
+      ]
+    },
+    {
+      "case": "groups",
+      "groups": 46,
+      "status": "completed",
+      "reason": null,
+      "claims": 100,
+      "calls": 4,
+      "refs": 4
+    },
+    {
+      "case": "groups",
+      "groups": 47,
+      "status": "failed",
+      "reason": "EXECUTION_FAILED",
+      "claims": 0,
+      "calls": 4,
+      "refs": 0
+    },
+    {
+      "case": "unknown",
+      "rows": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "mention": [
+        "- `__unknown__` · 组内贡献 0.00 个百分点 〔Q、T、G、A〕",
+        "- `__unknown__` · 结构贡献 0.00 个百分点 〔Q、T、G、A〕"
+      ],
+      "residual": false
+    }
+  ]
+}

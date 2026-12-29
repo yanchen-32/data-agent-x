@@ -3,7 +3,7 @@
 from uuid import UUID, uuid4
 
 from .business_admission import CohortReadiness, check_r0_scope
-from .claims import build_claims
+from .claims import MAX_CLAIMS, TOTAL_FACTS, build_claims
 from .evidence_store import EvidenceError, EvidenceNotFound, EvidenceStore, canonical
 from .investigation_report import render_report
 from .scope import BoundaryError
@@ -26,7 +26,7 @@ class _VerifiedChain:
         return 200, env
 
 
-def _terminal(task_id, scope, documents):
+def _terminal(task_id, scope, documents, *, claim_limit=None):
     quality = documents[0]["envelope"]
     if quality["kind"] != "quality":
         raise EvidenceError("首项必须为质量证据")
@@ -35,7 +35,19 @@ def _terminal(task_id, scope, documents):
         expected = (4, "analysis") if scope.dimensions else (2, "query")
         if (len(refs), documents[-1]["envelope"]["kind"]) != expected:
             raise EvidenceError("完成调查需要完整单维度分析链")
-        args = dict(task_id=str(task_id), scope=scope, analysis_id=refs[-1], resolver=_VerifiedChain(documents))
+        # 未登记新版渲染策略的历史正文仍按原规则重验。过去无法形成正文的大组使用新摘要。
+        legacy = claim_limit is None and (
+            not scope.dimensions
+            or TOTAL_FACTS + len(documents[-1]["envelope"]["payload"]["results"]) <= MAX_CLAIMS
+        )
+        args = {
+            "task_id": str(task_id),
+            "scope": scope,
+            "analysis_id": refs[-1],
+            "resolver": _VerifiedChain(documents),
+            "claim_limit": claim_limit,
+            "_legacy": legacy,
+        }
         report = render_report(build_claims(**args), **args)
         if report["evidence_refs"] != refs:
             raise EvidenceError("报告与证据引用不一致")
@@ -55,11 +67,23 @@ def _terminal(task_id, scope, documents):
         raise EvidenceError("阻断证据数量与执行阶段不一致")
     for doc, template in zip(documents[1:], templates, strict=True):
         env = doc["envelope"]
-        if (env["kind"] != "query" or env["upstream_ids"] != refs[:1]
-                or env["payload"]["template_id"] != template or env["complete"]):
+        if (
+            env["kind"] != "query"
+            or env["upstream_ids"] != refs[:1]
+            or env["payload"]["template_id"] != template
+            or env["complete"]
+        ):
             raise EvidenceError("查询与阻断证据不匹配")
-    body = dict(task_id=str(task_id), scope_hash=scope.scope_hash, evidence_refs=refs, claims=[],
-                outcome=details["outcome"], reasons=reasons)
+    body = {
+        "task_id": str(task_id),
+        "scope_hash": scope.scope_hash,
+        "evidence_refs": refs,
+        "claims": [],
+        "outcome": details["outcome"],
+        "reasons": reasons,
+    }
+    if claim_limit is not None and details["readiness"] and details["readiness"]["empty_windows"]:
+        body["empty_windows"] = details["readiness"]["empty_windows"]
     return "insufficient_evidence", "DATA_NOT_COMPARABLE", body
 
 

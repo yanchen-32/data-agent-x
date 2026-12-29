@@ -6,12 +6,19 @@ from threading import RLock
 from uuid import UUID, uuid4
 
 from .evidence_resolver import EvidenceResolver
-from .evidence_store import EvidenceNotFound, EvidenceStore, canonical, fingerprint
+from .evidence_store import (
+    EvidenceError,
+    EvidenceNotFound,
+    EvidenceStore,
+    canonical,
+    fingerprint,
+)
 from .http_contract import BASELINE, environment_readers, validate
+from .investigation_report import REPORT_POLICY
 from .quality_query import QUALITY_PROFILE_VERSION
 from .runtime_accounting import Clock, elapsed, timeout, utc
 from .runtime_events import append, bind, current, permitted, report_view, task_view
-from .runtime_scope import normalize, prepare
+from .runtime_scope import normalize, prepare, region_filter
 from .scope import BoundaryError, invalid
 from .task_lifecycle import _conflict
 
@@ -52,10 +59,13 @@ def _request_key(cur, now, reader, operation, key, digest, task=None):
 
 def _prompt(s, missing, now, limits):
     left = limits["clarification_seconds"] - elapsed(s, now)["human"] / 10**9
+    question = "请补充尚缺的调查字段 " + "、".join(missing) + "。"
+    if "filters" in missing:
+        question += "请在 filters.region_ids 中确认一个获授权的地区 ID。拥有全域权限时可用空数组确认全域。"
     s["clarification"] = {
         "clarification_id": str(uuid4()),
         "fields": missing,
-        "question": "请补充尚缺的调查字段 " + "、".join(missing),
+        "question": question,
         "expires_at": utc(now[1] + timedelta(seconds=left)),
     }
 
@@ -76,6 +86,8 @@ class InvestigationTasks:
             "baseline": BASELINE["baseline"],
             "canonicalization_version": "1.2.1",
             "policy": "structured-r0-v1",
+            "region_policy": "registered-region-confirmation-v2",
+            "report_policy": REPORT_POLICY,
             "accounting_mode": "audited",
             "limits": self.limits,
             "contract": "1.2",
@@ -102,12 +114,9 @@ class InvestigationTasks:
         values.setdefault("control_mode", "explicit_cancel")
         if reader.default_scope:
             values.setdefault("requested_scope_id", reader.default_scope)
-        registered = reader.scopes.get(values.get("requested_scope_id"), {})
-        if "filters" in registered.get("defaults", {}):
-            values.setdefault("filters", registered["defaults"]["filters"])
-        elif reader.auth.default_all_regions:
-            values.setdefault("filters", {"region_ids": []})
-        prepare(reader, values)
+        filters, region_source = region_filter(reader, values)
+        if filters is not None:
+            values["filters"] = filters
         config = self.config(reader)
         owner = {
             "principal_id": reader.auth.principal_id,
@@ -116,6 +125,10 @@ class InvestigationTasks:
         }
         digest = fingerprint([owner, values, config["canonicalization_version"]])
         del values["question"]
+        if filters is None:
+            # 冲突的显式输入参与幂等核对，但不能带入后续执行。
+            values.pop("filters", None)
+        prepare(reader, values)
         with self.lock, self.store._transaction(readonly=False) as cur:
             now = self.clock.now()
             prior = _request_key(cur, now, reader, "create", key, digest)
@@ -140,6 +153,9 @@ class InvestigationTasks:
                 state_version=-1,
                 request=values,
                 config_hash=fingerprint(config),
+                report_policy=config["report_policy"],
+                region_source=region_source,
+                clarified_fields=[],
                 accepted_at=stamp,
                 ready_since_at=stamp,
                 first_started_at=None,
@@ -197,6 +213,9 @@ class InvestigationTasks:
                 raise _conflict()
             if not set(answers).intersection(s["clarification"]["fields"]):
                 raise invalid("答案没有补充所需字段")
+            for field in ("filters", "requested_scope_id"):
+                if field in answers and field in s["request"] and answers[field] != s["request"][field]:
+                    raise invalid("补答其他字段时不能更换已确认的调查范围", field)
             proposed = {**s["request"], **answers}
             scope, missing = prepare(reader, proposed)
             now = self.clock.now()
@@ -206,6 +225,9 @@ class InvestigationTasks:
             else:
                 s["request"] = proposed
                 s["answers"][cid] = digest
+                s["clarified_fields"] = sorted(set(s.get("clarified_fields", ())).union(answers))
+                if "filters" in answers:
+                    s["region_source"] = "clarified"
                 if missing:
                     _prompt(s, missing, now, self.limits)
                     append(cur, s, now)
@@ -217,6 +239,19 @@ class InvestigationTasks:
                 return task_view(s, scope, now)
         raise _conflict()
 
+    def _sync_dispatch(self, s):
+        """持锁结算时补回驱动已启动、状态事务尚未写入的调用。不得重发或重复计数。"""
+        session = self.connections.get(s["task_id"])
+        sent = session.sent_call if session is not None else None
+        if not sent or not s["calls"]:
+            return
+        call = s["calls"][-1]
+        if call["outcome"] != "reserved" or call["call_id"] != sent["call_id"]:
+            return
+        if (sent["scope_hash"], sent["scope_version"]) != (s["scope_hash"], s["scope_version"]):
+            raise EvidenceError("调用与当前口径不一致")
+        call.update(sent)
+
     def cancel(self, reader, task):
         with self.lock, self.store._transaction(readonly=False) as cur:
             s = current(cur, task)[0]
@@ -224,18 +259,14 @@ class InvestigationTasks:
             now = self.clock.now()
             if s["phase"] == "terminal":
                 return 200, task_view(s, scope, now)
+            self._sync_dispatch(s)
             expired = timeout(s, now, self.limits)
             if expired:
                 append(cur, s, now, status=expired[0], phase="terminal", reason=expired[1])
             else:
                 s.update(cancel_requested=True, cancel_requested_at=utc(now[1]))
-                append(
-                    cur,
-                    s,
-                    now,
-                    status="running" if s["status"] == "running" else "validating",
-                    phase="cancelling",
-                )
+                # 取消只变更阶段。已经接受澄清的任务不得退回 validating。
+                append(cur, s, now, phase="cancelling")
                 append(cur, s, self.clock.now(), phase="terminal", status="cancelled", reason="USER_CANCELLED")
             connection = self.connections.get(str(task))
         self.interrupt(connection)

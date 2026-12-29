@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from .business_admission import scope_instant
 from .query_evidence import execute_aggregate
 from .query_spec import QuerySpec, dispatch_query
+from .runtime_postgres import RuntimeSession
 from .scope import AuthorizationContext, DatabaseTarget, ScopeSpec, forbidden
 from .sql_templates import CompiledQuery, compile_query
 
@@ -35,23 +36,32 @@ def connect_postgres(target: DatabaseTarget) -> "Connection":
 
 
 @contextmanager
-def authorized_cursor(spec: QuerySpec, compiled: CompiledQuery, connect):
-    """仅在连接实际身份与冻结快照一致时交出只读事务游标。"""
-    with closing(connect(spec.database)) as connection:
-        connection.set_session(isolation_level="REPEATABLE READ", readonly=True, autocommit=False)
-        with connection, connection.cursor() as cursor:
-            cursor.execute("SET LOCAL search_path TO pg_catalog")
-            cursor.execute("SET LOCAL statement_timeout TO '10s'")
-            cursor.execute("SELECT session_user, current_user, current_setting('transaction_read_only')")
-            if cursor.fetchone() != (spec.database.role, spec.database.role, "on"):
-                raise forbidden()
-            cursor.execute(compiled.snapshot_check, compiled.parameters)
-            scope = spec.scope
-            if cursor.fetchall() != [(
-                scope.snapshot_hash, scope_instant(scope.payments_through), scope_instant(scope.refunds_through),
-            )]:
-                raise forbidden()
+def _readonly_cursor(connection):
+    if isinstance(connection, RuntimeSession):
+        with connection.readonly_cursor() as cursor:
             yield cursor
+        return
+    connection.set_session(isolation_level="REPEATABLE READ", readonly=True, autocommit=False)
+    with connection, connection.cursor() as cursor:
+        yield cursor
+
+
+@contextmanager
+def authorized_cursor(spec: QuerySpec, compiled: CompiledQuery, connect):
+    """同步查询和受管调查共用实际角色、事务和冻结快照校验。"""
+    with closing(connect(spec.database)) as connection, _readonly_cursor(connection) as cursor:
+        cursor.execute("SET LOCAL search_path TO pg_catalog")
+        cursor.execute("SET LOCAL statement_timeout TO '10s'")
+        cursor.execute("SELECT session_user, current_user, current_setting('transaction_read_only')")
+        if cursor.fetchone() != (spec.database.role, spec.database.role, "on"):
+            raise forbidden()
+        cursor.execute(compiled.snapshot_check, compiled.parameters)
+        scope = spec.scope
+        if cursor.fetchall() != [(
+            scope.snapshot_hash, scope_instant(scope.payments_through), scope_instant(scope.refunds_through),
+        )]:
+            raise forbidden()
+        yield cursor
 
 
 def checked_totals(rows) -> tuple[CohortTotal, CohortTotal]:
