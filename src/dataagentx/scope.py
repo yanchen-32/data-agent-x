@@ -68,7 +68,9 @@ def utc_instant(value, name: str) -> str:
     if not isinstance(value, str) or not RFC3339.fullmatch(value) or value.endswith("-00:00"):
         raise invalid("须为带明确偏移且精确至多六位小数的 RFC3339 时间", name)
     try:
-        instant = datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
+        # Python 3.10 的 fromisoformat 仅识别三位或六位小数。
+        fmt = "%Y-%m-%dT%H:%M:%S" + (".%f" if "." in value else "") + "%z"
+        instant = datetime.strptime(value, fmt).astimezone(timezone.utc)
     except (ValueError, OverflowError):
         raise invalid("时间或 UTC 转换范围无效", name) from None
     return instant.isoformat(timespec="microseconds").replace("+00:00", "Z")

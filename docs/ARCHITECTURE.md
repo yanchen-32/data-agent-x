@@ -138,7 +138,7 @@ M02 回归使用两域冻结输入构造独立授权上下文。替身执行器�
 
 质量规则覆盖重复业务键、域快照混入、必需时间、孤立和支付前退款及关键产品关联。覆盖校验要求有原始数据、各关系行数一致、订单及退款事实逐行相符。产品类别映射及类别、地区、渠道目录按完整键、来源 ID 和字段值逐行核验，行数相同而字段不同仍触发阻断。产品类别为空可进入 `__unknown__`。合法类别 ID 的展示资料缺失允许保留 ID，展示名为空。[G1-04c 维度质量回归](../reference/regression_checks/G1_04c_category_publication.txt)
 
-`investigate_totals()` 校验 R0 的固定 604800 秒观察期，复用已授权的全域或单地区过滤，并在同一只读事务先读取质量摘要。关键异常返回 `blocked_by_quality`，质量证据缺失或不完整返回 `insufficient_evidence`。质量通过后，用同一总体 SQL 取候选计数及各窗最晚有效支付。成熟期和退款水位须达到该订单观察期的截止时刻，支付水位须覆盖两个窗口末端。任一不足或空窗均返回 `insufficient_evidence`，并保留相应原因。仅 `ready` 时返回两窗 N/U/率及绝对、相对变化，基期率为零时相对变化为空。调查 HTTP 路由和运行时剩余预算仍待集成。[业务准入](../src/dataagentx/business_admission.py) · [受控发布](../src/dataagentx/cohort_investigation.py) · [发布控制回归](../reference/regression_checks/G1_04_postgres_r0_publication.txt)
+`investigate_totals()` 校验 R0 的固定 604800 秒观察期，复用已授权的全域或单地区过滤，并在同一只读事务先读取质量摘要。关键异常返回 `blocked_by_quality`，质量证据缺失或不完整返回 `insufficient_evidence`。质量通过后，用同一总体 SQL 取候选计数及各窗最晚有效支付。成熟期和退款水位须达到该订单观察期的截止时刻，支付水位须覆盖两个窗口末端。任一不足或空窗均返回 `insufficient_evidence`，并保留相应原因。仅 `ready` 时返回两窗 N/U/率及绝对、相对变化，基期率为零时相对变化为空。HTTP 调查在受信调用边界登记工具次数，SQL 按剩余执行期与十秒上限取较小值。[业务准入](../src/dataagentx/business_admission.py) · [受控发布](../src/dataagentx/cohort_investigation.py) · [发布控制回归](../reference/regression_checks/G1_04_postgres_r0_publication.txt)
 
 `investigate_dimension()` 接受 `cohort_by_dimension` 的 `category`、`region`、`channel`，一次执行 Scope 已登记的单个维度。三个分支复用总体的域、快照、地区过滤、支付窗及退款判定，并在同一只读授权事务内先通过 R0 准入和 DQ。类别用完整订单产品键取得 `category_id`，地区和渠道用订单对应 ID 与同域同快照目录匹配。分组身份使用维度和组 ID，展示名缺失时保留合法组 ID。空类别以及未登记的合法地区或渠道归入 `__unknown__`，并通过组行披露其计数。[单维度 SQL](../src/dataagentx/sql_templates.py)
 
@@ -170,9 +170,9 @@ M02 回归使用两域冻结输入构造独立授权上下文。替身执行器�
 
 ### 调查数值断言与报告正文
 
-[数值 Claim](../src/dataagentx/claims.py) 以任务、冻结 Scope 和分析证据 ID 为输入。服务端沿授权解析入口取回分析、两项查询和质量证据，以组窗计数复算精确贡献与残差。校验时重新授权，按固定谓词重建全部断言，逐字段匹配引用、语义、数值和陈述。仅支持完整单维度调查，超出 100 条 Claim 拒绝生成。
+[数值 Claim](../src/dataagentx/claims.py) 以任务、冻结 Scope 和分析证据 ID 为输入。服务端沿授权解析入口取回分析、两项查询和质量证据，以组窗计数复算精确贡献与残差。校验时重新授权，按固定谓词重建全部断言，逐字段匹配引用、语义、数值和陈述。总体调查使用质量及总体查询证据。分组调查逐维验证，合并后超出 100 条 Claim 拒绝生成。
 
-[报告渲染](../src/dataagentx/investigation_report.py) 使用重验后的断言生成结构化正文和 Markdown。比率计算使用 Fraction，展示按百分数或百分点保留两位。渲染器仅生成正文，由任务服务在提交时一并保存。尚未接入预算、三时钟或 HTTP ReportView。[示例与验收](../reference/regression_checks/G1_06c_report.md)
+[报告渲染](../src/dataagentx/investigation_report.py) 使用重验后的断言生成结构化正文和 Markdown。比率计算使用 Fraction，展示按百分数或百分点保留两位。渲染器仅生成正文，由任务服务在提交时一并保存。HTTP 投影将报告正文与同一终态的预算、三时钟和配置摘要合并。[示例与验收](../reference/regression_checks/G1_06c_report.md)
 
 ### 已冻结 Scope 的最小任务生命周期
 
@@ -180,4 +180,14 @@ M02 回归使用两域冻结输入构造独立授权上下文。替身执行器�
 
 ### 任务与报告的公开字段投影
 
-[TaskViews](../src/dataagentx/task_views.py) 的 task 和 report 只接收任务路径 ID。新创建事件保存冻结 Scope 及规则版本，终态提交时签发唯一报告 ID 和首版版本号。读取时从已提交事件投影任务状态及实际记录时间。报告未就绪返回 409，终态正文需与同任务证据复核一致。旧表需重新执行[任务事件 SQL](../sql/g1_task_events.sql)，不会补造旧任务的口径或报告身份。服务层省略尚无可信来源的预算、计时、配置摘要及取消请求字段，未挂接完整 HTTP TaskView、ReportView 或 Bearer 认证。[字段映射与回归](../reference/regression_checks/G1_07c_views.md)
+[TaskViews](../src/dataagentx/task_views.py) 的 task 和 report 只接收任务路径 ID。新创建事件保存冻结 Scope 及规则版本，终态提交时签发唯一报告 ID 和首版版本号。读取时从已提交事件投影任务状态及实际记录时间。报告未就绪返回 409，终态正文需与同任务证据复核一致。旧表需重新执行[任务事件 SQL](../sql/g1_task_events.sql)，不会补造旧任务的口径或报告身份。这个兼容入口只投影原有字段。历史事件没有运行账本，HTTP 层只开放新运行时受理的任务。[字段映射与回归](../reference/regression_checks/G1_07c_views.md)
+
+### 调查 HTTP 与运行账本
+
+[HTTP 适配器](../src/dataagentx/investigation_http.py) 将冻结 OpenAPI 的七个操作挂到 FastAPI，保留原有 health 和 items。创建、澄清、取消、任务、事件流、报告与证据都先校验 Bearer，再以当前主体、域、授权版本和冻结口径核查访问。外部目录仅接纳启用的分析者。原问题只参与规范请求哈希，诊断信息不含令牌、原文和连接串。调查依据登记的结构化字段，缺少必要信息时发起澄清。
+
+[受理服务](../src/dataagentx/investigation_tasks.py) 在应用库短事务中处理幂等、容量、澄清与取消。[迁移](../sql/g1_http_runtime.sql) 在原事件表上增加受理登记和运行快照。任务可先受理再冻结口径。有效且充分的澄清答复会在同一事务内冻结口径并进入 pending_requeue。单进程持有 PostgreSQL 会话锁，调度线程监督到期和撤权，工作线程串行使用一个执行槽。重启后原非终态按 PROCESS_RESTARTED 关闭。
+
+[账本](../src/dataagentx/runtime_accounting.py) 以单调时钟分别累计就绪排队、持槽执行、人工等待，并单列全程耗时。工具预留、发送、结算随事件追加。实际发送的 CallRecord 与唯一终态同事务落库。当前结构化流程执行质量、SQL 和确定性贡献分析，模型调用为零。取消先关闭新调用，随后尝试中断在途数据库连接。运行时不承诺外部工作已在终态瞬间停止。
+
+[公开投影](../src/dataagentx/runtime_events.py) 从已提交事件恢复 TaskView 和 ReportView。两者共用计时、预算及配置摘要，任务还提供 cancel_requested。总体调查核验质量及总体查询，分组调查逐维核验四项证据。无口径终态仅提供状态摘要，非完成状态不公开正式比较断言。终态报告读取时重验证据关系，SSE 只发送脱敏的已提交事件。[配置与回归记录](../reference/regression_checks/G1_08_http.md)

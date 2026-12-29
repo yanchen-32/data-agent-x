@@ -1,7 +1,7 @@
 """仅供受信服务端调用。一次调查的证据在 app_state 中原子追加。"""
 
 from collections import Counter
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
 from dataclasses import asdict
 from decimal import Decimal, ROUND_HALF_EVEN, localcontext
 from fractions import Fraction
@@ -111,7 +111,7 @@ def _stopped_shape(result, scope):
         raise EvidenceError("缺少当前 Scope 的受控执行来源")
 
 
-def _documents(task, scope, result, authorization):
+def _documents(task, scope, result, authorization, tool):
     check_r0_scope(scope)
     q, ready, comparison = result.quality, result.readiness, result.comparison
     if (result.scope_hash != scope.scope_hash or not q or type(q.complete) is not bool
@@ -135,7 +135,8 @@ def _documents(task, scope, result, authorization):
         if len(result.query_evidence) != (2 if result.dimension_rows else 1):
             raise EvidenceError("缺少匹配的查询执行证据")
         if result.dimension_rows:
-            output = decompose_rate_change(result)
+            with tool("analysis.run"):
+                output = decompose_rate_change(result)
     else:
         _stopped_shape(result, scope)
 
@@ -285,9 +286,9 @@ class EvidenceStore:
             raise EvidenceNotFound("未找到授权的任务范围")
 
     def save(self, result: CohortInvestigation, *, task_id: UUID, scope: ScopeSpec,
-             authorization: AuthorizationContext) -> tuple[UUID, ...]:
+             authorization: AuthorizationContext, tool=nullcontext) -> tuple[UUID, ...]:
         binding = self._binding(task_id, scope, authorization)
-        chain = _documents(task_id, scope, result, authorization)
+        chain = _documents(task_id, scope, result, authorization, tool)
         documents = {d["envelope"]["evidence_id"]: d for d in chain}
         for key in documents:
             _verified(key, documents.get, task_id, scope)

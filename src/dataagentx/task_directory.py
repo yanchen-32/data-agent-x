@@ -9,8 +9,8 @@ from .scope import SCOPE_OPTIONAL, SCOPE_REQUIRED, BoundaryError, freeze_scope
 def load_task_scope(cur, task_id, auth):
     cur.execute("""SELECT e.frozen_scope,e.snapshot_rule_version,s.scope_id,s.scope_version,s.scope_hash
                    FROM dax_state.task_events e JOIN dax_state.evidence_scopes s USING(task_id)
-                   WHERE e.task_id=%s AND e.state_version=0 AND s.principal_id=%s
-                     AND s.domain_id=%s AND s.auth_version=%s""",
+                   WHERE e.task_id=%s AND e.frozen_scope IS NOT NULL AND s.principal_id=%s
+                     AND s.domain_id=%s AND s.auth_version=%s ORDER BY e.state_version LIMIT 1""",
                 (str(task_id), auth.principal_id, auth.domain_id, auth.auth_version))
     row = cur.fetchone()
     if not row or row[0] is None:

@@ -1,4 +1,4 @@
-"""仅支持完整单维度调查的固定数值断言。校验时重新解析授权证据。"""
+"""总体或单维调查的固定数值断言。校验时重新解析授权证据。"""
 
 from fractions import Fraction
 from uuid import UUID, uuid5
@@ -27,15 +27,21 @@ def _chain(resolver: EvidenceResolver, task_id: str, analysis_id: str, scope: Sc
                  and env["scope_hash"] == scope.scope_hash and env["scope_version"] == scope.scope_version)
         return env
 
-    analysis = read(analysis_id, "analysis")
-    total_id, group_id = analysis["upstream_ids"]
-    total, groups = read(total_id, "query"), read(group_id, "query")
+    if scope.dimensions:
+        analysis = read(analysis_id, "analysis")
+        total_id, group_id = analysis["upstream_ids"]
+        total, groups = read(total_id, "query"), read(group_id, "query")
+    else:
+        analysis = groups = None
+        total = read(analysis_id, "query")
     quality_id, = total["upstream_ids"]
     quality = read(quality_id, "quality")
-    _require(groups["upstream_ids"] == [quality_id] and quality["source"]["source_id"] == scope.snapshot_id
+    _require((not groups or groups["upstream_ids"] == [quality_id]) and quality["source"]["source_id"] == scope.snapshot_id
              and quality["source"]["version"] == QUALITY_PROFILE_VERSION
              and quality["payload"] == dict(issues=[], comparable=True, checked_snapshot_hash=scope.snapshot_hash))
     for env, template in ((total, "cohort_totals"), (groups, "cohort_by_dimension")):
+        if env is None:
+            continue
         _require(env["payload"]["template_id"] == template and env["payload"]["truncated"] is False)
     return quality_id, total, groups, analysis
 
@@ -84,7 +90,7 @@ def display_percent(value: Fraction) -> str:
 def build_claims(resolver: EvidenceResolver, *, task_id: str, analysis_id: str, scope: ScopeSpec) -> list[dict]:
     quality, total, grouped, analysis = _chain(resolver, task_id, analysis_id, scope)
     facts = [quality, total["evidence_id"]]
-    refs = [*facts, grouped["evidence_id"], analysis_id]
+    refs = [*facts, grouped["evidence_id"], analysis_id] if grouped else facts
     claims = []
 
     def add(rule, statement, value, unit, *, window=None, term=None):
@@ -120,6 +126,8 @@ def build_claims(resolver: EvidenceResolver, *, task_id: str, analysis_id: str, 
     relative = delta / base if base else None
     text = "基期退款率为零，相对变化未定义" if relative is None else f"相对变化 {display_percent(relative)}%"
     add("relative_change", text, relative, "relative_change")
+    if not grouped:
+        return claims
     names = {"within": "组内", "structure": "结构", "entry": "新增", "exit": "退出"}
     for item, value in _verified_terms(totals, grouped["payload"]["rows"], analysis["payload"], delta, scope):
         name = names[item["contribution_type"]]

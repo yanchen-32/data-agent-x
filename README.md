@@ -2,22 +2,24 @@
 
 Evidence-Grounded Business Data Investigation Agent：面向成熟历史退款队列的证据调查项目。
 
-本公开版本对应设计基线DAX-RB-1.2.1，提供需求、DD01–DD08、机器契约与可复跑设计核对。应用源码沿用先前冻结的基础FastAPI快照：健康检查和内存items接口；调查Agent、真实PG、Runtime与真实Provider尚未验收。当前开发中的未提交Provider代码不纳入此发布。设计版本v1.2.1与pyproject中的基础应用版本0.1.0分别表示设计基线和应用状态。
+公开分支在 DAX-RB-1.2.1 设计基线上提供七个调查 HTTP 操作，支持结构化退款调查、澄清、取消、事件订阅、报告与证据读取。原有健康检查和内存 items 示例仍可独立启动。当前调查不调用真实模型，未完成整体阶段门验收。
 
-从[当前工程基线](docs/engineering/BASELINE.md)、[项目章程](docs/PROJECT_CHARTER.md)、[里程碑](docs/ROADMAP.md)和[实际架构](docs/ARCHITECTURE.md)开始阅读。需求维持25 Must、6 Should、3 Could。本次维护包含DD07体验走查措辞、固定17份当前技术Markdown扫描范围，以及全部公开文件的本机信息脱敏。独立设计ZIP不含应用源码；本GitHub快照额外保留基础src/tests。
+设计与实现范围见[当前工程基线](docs/engineering/BASELINE.md)、[项目章程](docs/PROJECT_CHARTER.md)、[里程碑](docs/ROADMAP.md)和[实际架构](docs/ARCHITECTURE.md)。
 
-Python 3.10及以上，在项目根目录安装并运行基础API：
+使用 Python 3.10 及以上版本，在项目根目录安装并运行。
 
 ```bash
 python -m venv .venv
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[dev]" -r requirements-investigations.txt
 python -m pytest
 dataagentx
 ```
 
-先激活所创建的虚拟环境再执行安装命令。启动默认127.0.0.1:8000，可通过DATAAGENTX_HOST与DATAAGENTX_PORT覆盖；端口须为1至65535的整数。接口为GET /health、POST /items、GET /items/{item_id}。
+启用调查请先按[运行配置与验收说明](reference/regression_checks/G1_08_http.md)迁移 PostgreSQL 应用库，并通过 `DAX_AUTH_FILE` 指向仓库外的授权目录。未配置目录时，调查接口拒绝匿名请求。
 
-设计契约核对需要另行安装jsonschema，然后运行：
+先激活所创建的虚拟环境再执行安装命令。启动默认127.0.0.1:8000，可通过DATAAGENTX_HOST与DATAAGENTX_PORT覆盖；端口须为1至65535的整数。基础接口为GET /health、POST /items、GET /items/{item_id}。
+
+安装调查依赖后，可单独核对设计契约。
 
 ```bash
 python "docs/engineering/05_原型验证与实现/DataAgentX_v1.2.1契约边界核对.py" --root .
@@ -47,6 +49,6 @@ python "docs/engineering/05_原型验证与实现/DataAgentX_v1.2.1契约边界�
 
 [2026-10-14逐单复算](reference/manual_checks/2026-10-14.md)和[静态数值记录](reference/manual_checks/2026-10-14.json)先于参考函数保存，再与原预期对照，两个主样例语义差异为0。记录明确说明此前已读过预期，不能称为首次盲审，用户独立人工复核仍未完成；`Fraction(1,2)` 与文本 `0.5` 按精确值比较。
 
-公开分支本轮全量69项测试通过：基础功能22项、订单字段校验38项、Fixture完整性3项、参考计算6项，见[本轮公开核对](verification/独立参考计算核对_2026-10-15.json)。复算记录中的74项是先前开发目录的全量结果，包含未进入公开分支的Provider测试5项；二者测试范围不同。原Fixture和Oracle未改写，生产调查、数据库与权限等尚未验收。
+2026-10-15 公开分支当轮全量69项测试通过：基础功能22项、订单字段校验38项、Fixture完整性3项、参考计算6项，见[本轮公开核对](verification/独立参考计算核对_2026-10-15.json)。复算记录中的74项是先前开发目录的全量结果，包含未进入公开分支的Provider测试5项；二者测试范围不同。原Fixture和Oracle未改写，当时的生产调查、数据库与权限等尚未验收。
 
-公开清单见[RELEASE_MANIFEST](RELEASE_MANIFEST.json)。本分支不携带内部原始材料、个人计划、环境日志或旧 Git 历史。标签 `dax-public-v1.2.1` 冻结独立根提交的设计及基础 API 快照；分支 `release/public-v1.2.1` 在该公开历史上继续提交订单校验，既有标签保持不变。下一步建设固定数据/Oracle、真实 PG 最小权限与第一条可复算证据报告。
+早期公开快照的文件清单见[RELEASE_MANIFEST](RELEASE_MANIFEST.json)。标签 `dax-public-v1.2.1` 保留独立根提交的设计及基础 API 快照，分支 `release/public-v1.2.1` 在该公开历史上继续开发。

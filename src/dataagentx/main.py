@@ -1,6 +1,8 @@
 import logging
+import os
+from contextlib import asynccontextmanager, nullcontext
 
-from fastapi import FastAPI, HTTPException, status
+from fastapi import APIRouter, FastAPI, HTTPException, status
 
 from dataagentx.config import load_settings
 from dataagentx.logging_config import configure_logging
@@ -10,22 +12,22 @@ from dataagentx.service import ItemService
 configure_logging()
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="DataAgentX")
+router = APIRouter()
 service = ItemService()
 
 
-@app.get("/health")
+@router.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.post("/items", response_model=ItemRead, status_code=status.HTTP_201_CREATED)
+@router.post("/items", response_model=ItemRead, status_code=status.HTTP_201_CREATED)
 def create_item(payload: ItemCreate) -> ItemRead:
     item = service.create(payload.name)
     return ItemRead(id=item.id, name=item.name, created_at=item.created_at)
 
 
-@app.get("/items/{item_id}", response_model=ItemRead)
+@router.get("/items/{item_id}", response_model=ItemRead)
 def get_item(item_id: int) -> ItemRead:
     item = service.get(item_id)
     if item is None:
@@ -33,8 +35,31 @@ def get_item(item_id: int) -> ItemRead:
     return ItemRead(id=item.id, name=item.name, created_at=item.created_at)
 
 
+def create_app(runtime=None, *, auto_run=True):
+    from .investigation_http import mount
+    from .investigation_runtime import InvestigationRuntime
+
+    configured = runtime is not None
+    runtime = runtime or InvestigationRuntime()
+
+    @asynccontextmanager
+    async def lifespan(application):
+        enabled = auto_run and (configured or os.getenv("DAX_AUTH_FILE"))
+        with runtime.lifespan() if enabled else nullcontext():
+            yield
+
+    application = FastAPI(title="DataAgentX", lifespan=lifespan)
+    application.include_router(router)
+    application.state.runtime = runtime
+    mount(application, runtime)
+    return application
+
+
+app = create_app()
+
+
 def run() -> None:
     import uvicorn
 
     settings = load_settings()
-    uvicorn.run("dataagentx.main:app", host=settings.host, port=settings.port, reload=True)
+    uvicorn.run("dataagentx.main:app", host=settings.host, port=settings.port, reload=not bool(os.getenv("DAX_AUTH_FILE")))

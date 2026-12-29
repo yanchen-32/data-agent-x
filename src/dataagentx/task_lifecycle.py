@@ -32,7 +32,8 @@ def _terminal(task_id, scope, documents):
         raise EvidenceError("首项必须为质量证据")
     refs = [d["envelope"]["evidence_id"] for d in documents]
     if quality["payload"]["comparable"]:
-        if len(refs) != 4 or documents[-1]["envelope"]["kind"] != "analysis":
+        expected = (4, "analysis") if scope.dimensions else (2, "query")
+        if (len(refs), documents[-1]["envelope"]["kind"]) != expected:
             raise EvidenceError("完成调查需要完整单维度分析链")
         args = dict(task_id=str(task_id), scope=scope, analysis_id=refs[-1], resolver=_VerifiedChain(documents))
         report = render_report(build_claims(**args), **args)

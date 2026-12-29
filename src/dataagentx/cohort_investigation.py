@@ -1,6 +1,7 @@
 """通过 R0 业务准入和已登记 DQ 后发布总体比较及单维度分组。"""
 
 from collections.abc import Callable, Mapping
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Literal
@@ -90,11 +91,16 @@ def _check_counts(row: CohortTotal, kind: str) -> None:
         raise ValueError(f"窗口 {row.window_index} {kind} U 必须为 0 到 N 的整数")
 
 
+def _unmetered(name):
+    return nullcontext()
+
+
 def investigate_totals(
     request: Mapping, *, scope: ScopeSpec, authorization: AuthorizationContext | None, connect=connect_postgres,
+    tool=_unmetered,
 ) -> CohortInvestigation:
     """以同一只读快照检查质量与可比前提，生成总体比较。"""
-    return _investigate(request, scope=scope, authorization=authorization, connect=connect)
+    return _investigate(request, scope=scope, authorization=authorization, connect=connect, tool=tool)
 
 
 def investigate_category(
@@ -107,14 +113,20 @@ def investigate_category(
 
 def investigate_dimension(
     request: Mapping, *, scope: ScopeSpec, authorization: AuthorizationContext | None, connect=connect_postgres,
+    tool=_unmetered,
 ) -> CohortInvestigation:
     """发布受信 QuerySpec 选定的单维度分组及同口径总体比较。"""
-    return _investigate(request, scope=scope, authorization=authorization, connect=connect,
+    return _investigate(request, scope=scope, authorization=authorization, connect=connect, tool=tool,
                         compile_grouping=compile_dimension_query)
 
 
+def _limit_statement(cursor, remaining_ms):
+    if remaining_ms is not None:
+        cursor.execute("SELECT set_config('statement_timeout', %s, true)", (str(min(10000, remaining_ms)),))
+
+
 def _investigate(
-    request, *, scope, authorization, connect, compile_grouping: Callable[[QuerySpec], CompiledQuery] | None = None,
+    request, *, scope, authorization, connect, tool=_unmetered, compile_grouping: Callable[[QuerySpec], CompiledQuery] | None = None,
 ) -> CohortInvestigation:
     def execute(spec: QuerySpec) -> CohortInvestigation:
         check_r0_scope(scope)
@@ -131,16 +143,20 @@ def _investigate(
         )
         quality_query = compile_quality_summary(quality_spec)
         with authorized_cursor(spec, totals_query, connect) as cursor:
-            quality = read_quality_summary(cursor, quality_query, scope)
+            with tool("quality.check") as remaining_ms:
+                _limit_statement(cursor, remaining_ms)
+                quality = read_quality_summary(cursor, quality_query, scope)
             if quality is not None and quality.issues:
                 reasons = tuple(dict.fromkeys(issue.reason for issue in quality.issues))
                 return CohortInvestigation(scope_hash, "blocked_by_quality", reasons, quality)
             if quality is None or not quality.complete:
                 return CohortInvestigation(scope_hash, "insufficient_evidence", ("缺少完整质量证据",), quality)
 
-            rows, totals_evidence = execute_aggregate(
-                cursor, totals_spec, totals_query, quality_profile_version=quality.profile_version,
-            )
+            with tool("sql.query") as remaining_ms:
+                _limit_statement(cursor, remaining_ms)
+                rows, totals_evidence = execute_aggregate(
+                    cursor, totals_spec, totals_query, quality_profile_version=quality.profile_version,
+                )
             evidence = (totals_evidence,)
             baseline, current = checked_totals(rows)
             latest_payments = (rows[0][3], rows[1][3])
@@ -161,9 +177,11 @@ def _investigate(
             category_rows = ()
             other_rows = ()
             if grouping_query is not None:
-                group_rows, grouping_evidence = execute_aggregate(
-                    cursor, spec, grouping_query, quality_profile_version=quality.profile_version,
-                )
+                with tool("sql.query") as remaining_ms:
+                    _limit_statement(cursor, remaining_ms)
+                    group_rows, grouping_evidence = execute_aggregate(
+                        cursor, spec, grouping_query, quality_profile_version=quality.profile_version,
+                    )
                 evidence += (grouping_evidence,)
                 if grouping_evidence.truncated:
                     return CohortInvestigation(

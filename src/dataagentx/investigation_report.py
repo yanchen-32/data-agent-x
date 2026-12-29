@@ -1,4 +1,4 @@
-"""已授权单维度调查的确定性报告正文，不签发任务终态。"""
+"""已授权总体或单维度调查的确定性报告正文，不签发任务终态。"""
 
 from .claims import verify_claims
 from .evidence_resolver import EvidenceResolver
@@ -15,7 +15,7 @@ def render_report(claims, resolver: EvidenceResolver, *, task_id: str, analysis_
     """服务端提供任务及冻结 Scope。重新授权并复算后，JSON 与 Markdown 共用一组断言。"""
     verified = verify_claims(claims, resolver, task_id=task_id, analysis_id=analysis_id, scope=scope)
     refs = list(dict.fromkeys(key for claim in verified for key in claim["evidence_ids"]))
-    codes = dict(zip(refs, ("Q", "T", "G", "A"), strict=True))
+    codes = dict(zip(refs, ("Q", "T", "G", "A")[:len(refs)], strict=True))
     region = _code(scope.region_ids[0]) if scope.region_ids else "全部授权地区"
     dimension = verified[-1]["dimension_id"]
     formula = verified[-1]["formula_version"]
@@ -26,14 +26,15 @@ def render_report(claims, resolver: EvidenceResolver, *, task_id: str, analysis_
     ]
     lines = [
         "# 退款率调查", "",
-        f"两窗退款率如何变化？按 {_code(dimension)} 分组，各项对变化的贡献是多少？", "",
+        f"两窗退款率如何变化？按 {_code(dimension)} 分组，各项对变化的贡献是多少？" if dimension else "两窗退款率如何变化？", "",
         "## 总体结果", "",
     ]
     for claim in verified:
         if claim["kind"] == "contribution":
             continue
         lines.append(f'- {claim["statement"]} 〔Q、T〕')
-    lines.extend(["", "## 分组贡献", "", f"对称分解公式 {_code(formula)}。正值表示推高总体退款率，负值表示拉低。", ""])
+    if dimension:
+        lines.extend(["", "## 分组贡献", "", f"对称分解公式 {_code(formula)}。正值表示推高总体退款率，负值表示拉低。", ""])
     for claim in verified:
         if claim["kind"] == "contribution":
             group = _code(claim["group_id"])
@@ -53,7 +54,7 @@ def render_report(claims, resolver: EvidenceResolver, *, task_id: str, analysis_
         "- 尚未检验订单构成变化的业务原因。可在相同口径下核对各组订单明细和退款原因。",
         "", "## 证据索引", "", f"任务 {_code(task_id)}，Scope {_code(scope.scope_hash)}。", "",
     ])
-    for key, name in zip(refs, ("质量", "总体查询", "分组查询", "贡献分析"), strict=True):
+    for key, name in zip(refs, ("质量", "总体查询", "分组查询", "贡献分析")[:len(refs)], strict=True):
         lines.append(f"- {codes[key]} · {name} {_code(key)}")
     markdown = "\n".join(lines) + "\n"
     if len(markdown) > 200000:

@@ -218,8 +218,10 @@ def test_terminal_visibility(lifecycle, saved, state_db, monkeypatch, rollback):
     assert event["state_version"] == 2 and event["status"] == "completed"
     code, view = views.task(task)
     assert code == 200 and view["status"] == event["status"] and view["state_version"] == 2
-    assert datetime.fromisoformat(view["terminal_at"].replace("Z", "+00:00")) == datetime.fromisoformat(
-        event["recorded_at"])
+    # PostgreSQL 的 JSON 时间会省略微秒末尾的零，Python 3.10 不能直接解析四位小数。
+    fmt = "%Y-%m-%dT%H:%M:%S" + (".%f" if "." in event["recorded_at"] else "") + "%z"
+    assert datetime.fromisoformat(view["terminal_at"].replace("Z", "+00:00")) == datetime.strptime(
+        event["recorded_at"], fmt)
     code, report = views.report(task)
     assert code == 200 and report["report_id"] == event["report_id"]
     assert report["report_version"] == event["report_version"] and report["terminal_status"] == view["status"]
