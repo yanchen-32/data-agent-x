@@ -1,8 +1,11 @@
 """使用真实任务事件目录，所有读取端均重新实例化。"""
 
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import replace
 from datetime import datetime
 import os
+from threading import Event
 from uuid import UUID, uuid4
 
 import pytest
@@ -63,7 +66,7 @@ def test_persisted_projections(lifecycle, saved, state_db):
     assert code == 500 and "forged" not in str(error)
 
 
-@pytest.mark.parametrize("case", ["duplicate", "empty", "limit"])
+@pytest.mark.parametrize("case", ["duplicate", "partial", "watermark", "empty", "limit"])
 def test_insufficient_projection(lifecycle, install_control, case):
     service, create = lifecycle
     result, binding = stopped(case, install_control, uuid4())
@@ -73,13 +76,29 @@ def test_insufficient_projection(lifecycle, install_control, case):
     service.finish(ids, **args, expected_version=1)
     task = str(args["task_id"])
     views = TaskViews(EvidenceStore(), current_reader=lambda: binding["authorization"])
-    assert views.task(task)[1]["reason_code"] == "DATA_NOT_COMPARABLE"
+    code, view = views.task(task)
+    assert code == 200 and set(view) == TASK_FIELDS
+    assert view["reason_code"] == "DATA_NOT_COMPARABLE" and view["status"] == "insufficient_evidence"
     status, report = views.report(task)
     assert status == 200 and set(report) == REPORT_FIELDS
     assert report["terminal_status"] == "insufficient_evidence" and report["claims"] == []
     assert report["evidence_refs"] == list(map(str, ids))
     assert all(reason in report["markdown"] for reason in result.reasons)
-    assert "%" not in report["markdown"] and "outcome" not in report
+    summary = "；".join(result.reasons)
+    assert report["quality_summary"] == summary
+    assert report["markdown"] == f"# 调查证据不足\n\n{summary}。\n\n未发布退款率比较或贡献分解。\n"
+    assert report["limitations"] == ["证据不足，未发布退款率比较或贡献分解。"]
+    resolver = EvidenceResolver(EvidenceStore(), current_reader=lambda: binding["authorization"])
+    for i, key in enumerate(report["evidence_refs"]):
+        code, envelope = resolver.resolve(task, key)
+        assert code == 200 and "private" not in envelope
+        if i == 0:
+            assert envelope["kind"] == "quality" and envelope["payload"]["comparable"] is False
+        else:
+            assert envelope["kind"] == "query" and envelope["complete"] is False
+            assert envelope["payload"]["rows"] == []
+            assert envelope["payload"]["truncated"] is (case == "limit" and i == 2)
+    assert views.task(task) == (200, view) and views.report(task) == (200, report)
 
 
 def test_all_reads_reauthorize(lifecycle, saved, state_db):
@@ -121,3 +140,92 @@ def test_all_reads_reauthorize(lifecycle, saved, state_db):
         cur.execute("UPDATE dax_state.task_events SET frozen_scope=NULL WHERE task_id=%s AND state_version=0",
                     (task,))
     check(task, 404)
+
+
+def _events(conn, task):
+    # 每次使用新的只读观察快照，比对整行及 xmin，防止同值覆盖被遗漏。
+    with conn, conn.cursor() as cur:
+        cur.execute("""SELECT xmin::text, to_jsonb(e) FROM dax_state.task_events e
+                       WHERE task_id=%s ORDER BY state_version""", (task,))
+        return cur.fetchall()
+
+
+@pytest.mark.parametrize("rollback", [False, True], ids=["commit", "rollback"])
+def test_terminal_visibility(lifecycle, saved, state_db, monkeypatch, rollback):
+    service, create = lifecycle
+    _, binding, result = saved
+    args = create(binding)
+    task = str(args["task_id"])
+    service.start(**args, expected_version=0)
+    ids = service.store.save(result, **args)
+    reader = lambda: args["authorization"]
+    views = TaskViews(EvidenceStore(), current_reader=reader)
+    resolver = EvidenceResolver(EvidenceStore(), current_reader=reader)
+    before = _events(state_db, task)
+    assert [row["status"] for _, row in before] == ["validating", "running"]
+    inserted, release = Event(), Event()
+    transaction = service.store._transaction
+
+    class AbortCommit(Exception):
+        pass
+
+    @contextmanager
+    def pause_before_commit(*, readonly):
+        with transaction(readonly=readonly) as cur:
+            yield cur
+            # 生产 finish 已完成 INSERT，当前事务可见报告，尚未离开连接上下文。
+            cur.execute("""SELECT status,report_id,body FROM dax_state.task_events
+                           WHERE task_id=%s AND state_version=2""", (task,))
+            status, report_id, body = cur.fetchone()
+            assert status == "completed" and report_id and len(body["claims"]) == 12
+            inserted.set()
+            assert release.wait(timeout=20)
+            if rollback:
+                raise AbortCommit()
+
+    def assert_running():
+        code, view = views.task(task)
+        assert code == 200 and view["status"] == "running" and view["state_version"] == 1
+        assert view["terminal_at"] is None and set(view) == TASK_FIELDS
+        code, error = views.report(task)
+        assert code == 409 and set(error) == {"request_id", "error"}
+        assert error["error"] == dict(code="REPORT_NOT_READY", message="调查报告尚未就绪",
+                                      retryable=False, details={})
+        assert _events(state_db, task) == before
+
+    with monkeypatch.context() as patch, ThreadPoolExecutor(max_workers=1) as pool:
+        patch.setattr(service.store, "_transaction", pause_before_commit)
+        writer = pool.submit(service.finish, ids, **args, expected_version=1)
+        try:
+            assert inserted.wait(timeout=20)
+            assert_running()
+            # 证据已由更早的独立事务提交，可见不代表终态报告已经提交。
+            assert resolver.resolve(task, str(ids[-1]))[0] == 200
+        finally:
+            release.set()
+        if rollback:
+            with pytest.raises(AbortCommit):
+                writer.result(timeout=20)
+        else:
+            writer.result(timeout=20)
+
+    if rollback:
+        assert_running()
+        service.finish(ids, **args, expected_version=1)
+    committed = _events(state_db, task)
+    assert len(committed) == 3 and committed[:2] == before
+    event = committed[-1][1]
+    assert event["state_version"] == 2 and event["status"] == "completed"
+    code, view = views.task(task)
+    assert code == 200 and view["status"] == event["status"] and view["state_version"] == 2
+    assert datetime.fromisoformat(view["terminal_at"].replace("Z", "+00:00")) == datetime.fromisoformat(
+        event["recorded_at"])
+    code, report = views.report(task)
+    assert code == 200 and report["report_id"] == event["report_id"]
+    assert report["report_version"] == event["report_version"] and report["terminal_status"] == view["status"]
+    assert all(report[key] == value for key, value in event["body"].items())
+    for _ in range(3):
+        fresh = TaskViews(EvidenceStore(), current_reader=reader)
+        assert fresh.task(task) == (200, view)
+        assert fresh.report(task) == (200, report)
+    assert _events(state_db, task) == committed
