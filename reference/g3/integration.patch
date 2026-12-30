@@ -1,0 +1,929 @@
+--- a/scripts/run_g2_postgres.py
++++ b/scripts/run_g2_postgres.py
+@@ -33,5 +33,6 @@
+ def isolated_db(directory):
+     # 容器只监听本机随机端口，不挂载仓库。凭据只在本次运行有效。
+-    passwords = {r: secrets.token_hex(24) for r in (ADMIN, "dax_runtime_a", "dax_runtime_b", "dax_evidence")}
++    roles = (ADMIN, "dax_runtime_a", "dax_runtime_b", "dax_evidence", "dax_knowledge_import")
++    passwords = {r: secrets.token_hex(24) for r in roles}
+     container = docker(
+         "run",
+@@ -121,6 +122,13 @@
+                 "g1_http_runtime.sql",
+                 "g2_model_audit.sql",
++                "g3_knowledge.sql",
+             ):
+                 cur.execute((ROOT / "sql" / path).read_text())
++            # 仅为隔离测试授予两个合成域的导入权限。生产迁移不附带域授权。
++            cur.execute(
++                """INSERT INTO dax_knowledge.import_grants (role_name, domain_id)
++                   VALUES ('dax_knowledge_import', 'domain_m02_a'),
++                          ('dax_knowledge_import', 'domain_m02_b')"""
++            )
+             for role, password in passwords.items():
+                 if role != ADMIN:
+@@ -139,4 +147,5 @@
+         DAX_G107_TEST="1",
+         DAX_G108_TEST="1",
++        DAX_G303_TEST="1",
+     )
+     with (
+--- a/src/dataagentx/agent_dispatch.py
++++ b/src/dataagentx/agent_dispatch.py
+@@ -11,4 +11,5 @@
+ from .agent_provider import ModelReply, NotSent
+ from .evidence_store import EvidenceError, fingerprint
++from .knowledge_policy import arguments as search_arguments
+ from .runtime_accounting import (
+     LimitReached,
+@@ -30,7 +31,11 @@
+     "finish": {"candidate_claims": [], "limitations": []},
+ }
++KNOWLEDGE_POLICY = {
++    **POLICY,
++    "tools": {**TOOL_REGISTRY, "knowledge.search": ("query", "top_k", "scope_hash")},
++}
+
+
+-def _context(state, scope, completed, feedback):
++def _context(state, scope, completed, feedback, expected=None):
+     observations = []
+     for call in state["calls"]:
+@@ -47,6 +52,10 @@
+         )
+     models = [c for c in state["calls"] if c["kind"] == "model" and c["outcome"] != "released"]
+-    return {
+-        "policy": POLICY,
++    knowledge = state.get("knowledge")
++    if knowledge and expected in ("sql.query", "analysis.run"):
++        # 每次分组使用相同的已登记质量与总体调用，只传本维度需要的真实回执。
++        observations = observations[:2] + (observations[-1:] if expected == "analysis.run" else [])
++    context = {
++        "policy": KNOWLEDGE_POLICY if knowledge else POLICY,
+         "turn": len(models) + 1,
+         "scope": scope.as_payload(),
+@@ -56,4 +65,7 @@
+         "history": [c.get("decision", c.get("reason_code")) for c in models[-2:]],
+     }
++    if knowledge and expected == "knowledge.search":
++        context["knowledge_search"] = search_arguments(scope, knowledge)
++    return context
+
+
+@@ -212,4 +224,6 @@
+             cap=OUTPUT_CAP,
+         )
++        if runtime.provider_run is not None:
++            runtime.provider_run.admit(cur, task, call)
+         call.update(
+             logical_operation_id=logical,
+@@ -243,4 +257,5 @@
+                         dimension=dimension,
+                         query_ids=query_ids,
++                        knowledge=s.get("knowledge"),
+                     )
+                     call.update(
+@@ -276,5 +291,5 @@
+                 if budget(s, 0)["model_calls_sent"] >= runtime.limits["model_calls"]:
+                     raise LimitReached()
+-                context = _context(s, scope, completed, feedback)
++                context = _context(s, scope, completed, feedback, expected)
+             decision, repair, error = _attempt(
+                 runtime,
+--- a/src/dataagentx/agent_evidence.py
++++ b/src/dataagentx/agent_evidence.py
+@@ -96,9 +96,34 @@
+
+
+-def archive_queries(store, cur, state, scope, auth, result):
++def _linked_doc(store, cur, binding, task, scope, c):
++    if c["outcome"] != "returned" or not c["result"]["complete"]:
++        raise EvidenceError("调用未完整返回")
++    (key,) = c["result"]["evidence_ids"]
++    doc = store._read_bound(cur, binding, UUID(key), task, scope)
++    env = doc["envelope"]
++    if (
++        env["content_hash"] != c["evidence_hash"]
++        or doc["private"]["call_id"] != c["call_id"]
++        or not env["complete"]
++    ):
++        raise EvidenceError("上游内容与实际调用不匹配")
++    return doc
++
++
++def archive_queries(store, cur, state, scope, auth, result, *, reuse=()):
+     """同一事务内保存上游及调用关联，终态前只供受控执行器读取。"""
+     task = UUID(state["task_id"])
+     binding = store._binding(task, scope, auth)
+     calls = [c for c in state["calls"] if c["kind"] == "tool" and "result" not in c]
++    prior = []
++    if reuse:
++        store._require_binding(cur, binding)
++        original = [c for c in state["calls"] if c["kind"] == "tool"][:2]
++        if (not state.get("knowledge") or len(calls) != 1 or len(reuse) != 2
++                or any(c["result"]["evidence_ids"] != [k] for c, k in zip(original, reuse, strict=True))):
++            raise EvidenceError("复用必须引用当前任务最初的质量与总体")
++        prior = [_linked_doc(store, cur, binding, task, scope, c) for c in original]
++        calls = original + calls
++        calls[-1]["reused_evidence_ids"] = list(reuse)
+     if result._execution_scope_id != scope.scope_id or [c["name"] for c in calls] != ["quality.check"] + [
+         "sql.query"
+@@ -112,8 +137,12 @@
+         call_ids=[c["call_id"] for c in calls],
+         total_query_id=calls[1].get("query_id") if len(calls) > 1 else None,
++        prior=prior,
+     )
+-    store._append_bound(cur, binding, task, scope, docs)
++    new = docs[len(prior):]
++    store._append_bound(cur, binding, task, scope, new, prior=prior)
+     reason = "DATA_NOT_COMPARABLE" if result.outcome != "ready" else None
+-    return [_link(state, c, doc, reason) for c, doc in zip(calls, docs, strict=True)]
++    added = [_link(state, c, doc, reason) for c, doc in zip(calls[len(prior):], new, strict=True)]
++    # 后续维度截断时不公开此前完整总体的正式数值。
++    return [*(reuse[:1] if result.truncated else reuse), *added]
+
+
+@@ -134,5 +163,10 @@
+     binding = store._binding(task, scope, auth)
+     store._require_binding(cur, binding)
+-    calls = [c for c in state["calls"] if c["kind"] == "tool"][-3:]
++    tools = [c for c in state["calls"] if c["kind"] == "tool"]
++    calls = tools[-3:]
++    if state.get("knowledge") and len(tools) > 3:
++        calls = tools[:2] + tools[-1:]
++        if calls[-1].get("reused_evidence_ids") != [c["result"]["evidence_ids"][0] for c in calls[:2]]:
++            raise EvidenceError("分组未登记复用来源")
+     if (
+         [c["name"] for c in calls] != ["quality.check", "sql.query", "sql.query"]
+@@ -141,16 +175,5 @@
+     ):
+         raise EvidenceError("查询证据并非本次调查的完整分析输入")
+-    docs = []
+-    for c in calls:
+-        (key,) = c["result"]["evidence_ids"]
+-        doc = store._read_bound(cur, binding, UUID(key), task, scope)
+-        env = doc["envelope"]
+-        if (
+-            env["content_hash"] != c["evidence_hash"]
+-            or doc["private"]["call_id"] != c["call_id"]
+-            or not env["complete"]
+-        ):
+-            raise EvidenceError("上游内容与实际调用不匹配")
+-        docs.append(doc)
++    docs = [_linked_doc(store, cur, binding, task, scope, c) for c in calls]
+     quality, total, grouped = docs
+     if (
+--- a/src/dataagentx/agent_policy.py
++++ b/src/dataagentx/agent_policy.py
+@@ -6,4 +6,5 @@
+
+ from .http_contract import validate
++from .knowledge_policy import arguments as search_arguments
+ from .query_spec import build_query_spec
+ from .scope import BoundaryError, authorize_scope
+@@ -59,5 +60,5 @@
+
+
+-def authorize_action(text, *, scope, auth, expected, dimension, query_ids):
++def authorize_action(text, *, scope, auth, expected, dimension, query_ids, knowledge=None):
+     action = _parse(text)
+     authorize_scope(scope, auth)
+@@ -70,4 +71,11 @@
+
+     name, args = action["tool_name"], action["arguments"]
++    if name == "knowledge.search":
++        if (
++            expected != name or knowledge is None or action["input_evidence_ids"]
++            or type(args["top_k"]) is not int or args != search_arguments(scope, knowledge)
++        ):
++            raise PlanFailure("ACTION_DENIED")
++        return Decision(name, args, "按当前授权口径查找登记的业务规则。")
+     if name not in TOOL_REGISTRY or args.get("scope_hash") != scope.scope_hash:
+         raise PlanFailure("ACTION_DENIED")
+--- a/src/dataagentx/agent_provider.py
++++ b/src/dataagentx/agent_provider.py
+@@ -84,4 +84,13 @@
+         results = context["observations"]
+         last = results[-1]
++        if "knowledge_search" in context and last["result"]["complete"]:
++            return {
++                "action_type": "tool",
++                "tool_name": "knowledge.search",
++                "contract_version": "1.2",
++                "arguments": context["knowledge_search"],
++                "input_evidence_ids": [],
++                "decision_summary": "核对登记的业务规则。",
++            }
+         remaining = [d for d in scope["dimensions"] if d not in context["completed_dimensions"]]
+         if (
+--- a/src/dataagentx/evidence_resolver.py
++++ b/src/dataagentx/evidence_resolver.py
+@@ -90,4 +90,15 @@
+                         raise EvidenceNotFound()
+                     document = self._store._read_bound(cur, binding, key, task, scope)
++                    if document["envelope"]["kind"] == "knowledge":
++                        from .knowledge_evidence import verify_reference
++                        from .runtime_events import current
++
++                        state = current(cur, task)[0]
++                        plan = state.get("knowledge")
++                        if (state["status"] != "completed" or not plan or not chains
++                                or len(chains[-1]) != len(plan["required"])
++                                or str(key) not in chains[-1]):
++                            raise EvidenceNotFound()
++                        verify_reference(state, scope, document, chains[-1].index(str(key)))
+             return 200, document["envelope"]
+
+--- a/src/dataagentx/evidence_store.py
++++ b/src/dataagentx/evidence_store.py
+@@ -150,5 +150,5 @@
+
+
+-def _query_documents(task, scope, result, authorization, *, call_ids=(), total_query_id=None):
++def _query_documents(task, scope, result, authorization, *, call_ids=(), total_query_id=None, prior=()):
+     check_r0_scope(scope)
+     if call_ids and (len(call_ids) != 1 + len(result.query_evidence) or len(set(call_ids)) != len(call_ids)):
+@@ -182,7 +182,19 @@
+     issues = [{"code": code, "severity": "critical", "count": count, "disposition": "block"}
+               for code, count in sorted(Counter(issue.code for issue in q.issues).items())]
+-    quality = _document(task, scope, "quality", q.snapshot_id, q.profile_version,
+-                        {"issues": issues, "comparable": publish, "checked_snapshot_hash": q.checked_snapshot_hash},
+-                        details, complete=q.complete, call_id=call_ids[0] if call_ids else None)
++    if prior:
++        # 第二个维度起只签发新分组。旧质量与总体必须属于同次执行，不能重造调用和证据。
++        quality, previous = prior
++        if (len(result.query_evidence) != 2 or not (publish or result.truncated)
++                or not quality["envelope"]["payload"]["comparable"] or not previous["envelope"]["complete"]
++                or previous["envelope"]["upstream_ids"] != [quality["envelope"]["evidence_id"]]
++                or canonical(quality["private"]["details"]["summary"]) != canonical(asdict(q))
++                or canonical(quality["private"]["details"]["readiness"]) != canonical(asdict(ready))
++                or canonical(previous["private"]["details"]) != canonical(result.query_evidence[0].as_record())
++                or tuple(d["private"]["call_id"] for d in prior) != tuple(call_ids[:2])):
++            raise EvidenceError("不能复用不同口径或未通过核验的质量与总体")
++    else:
++        quality = _document(task, scope, "quality", q.snapshot_id, q.profile_version,
++                            {"issues": issues, "comparable": publish, "checked_snapshot_hash": q.checked_snapshot_hash},
++                            details, complete=q.complete, call_id=call_ids[0] if call_ids else None)
+     queries = []
+     for i, item in enumerate(result.query_evidence):
+@@ -214,4 +226,9 @@
+             for r in rows
+         ]
++        if prior and i == 0:
++            if publish and previous["envelope"]["payload"]["rows"] != aggregate:
++                raise EvidenceError("复用总体与调查计数不一致")
++            queries.append(previous)
++            continue
+         query_id = UUID(total_query_id) if i == 0 and total_query_id else uuid4()
+         payload = {
+@@ -274,5 +291,5 @@
+             raise EvidenceError("上游关系无效")
+         parents = [visit(parent)["envelope"] for parent in ids]
+-        kinds = {"quality": [], "query": ["quality"], "analysis": ["query", "query"]}
++        kinds = {"quality": [], "query": ["quality"], "analysis": ["query", "query"], "knowledge": []}
+         if [p["kind"] for p in parents] != kinds.get(env["kind"]):
+             raise EvidenceError("上游证据类型不匹配")
+@@ -285,9 +302,22 @@
+         if env["kind"] == "query":
+             parent = parents[0]
++            # 有效总体可被多个维度复用。某个分组触发限额时保留原质量与总体的结论，
++            # 仅该查询不完整，并由调查入口阻断本次报告。
++            comparable = parent["payload"]["comparable"]
++            truncated = env["payload"]["truncated"]
+             if (not parent["complete"] or parent["payload"]["issues"]
+-                    or env["complete"] is not parent["payload"]["comparable"]
++                    or env["complete"] is not (comparable and not truncated)
++                    or (truncated and (env["payload"]["template_id"] != "cohort_by_dimension"
++                                       or private["details"]["truncated"] is not True
++                                       or private["details"]["probed_row_count"] != RESULT_PROBE_ROWS))
+                     or (not env["complete"] and env["payload"]["rows"])
+                     or (env["complete"] and env["payload"]["truncated"])):
+                 raise EvidenceError("查询证据与质量处置不一致")
++        if env["kind"] == "knowledge":
++            details = private["details"]
++            if (not env["complete"] or details["knowledge_snapshot_id"] != scope.knowledge_snapshot_id
++                    or details["knowledge_snapshot_hash"] != scope.knowledge_snapshot_hash
++                    or env["source"]["version"] != env["payload"]["document_version"]):
++                raise EvidenceError("规则片段与冻结知识版本不符")
+         if env["kind"] == "analysis" and (
+             not env["complete"] or not all(p["complete"] for p in parents)
+@@ -397,3 +427,8 @@
+             return json.loads(row[0]) if row else None
+
+-        return _verified(evidence_id, load, task_id, scope)
++        doc = _verified(evidence_id, load, task_id, scope)
++        if doc["envelope"]["kind"] == "knowledge":
++            from .knowledge_evidence import verify_origin
++
++            verify_origin(cur, scope, doc)
++        return doc
+--- a/src/dataagentx/investigation_agent.py
++++ b/src/dataagentx/investigation_agent.py
+@@ -10,16 +10,19 @@
+ from .cohort_investigation import continue_dimension, investigate_totals
+ from .evidence_store import _analysis_document
++from .knowledge_catalog import KnowledgeUnavailable, load_approved
++from .knowledge_evidence import archive_hits
++from .knowledge_policy import arguments as search_arguments
+ from .runtime_events import append
++from .runtime_postgres import ReadSession
+
+
+-def _archive(runtime, task, result):
++def _archive(runtime, task, result, *, reuse=()):
+     with runtime._gate(task) as (cur, state, _, reader, scope):
+-        ids = archive_queries(runtime.store, cur, state, scope, reader.auth, result)
++        ids = archive_queries(runtime.store, cur, state, scope, reader.auth, result, reuse=reuse)
+         append(cur, state, runtime.clock.now())
+         return ids
+
+
+-def _analyze(runtime, task, decision, dimension):
+-    ids = decision.arguments["query_evidence_ids"]
++def _analyze(runtime, task, ids, dimension):
+     with runtime._gate(task) as (cur, state, _, reader, scope):
+         result, docs = analysis_inputs(runtime.store, cur, state, scope, reader.auth, ids, dimension)
+@@ -32,6 +35,32 @@
+
+
+-def run_agent(runtime, task, scope, reader, connect, tool):
++def _search(runtime, task, request):
++    session = ReadSession()
++    with runtime._tool(task, "knowledge.search", session=session) as call_id:
++        # 先完成派发记账和身份复核，退出协调锁再等待目录。取消不能被目录锁阻塞。
++        with runtime._gate(task) as (_, state, now, reader, scope):
++            left = min(runtime.limits["sql_seconds"], runtime._remaining(state, now))
++        try:
++            with runtime.store._transaction(readonly=True) as cur, session.reading(cur, left):
++                catalog = load_approved(cur, scope)
++            session.checkpoint()
++            hits = catalog.search(
++                request["query"],
++                scope=scope,
++                authorization=reader.auth,
++                top_k=request["top_k"],
++                checkpoint=session.checkpoint,
++            )
++        finally:
++            session.close()
++    with runtime._gate(task) as (cur, state, _, reader, scope):
++        ids = archive_hits(runtime.store, cur, state, scope, reader.auth, call_id, request, hits)
++        append(cur, state, runtime.clock.now())
++        return ids
++
++
++def run_agent(runtime, task, scope, reader, connect, tool, *, knowledge=None):
+     completed, chains = [], []
++    planning = runtime.provider is not None
+     options = {
+         "scope": scope,
+@@ -41,42 +70,67 @@
+     }
+     for dimension in scope.dimensions or (None,):
+-        base = investigate_totals({"template_id": "cohort_totals", "scope_hash": scope.scope_hash}, **options)
+-        if not base.quality:
+-            runtime._stop(task, "insufficient_evidence", "QUALITY_EVIDENCE_MISSING")
+-            return
+-        if base.outcome != "ready":
+-            runtime._finish(task, [_archive(runtime, task, base)])
+-            return
+-        if dimension is None:
+-            chains.append(_archive(runtime, task, base))
+-            break
+-        with runtime._gate(task) as (cur, state, now, _, current_scope):
+-            record_totals(state, current_scope, base)
+-            append(cur, state, now)
+-        plan = decide(
+-            runtime,
+-            task,
+-            completed=completed,
+-            expected="sql.query",
+-            dimension=dimension,
+-        )
+-        grouped = continue_dimension(plan.arguments, base, **options)
+-        chain = _archive(runtime, task, grouped)
++        # 仅登记知识的路径在同一次调查中复用首个总体。每维仍重检业务快照和授权。
++        reuse = chains[0][:2] if knowledge and chains else ()
++        if not reuse:
++            base = investigate_totals(
++                {"template_id": "cohort_totals", "scope_hash": scope.scope_hash}, **options
++            )
++            if not base.quality:
++                runtime._stop(task, "insufficient_evidence", "QUALITY_EVIDENCE_MISSING")
++                return
++            if base.outcome != "ready":
++                runtime._finish(task, [_archive(runtime, task, base)])
++                return
++            if dimension is None:
++                chains.append(_archive(runtime, task, base))
++                break
++            with runtime._gate(task) as (cur, state, now, _, current_scope):
++                record_totals(state, current_scope, base)
++                append(cur, state, now)
++        if planning:
++            args = decide(
++                runtime, task, completed=completed, expected="sql.query", dimension=dimension
++            ).arguments
++        else:
++            args = {
++                "scope_hash": scope.scope_hash,
++                "template_id": "cohort_by_dimension",
++                "dimension": dimension,
++            }
++        grouped = continue_dimension(args, base, **options)
++        chain = _archive(runtime, task, grouped, reuse=reuse)
+         if grouped.truncated:
+-            # 只接受停止建议，不能让截断组进入贡献或与之前成功的维度混发。
+-            decide(runtime, task, completed=completed, expected="finish")
++            if planning:
++                decide(runtime, task, completed=completed, expected="finish")
+             runtime._finish(task, [chain])
+             return
+-        plan = decide(
+-            runtime,
+-            task,
+-            completed=completed,
+-            expected="analysis.run",
+-            dimension=dimension,
+-            query_ids=chain[1:],
+-        )
+-        chain.append(_analyze(runtime, task, plan, dimension))
++        ids = chain[1:]
++        if planning:
++            plan = decide(
++                runtime,
++                task,
++                completed=completed,
++                expected="analysis.run",
++                dimension=dimension,
++                query_ids=ids,
++            )
++            ids = plan.arguments["query_evidence_ids"]
++        chain.append(_analyze(runtime, task, ids, dimension))
+         chains.append(chain)
+         completed.append(dimension)
+-    decide(runtime, task, completed=completed, expected="finish")
++    if knowledge:
++        request = search_arguments(scope, knowledge)
++        if planning:
++            request = decide(runtime, task, completed=completed, expected="knowledge.search").arguments
++        try:
++            keys = _search(runtime, task, request)
++        except KnowledgeUnavailable:
++            runtime._stop(task, "insufficient_evidence", "KNOWLEDGE_UNAVAILABLE")
++            return
++        if not keys:
++            runtime._stop(task, "insufficient_evidence", "KNOWLEDGE_INCOMPLETE")
++            return
++        chains.append(keys)
++    if planning:
++        decide(runtime, task, completed=completed, expected="finish")
+     runtime._finish(task, chains)
+--- a/src/dataagentx/investigation_report.py
++++ b/src/dataagentx/investigation_report.py
+@@ -47,4 +47,6 @@
+     "缺少完整质量证据": "补齐匹配授权快照及规则版本的完整质量证据。",
+     "QUALITY_EVIDENCE_MISSING": "补齐匹配授权快照及规则版本的完整质量证据。",
++    "KNOWLEDGE_UNAVAILABLE": "请核实知识快照审批状态、版本指纹及当前授权，再重新调查。",
++    "KNOWLEDGE_INCOMPLETE": "请核对必要规则的文档版本、适用时间和检索范围，补齐证据后重新调查。",
+     "USER_CANCELLED": "如需继续调查，请确认原请求的范围后重新发起。",
+     "CLARIFICATION_EXPIRED": "重新发起调查，并在澄清时限内确认缺失或冲突的口径。",
+@@ -52,4 +54,8 @@
+     "ACTIVE_DEADLINE_EXCEEDED": "执行超时，请确认能否减少维度或缩小范围后再试。",
+     "CALL_BUDGET_EXCEEDED": "调用额度已耗尽，请核对额度并减少分析维度后再试。",
++    "RUN_CALL_LIMIT": "本轮模型请求额度已用完，请先复核本轮调用记录。",
++    "RUN_COST_LIMIT": "下一次模型请求将超出本轮费用预算，请先复核用量和预留。",
++    "ESTIMATE_EXCEEDED": "本轮出现超过估算的用量，请先核对计量记录与估算方法。",
++    "OUTPUT_CAP_UNSUPPORTED": "请核对本轮模型支持的单次输出上限。",
+     "ACTION_DENIED": "规划动作或引用未获授权，请核实登记工具与调查范围。",
+     "INCOMPLETE_PLAN": "调查尚缺必需证据，请核对规划配置后重新调查。",
+@@ -101,6 +107,9 @@
+             summary += f"。无有效支付的窗口为{windows}。"
+
++    knowledge_missing = state["reason_code"] in ("KNOWLEDGE_UNAVAILABLE", "KNOWLEDGE_INCOMPLETE")
++    if knowledge_missing:
++        summary = "缺少可核验的必要业务规则，未发布调查结论。"
+     remedies = [_RECOVERY.get(item, "请核对登记的调查口径与数据完整性。") for item in body["reasons"]]
+-    if state["status"] == "insufficient_evidence":
++    if state["status"] == "insufficient_evidence" and not knowledge_missing:
+         remedies.append(
+             "如需修改数据，保留原快照并创建、审批修复快照。按新授权口径重新执行完整质量检查，"
+@@ -124,6 +133,7 @@
+     if body["evidence_refs"]:
+         lines.extend(["", "## 证据索引", ""])
++        labels = ("质量检查", "分组查询") if body.get("reused_quality") else ("质量检查", "总体查询", "分组查询")
+         for i, key in enumerate(body["evidence_refs"]):
+-            lines.append(f"- {('质量检查', '总体查询', '分组查询')[i]} {_code(key)}")
++            lines.append(f"- {labels[i]} {_code(key)}")
+     return {
+         "quality_summary": summary,
+--- a/src/dataagentx/investigation_runtime.py
++++ b/src/dataagentx/investigation_runtime.py
+@@ -9,5 +9,5 @@
+ from uuid import UUID, uuid4
+
+-from .agent_dispatch import OUTPUT_CAP, POLICY, recover_dispatch
++from .agent_dispatch import KNOWLEDGE_POLICY, OUTPUT_CAP, POLICY, recover_dispatch
+ from .agent_policy import PlanFailure
+ from .agent_provider import PlanningProvider
+@@ -17,4 +17,6 @@
+ from .investigation_agent import run_agent
+ from .investigation_tasks import InvestigationTasks, _prompt, active
++from .knowledge_policy import POLICY_VERSION, RETRIEVAL, registered_plans
++from .provider_run import ProviderRun, RunLimitReached
+ from .runtime_accounting import (
+     LimitReached,
+@@ -30,4 +32,5 @@
+ from .runtime_events import append, bind, current, permitted, report_view, verified_body
+ from .runtime_postgres import (
++    ReadSession,
+     RuntimeSession,
+     SqlReservation,
+@@ -41,8 +44,10 @@
+
+ class InvestigationRuntime(InvestigationTasks):
+-    def __init__(self, *, connect=connect_runtime, provider: PlanningProvider | None = None, **kwargs):
++    def __init__(self, *, connect=connect_runtime, provider: PlanningProvider | None = None,
++                 provider_run: ProviderRun | None = None, **kwargs):
+         super().__init__(**kwargs)
+         self.connect = connect
+         self.provider = provider
++        self.provider_run = provider_run
+         self.slot = Lock()
+         self.stopping = Event()
+@@ -50,4 +55,10 @@
+     def config(self, reader):
+         config = super().config(reader)
++        plans = registered_plans(reader)
++        if plans:
++            config.update(knowledge_plans=plans, retrieval_policy=POLICY_VERSION,
++                          retrieval=RETRIEVAL, knowledge_action_hash=fingerprint(KNOWLEDGE_POLICY))
++        if self.provider_run is not None and self.provider is None:
++            raise ConnectionError("审计运行缺少规划器")
+         if self.provider is not None:
+             for name, maximum in BASELINE["limits"].items():
+@@ -55,5 +66,10 @@
+                 if type(maximum) is int and (type(limit) is not int or not 0 <= limit <= maximum):
+                     raise ValueError("规划额度不能超过冻结上限")
+-            config.update(policy="bounded-feedback-v1", provider=self.provider.configuration(),
++            provider = self.provider.configuration()
++            if self.provider_run is not None:
++                config["provider_run"] = self.provider_run.configuration(provider, OUTPUT_CAP)
++            elif provider.get("mode") != "mock":
++                raise ConnectionError("真实模型调用须先登记运行和计量策略")
++            config.update(policy="bounded-feedback-v1", provider=provider,
+                           action_policy_hash=fingerprint(POLICY), output_cap=OUTPUT_CAP)
+         return config
+@@ -166,5 +182,5 @@
+
+     @contextmanager
+-    def _tool(self, task, name):
++    def _tool(self, task, name, *, session=None):
+         with self._gate(task) as (cur, s, now, _, _):
+             if s["status"] != "running" or s["cancel_requested"]:
+@@ -184,4 +200,14 @@
+                         append(cur, s, now)
+                     yield call_id
++            elif name == "knowledge.search":
++                # 本地工具由应用库接收。计量提交后再读获批清单，排名期间不持事务和锁。
++                with self._gate(task) as (cur, s, now, _, _):
++                    if (session is None or not s.get("knowledge")
++                            or s["status"] != "running" or s["cancel_requested"]):
++                        raise PlanFailure("ACTION_DENIED")
++                    dispatch(self._reservation(s, call_id), now, self._remaining(s, now))
++                    self.connections[str(task)] = session
++                    append(cur, s, now)
++                yield call_id
+             else:
+                 yield SqlReservation(call_id, max(1, int(left * 1000)))
+@@ -241,6 +267,6 @@
+             return self._tool(task, name)
+
+-        if self.provider is not None:
+-            run_agent(self, task, scope, reader, connect, tool)
++        if self.provider is not None or s.get("knowledge"):
++            run_agent(self, task, scope, reader, connect, tool, knowledge=s.get("knowledge"))
+             return
+
+@@ -278,5 +304,6 @@
+         binding = self.store._binding(task, scope, reader.auth)
+         self.store._require_binding(cur, binding)
+-        keys = [key for chain in chains for key in chain]
++        # 在同一任务内，多个维度可以共用已签发的质量与总体证据。
++        keys = list(dict.fromkeys(key for chain in chains for key in chain))
+         cur.execute(
+             """SELECT evidence_id::text, encode(sha256(convert_to(document, 'UTF8')), 'hex')
+@@ -292,7 +319,19 @@
+         return binding, rows
+
++    @contextmanager
++    def _verification_cursor(self, task):
++        # 先交接中断句柄，再获取只读快照。交接前发生的取消由 current 读回终态。
++        session = ReadSession()
++        with self.lock:
++            self.connections[str(task)] = session
++        try:
++            with self.store._transaction(readonly=True) as cur, session.reading(cur, self.limits["sql_seconds"]):
++                yield cur
++        finally:
++            session.close()
++
+     def _finish(self, task, chains):
+         # 在同一只读快照内生成候选正文并二次核验，不占用取消和超时结算的锁。
+-        with self.store._transaction(readonly=True) as cur:
++        with self._verification_cursor(task) as cur:
+             initial = current(cur, task)[0]
+             if initial["phase"] == "terminal":
+@@ -303,5 +342,6 @@
+                 snapshot = self._evidence_snapshot(cur, task, reader, scope, chains)
+                 status, reason, body = verified_body(
+-                    cur, self.store, reader, scope, task, chains, _legacy="report_policy" not in initial
++                    cur, self.store, reader, scope, task, chains, state=initial,
++                    _legacy="report_policy" not in initial
+                 )
+                 report_id = uuid4()
+@@ -370,4 +410,6 @@
+             except Stopped:
+                 pass
++            except RunLimitReached as exc:
++                self._stop(task, "budget_exceeded", str(exc))
+             except LimitReached:
+                 self._stop(task, "budget_exceeded", "CALL_BUDGET_EXCEEDED")
+--- a/src/dataagentx/investigation_tasks.py
++++ b/src/dataagentx/investigation_tasks.py
+@@ -16,4 +16,5 @@
+ from .http_contract import BASELINE, environment_readers, validate
+ from .investigation_report import REPORT_POLICY
++from .provider_run import require_same_run
+ from .quality_query import QUALITY_PROFILE_VERSION
+ from .runtime_accounting import Clock, elapsed, timeout, utc
+@@ -136,4 +137,6 @@
+                 s = current(cur, prior)[0]
+                 return task_view(s, permitted(cur, s, reader), now)
++            if "provider_run" in config:
++                require_same_run(cur, config["provider_run"])
+             live = active(cur)
+             if (
+@@ -209,4 +212,5 @@
+             if (
+                 s["phase"] != "awaiting_user"
++                or fingerprint(self.config(reader)) != s["config_hash"]
+                 or s["clarification"]["clarification_id"] != cid
+                 or type(request["expected_state_version"]) is not int
+--- a/src/dataagentx/runtime_accounting.py
++++ b/src/dataagentx/runtime_accounting.py
+@@ -188,3 +188,7 @@
+     else:
+         usage.update(status=call["usage"], input_tokens=call.get("input"), output_tokens=call.get("output"))
++        if "pricing" in call:
++            from .provider_run import priced_usage
++
++            usage.update(priced_usage(call))
+     return validate("CallRecord", dict(**record, task_id=task_id, usage=usage, contract_version="1.2"))
+--- a/src/dataagentx/runtime_events.py
++++ b/src/dataagentx/runtime_events.py
+@@ -8,4 +8,6 @@
+ from .http_contract import validate
+ from .investigation_report import REPORT_POLICY, scope_notes, stopped_report
++from .knowledge_evidence import include_knowledge
++from .knowledge_policy import registered_plans
+ from .runtime_accounting import budget, call_record, close_calls, elapsed, timing, utc
+ from .scope import SCHEMA_VERSION, BoundaryError
+@@ -28,4 +30,5 @@
+         raise EvidenceNotFound()
+     s, body, report_id, version, config, digest, *identity = row
++    plan = config.get("knowledge_plans", {}).get(s["request"].get("requested_scope_id"))
+     if (
+         s["task_id"] != str(task)
+@@ -34,4 +37,5 @@
+         or s.get("report_policy") != config.get("report_policy")
+         or s.get("planner_mode") != config.get("provider", {}).get("mode")
++        or s.get("knowledge") != (plan if s["scope_hash"] is not None else None)
+         or identity
+         != [s[k] for k in ("principal_id", "domain_id", "auth_version", "status", "phase", "state_version")]
+@@ -50,4 +54,6 @@
+     if s["scope_hash"] is None:
+         return None
++    if s.get("knowledge") != registered_plans(reader).get(key):
++        raise EvidenceNotFound()
+     scope = load_task_scope(cur, UUID(s["task_id"]), auth)
+     if scope.scope_hash != s["scope_hash"] or reader.scopes[key]["snapshot_id"] != scope.snapshot_id:
+@@ -65,4 +71,7 @@
+     )
+     s.update(scope_hash=scope.scope_hash, scope_version=scope.scope_version)
++    plan = registered_plans(reader).get(s["request"]["requested_scope_id"])
++    if plan is not None:
++        s["knowledge"] = plan
+
+
+@@ -170,5 +179,5 @@
+
+
+-def _claim_limits(sources):
++def _claim_limits(sources, *, reserved=0):
+     """按维度均分报告空间。小维度用不完的容量留给其他维度。"""
+     needs = []
+@@ -183,5 +192,5 @@
+         needs.append(TOTAL_FACTS + extra)
+
+-    left = MAX_CLAIMS
++    left = MAX_CLAIMS - reserved
+     limits = [0] * len(needs)
+     for i, index in enumerate(sorted(range(len(needs)), key=needs.__getitem__)):
+@@ -198,18 +207,41 @@
+
+
+-def verified_body(cur, store, reader, scope, task, chains, *, _legacy=False):
++def verified_body(cur, store, reader, scope, task, chains, *, state=None, _legacy=False):
+     binding = store._binding(task, scope, reader.auth)
+     store._require_binding(cur, binding)
++    plan = state.get("knowledge") if state else None
++    knowledge = []
++    if plan and len(chains) == max(1, len(scope.dimensions)) + 1:
++        chains, ids = chains[:-1], chains[-1]
++        if not 1 <= len(ids) == len(plan["required"]) <= 5 or len(set(ids)) != len(ids):
++            raise EvidenceError("规则片段引用缺失或重复")
++        knowledge = [store._read_bound(cur, binding, UUID(k), task, scope) for k in ids]
+     if not 1 <= len(chains) <= 3 or any(not 1 <= len(keys) <= 4 for keys in chains):
+         raise EvidenceError("调查证据链数量不匹配")
++    keys = [key for chain in chains for key in chain]
++    if plan and len(chains) > 1:
++        if any(chain[:2] != chains[0][:2] for chain in chains[1:]):
++            raise EvidenceError("各维度必须引用首个质量与总体")
++        keys = list(chains[0]) + [k for chain in chains[1:] for k in chain[2:]]
++    if len(set(keys)) != len(keys):
++        raise EvidenceError("证据引用重复")
+     sources = [
+         [store._read_bound(cur, binding, UUID(key), task, scope) for key in keys] for keys in chains
+     ]
+-    limits = [None] * len(sources) if _legacy else _claim_limits(sources)
++    if plan and len(chains) == 1 and len(sources[0]) == 2:
++        quality, group = (d["envelope"] for d in sources[0])
++        if (quality["kind"] == "quality" and quality["payload"]["comparable"]
++                and group["kind"] == "query" and group["payload"]["truncated"]
++                and group["upstream_ids"] == [quality["evidence_id"]] and not knowledge):
++            return "insufficient_evidence", "DATA_NOT_COMPARABLE", {
++                "evidence_refs": chains[0], "claims": [], "reasons": ["分组结果超出查询行数上限"],
++                "reused_quality": True,
++            }
++    limits = [None] * len(sources) if _legacy else _claim_limits(sources, reserved=len(knowledge))
+     results = []
+     for docs, limit in zip(sources, limits, strict=True):
+         status, reason, body = _terminal(task, scope, docs, claim_limit=limit)
+         if status != "completed":
+-            if len(chains) != 1:
++            if len(chains) != 1 or knowledge:
+                 raise EvidenceError("不能混合阻断与已发布结果")
+             return status, reason, body
+@@ -225,5 +257,5 @@
+     combined = dict(results[0])
+     combined["claims"] = [c for result in results for c in result["claims"]]
+-    combined["evidence_refs"] = [key for result in results for key in result["evidence_refs"]]
++    combined["evidence_refs"] = list(dict.fromkeys(key for result in results for key in result["evidence_refs"]))
+     combined["markdown"] = "\n---\n\n".join(result["markdown"] for result in results)
+     if not _legacy:
+@@ -235,4 +267,6 @@
+             )
+             combined["quality_summary"] += f"{dimension} 维度{summary}。"
++    if plan:
++        include_knowledge(combined, state, scope, knowledge)
+     # 为执行时钟、口径来源与配置摘要预留空间。
+     if (len(combined["claims"]) > MAX_CLAIMS or len(combined["quality_summary"]) > 4096
+@@ -251,5 +285,5 @@
+     if s["chains"]:
+         status, reason, verified = verified_body(
+-            cur, store, reader, scope, UUID(s["task_id"]), s["chains"], _legacy=policy is None
++            cur, store, reader, scope, UUID(s["task_id"]), s["chains"], state=s, _legacy=policy is None
+         )
+         if (status, reason, canonical(verified)) != (s["status"], s["reason_code"], canonical(body)):
+--- a/src/dataagentx/runtime_postgres.py
++++ b/src/dataagentx/runtime_postgres.py
+@@ -7,4 +7,6 @@
+ from time import monotonic
+
++from .runtime_accounting import Stopped
++
+
+ def connect_runtime(target):
+@@ -24,4 +26,47 @@
+
+
++class ReadSession:
++    """一次调查的应用库只读连接。检索与最终核验均可在等待目录时中断。"""
++
++    sent_call = None
++
++    def __init__(self):
++        self.cancelled = Event()
++        self.connection = None
++        self.closed = False
++
++    def cancel(self):
++        self.cancelled.set()
++        conn = self.connection
++        if conn is not None and not conn.closed:
++            conn.cancel()
++
++    def close(self):
++        self.connection = None
++        self.closed = True
++
++    def checkpoint(self):
++        if self.cancelled.is_set():
++            raise Stopped()
++
++    @contextmanager
++    def reading(self, cur, seconds):
++        from psycopg2.errors import QueryCanceled
++
++        self.connection = cur.connection
++        try:
++            self.checkpoint()
++            limit = max(1, int(min(10, seconds) * 1000))
++            cur.execute("SELECT set_config('statement_timeout', %s, true)", (str(limit),))
++            self.checkpoint()
++            yield
++            self.checkpoint()
++        except QueryCanceled as exc:
++            self.checkpoint()
++            raise StatementTimeout("应用库读取超时") from exc
++        finally:
++            self.connection = None
++
++
+ class RuntimeSession:
+     """每次只读调查独占一个连接。其他线程只能通知中断，不能在其上执行 SQL。"""
+--- a/src/dataagentx/knowledge.py
++++ b/src/dataagentx/knowledge.py
+@@ -5,4 +5,5 @@
+ import unicodedata
+ from collections import Counter
++from collections.abc import Callable
+ from dataclasses import asdict, dataclass, field
+
+@@ -113,10 +114,16 @@
+             for start in range(0, len(doc.text), _STEP):
+                 quote = doc.text[start : start + _SIZE]
+-                yield doc, start, quote, Counter(_terms(quote))
++                yield doc, start, Counter(_terms(quote))
+                 if start + _SIZE >= len(doc.text):
+                     break
+
+     def search(
+-        self, query: str, *, scope: ScopeSpec, authorization: AuthorizationContext, top_k: int = _TOP_K
++        self,
++        query: str,
++        *,
++        scope: ScopeSpec,
++        authorization: AuthorizationContext,
++        top_k: int = _TOP_K,
++        checkpoint: Callable[[], None] | None = None,
+     ) -> tuple[KnowledgeHit, ...]:
+         authorize_scope(scope, authorization)
+@@ -135,22 +142,36 @@
+         if not terms:
+             return ()
+-        chunks = list(self._chunks(scope))
+-        total = sum(tf.total() for _, _, _, tf in chunks)
+-        if not total:
++        # 全部可见片段参与平均长度和 IDF，内存中仅保留匹配词频。
++        n = total = 0
++        df, matches = Counter(), []
++        for doc, start, tf in self._chunks(scope):
++            if checkpoint:
++                checkpoint()
++            length = tf.total()
++            n += 1
++            total += length
++            counts = {term: freq for term, freq in tf.items() if term in terms}
++            if counts:
++                df.update(counts.keys())
++                matches.append((doc, start, length, counts))
++        if not matches:
+             return ()
+-        n = len(chunks)
+         average_length = total / n
+-        df = Counter(term for _, _, _, tf in chunks for term in tf if term in terms)
+         idf = {t: math.log1p((n - df[t] + 0.5) / (df[t] + 0.5)) for t in terms if df[t]}
+         k1, b = 1.2, 0.75
+         ranked = []
+-        for doc, start, quote, tf in chunks:
+-            norm = k1 * (1 - b + b * tf.total() / average_length)
+-            score = sum(weight * (k1 + 1) * tf[t] / (tf[t] + norm) for t, weight in idf.items() if tf[t])
++        for doc, start, length, tf in matches:
++            if checkpoint:
++                checkpoint()
++            norm = k1 * (1 - b + b * length / average_length)
++            score = sum(
++                weight * (k1 + 1) * tf[t] / (tf[t] + norm) for t, weight in idf.items() if t in tf
++            )
+             if score > 0:
+-                ranked.append((score, doc, start, quote))
++                ranked.append((score, doc, start))
+         ranked.sort(key=lambda r: (-r[0], r[1].document_id, r[2]))
+         hits = []
+-        for score, doc, start, quote in ranked[:top_k]:
++        for score, doc, start in ranked[:top_k]:
++            quote = doc.text[start : start + _SIZE]
+             position = f"{start}:{start + len(quote)}"
+             chunk_id = fingerprint([doc.domain_id, doc.document_id, doc.document_version, position])

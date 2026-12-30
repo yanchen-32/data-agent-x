@@ -1,0 +1,144 @@
+--- a/src/dataagentx/agent_dispatch.py
++++ b/src/dataagentx/agent_dispatch.py
+@@ -2,4 +2,5 @@
+
+ import logging
++from contextlib import contextmanager
+ from datetime import timedelta
+ from threading import Lock
+@@ -125,11 +126,14 @@
+ def recover_dispatch(call):
+     """仅在旧进程消失且进入派发窗口后无回执时保守占额，不推断实际到达时间。"""
+-    if call["kind"] != "model" or call["outcome"] != "reserved" or "dispatch_window" not in call:
++    if call["outcome"] != "reserved":
++        return
++    model = call["kind"] == "model"
++    window = call.get("dispatch_window" if model else "sql_dispatch_window")
++    if window is None:
+         return
+-    window = call["dispatch_window"]
+     call.update(
+         outcome="unknown",
+-        usage="unknown",
+-        reason_code="MODEL_DISPATCH_UNKNOWN",
++        usage="unknown" if model else "not_applicable",
++        reason_code="MODEL_DISPATCH_UNKNOWN" if model else "SQL_DISPATCH_UNKNOWN",
+         dispatch_at=window["opened_at"],
+         deadline=window["deadline"],
+@@ -178,4 +182,21 @@
+
+
++@contextmanager
++def _settlement_gate(runtime, task, session, reply):
++    """结算事务失败时，在取消或到期收尾接管前留下用量，不保留未提交的动作。"""
++    received_at = runtime.clock.now()
++    with runtime.lock:
++        try:
++            with runtime._gate(task) as values:
++                yield values
++        except Stopped:
++            # 闸门已提交终态，迟到用量只能独立归档。
++            raise
++        except Exception:
++            if reply and reply.usage is not None:
++                settle(session.sent_call, received_at, "returned", reply.usage)
++            raise
++
++
+ def _attempt(runtime, task, context, logical, attempt, *, expected, dimension, query_ids):
+     provider = runtime.provider
+@@ -203,5 +224,5 @@
+     decision = repair = None
+     try:
+-        with runtime._gate(task) as (cur, s, now, reader, scope):
++        with _settlement_gate(runtime, task, session, reply) as (cur, s, now, reader, scope):
+             call = s["calls"][-1]
+             if call["call_id"] != call_id or call["kind"] != "model":
+--- a/src/dataagentx/investigation_runtime.py
++++ b/src/dataagentx/investigation_runtime.py
+@@ -123,6 +123,6 @@
+         return call
+
+-    def _send_sql(self, task, session, reservation, begin):
+-        """发送裁决与取消共用同一锁。在锁内只启动异步 SQL，锁外才等结果。"""
++    @contextmanager
++    def _sql_gate(self, task, session, reservation):
+         with self._gate(task) as (cur, s, now, _, _):
+             if (s["status"] != "running" or s["cancel_requested"]
+@@ -132,13 +132,35 @@
+             if left <= 0:
+                 raise LimitReached()
+-            if reservation is not None:
+-                call = self._reservation(s, reservation.call_id)
++            call = self._reservation(s, reservation.call_id) if reservation is not None else None
++            yield cur, s, now, call, left
++
++    def _send_sql(self, task, session, reservation, begin):
++        """业务库启动和应用库记账无法原子提交。仅对计量 SQL 预先持久化派发窗口。"""
++        if reservation is not None:
++            with self._sql_gate(task, session, reservation) as (cur, s, now, call, left):
++                call["sql_dispatch_window"] = {
++                    "opened_at": utc(now[1]),
++                    "deadline": utc(now[1] + timedelta(seconds=left)),
++                }
++                append(cur, s, now)
++        # 提交窗口期间可能已取消、撤权或到期。持锁重新裁决并启动，锁外等结果。
++        with self._sql_gate(task, session, reservation) as (cur, s, now, call, left):
+             deadline = monotonic() + left
+-            begin()
+-            if reservation is not None:
+-                dispatch(call, now, left)
+-                # 驱动已接受。即使本次追加或提交失败，后续结算也不能将其当作未发。
++            if call is None:
++                begin()
++                return deadline
++            del call["sql_dispatch_window"]
++            dispatch(call, now, left)
++            try:
++                begin()
++            except Exception:
++                # 驱动异常不能证明未发。保留本次调用身份，禁止重试或释放。
++                settle(call, self.clock.now(), "unknown")
++                call["reason_code"] = "SQL_DISPATCH_UNKNOWN"
++                raise
++            finally:
++                # 同进程内，回执追加或提交失败仍可由 _sync_dispatch 补回。
+                 session.sent_call = call.copy()
+-                append(cur, s, now)
++            append(cur, s, now)
+         return deadline
+
+@@ -172,5 +194,5 @@
+                 if call["outcome"] == "reserved":
+                     call["outcome"] = "released"
+-                else:
++                elif call["outcome"] != "unknown":
+                     settle(call, now, outcome)
+                 append(cur, s, now)
+--- a/src/dataagentx/investigation_tasks.py
++++ b/src/dataagentx/investigation_tasks.py
+@@ -243,15 +243,20 @@
+
+     def _sync_dispatch(self, s):
+-        """持锁结算时补回驱动已启动、状态事务尚未写入的调用。不得重发或重复计数。"""
++        """持锁补记同一调用的派发或用量回执。已结算的调用以持久化记录为准。"""
+         session = self.connections.get(s["task_id"])
+         sent = session.sent_call if session is not None else None
+-        if not sent or not s["calls"]:
++        if not sent or not s["calls"] or s["phase"] == "terminal":
+             return
+         call = s["calls"][-1]
+-        if call["outcome"] != "reserved" or call["call_id"] != sent["call_id"]:
++        if call["call_id"] != sent["call_id"]:
++            return
++        if sent["kind"] == "model" and sent["usage"] == "known":
++            if call["kind"] != "model" or call["outcome"] != "dispatched":
++                return
++        elif call["outcome"] != "reserved":
+             return
+         if (sent["scope_hash"], sent["scope_version"]) != (s["scope_hash"], s["scope_version"]):
+             raise EvidenceError("调用与当前口径不一致")
+-        call.pop("dispatch_window", None)
++        call.pop("dispatch_window" if sent["kind"] == "model" else "sql_dispatch_window", None)
+         call.update(sent)
+

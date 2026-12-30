@@ -60,7 +60,7 @@ class CohortInvestigation:
     _other_dimension_rows: tuple[DimensionTotal, ...] = field(default=(), repr=False)
     query_evidence: tuple[QueryEvidence, ...] = field(default=(), compare=False)
 
-    # 仅在受控执行返回后绑定。构造或 replace 的结果不能冒充已执行的阻断调查。
+    # 仅在受控执行返回后绑定。构造或 replace 的结果不能冒充已执行的调查。
     _execution_scope_id: UUID | None = field(default=None, init=False, repr=False, compare=False)
 
     @property
@@ -142,6 +142,46 @@ def _query_cursor(cursor, reservation):
     return cursor
 
 
+def _grouped(cursor, spec, compiled, base, tool):
+    with tool("sql.query") as reservation:
+        rows, grouping = execute_aggregate(
+            _query_cursor(cursor, reservation), spec, compiled,
+            quality_profile_version=base.quality.profile_version,
+        )
+    evidence = (*base.query_evidence, grouping)
+    if grouping.truncated:
+        return CohortInvestigation(
+            base.scope_hash, "insufficient_evidence", ("分组结果超出查询行数上限",),
+            base.quality, base.readiness, query_evidence=evidence,
+        )
+    category_rows = other_rows = ()
+    if spec.dimension == "category":
+        category_rows = tuple(CategoryTotal(*row) for row in rows)
+    else:
+        other_rows = tuple(DimensionTotal(*row, dimension_id=spec.dimension) for row in rows)
+    _checked_dimension_rows(category_rows or other_rows, (base.comparison.baseline, base.comparison.current))
+    return CohortInvestigation(
+        base.scope_hash, "ready", (), base.quality, base.readiness, base.comparison, category_rows, other_rows,
+        query_evidence=evidence,
+    )
+
+
+def continue_dimension(request, base: CohortInvestigation, *, scope, authorization, connect, tool):
+    """规划等待期间已关闭首个事务。只在重验同一获批快照后补查一个分组。"""
+    check_r0_scope(scope)
+    spec = build_query_spec(request, scope=scope, authorization=authorization)
+    compiled = compile_dimension_query(spec)
+    if (base._execution_scope_id != scope.scope_id or base.scope_hash != scope.scope_hash
+            or base.outcome != "ready" or not base.comparison or len(base.query_evidence) != 1
+            or base.query_evidence[0].scope_version != scope.scope_version
+            or base.quality.rule_version != scope.snapshot_rule_version):
+        raise ValueError("分组需要同一冻结口径下已通过准入的总体调查")
+    with authorized_cursor(spec, compiled, connect, verify_rule=True) as cursor:
+        result = _grouped(cursor, spec, compiled, base, tool)
+    object.__setattr__(result, "_execution_scope_id", scope.scope_id)
+    return result
+
+
 def _investigate(
     request, *, scope, authorization, connect, tool=_unmetered, compile_grouping: Callable[[QuerySpec], CompiledQuery] | None = None,
 ) -> CohortInvestigation:
@@ -190,31 +230,9 @@ def _investigate(
             assert baseline_rate is not None and current_rate is not None
             change = current_rate - baseline_rate
             comparison = CohortComparison(baseline, current, change, change / baseline_rate if baseline_rate else None)
-            category_rows = ()
-            other_rows = ()
-            if grouping_query is not None:
-                with tool("sql.query") as reservation:
-                    group_rows, grouping_evidence = execute_aggregate(
-                        _query_cursor(cursor, reservation), spec, grouping_query,
-                        quality_profile_version=quality.profile_version,
-                    )
-                evidence += (grouping_evidence,)
-                if grouping_evidence.truncated:
-                    return CohortInvestigation(
-                        scope_hash, "insufficient_evidence", ("分组结果超出查询行数上限",), quality, readiness,
-                        query_evidence=evidence,
-                    )
-                if spec.dimension == "category":
-                    category_rows = tuple(CategoryTotal(*row) for row in group_rows)
-                else:
-                    other_rows = tuple(DimensionTotal(*row, dimension_id=spec.dimension) for row in group_rows)
-                _checked_dimension_rows(category_rows or other_rows, (baseline, current))
-            return CohortInvestigation(
-                scope_hash, "ready", (), quality, readiness, comparison, category_rows, other_rows,
-                query_evidence=evidence,
-            )
+            base = CohortInvestigation(scope_hash, "ready", (), quality, readiness, comparison, query_evidence=evidence)
+            return base if grouping_query is None else _grouped(cursor, spec, grouping_query, base, tool)
 
     result = dispatch_query(request, scope=scope, authorization=authorization, execute=execute)
-    if result.outcome != "ready":
-        object.__setattr__(result, "_execution_scope_id", scope.scope_id)
+    object.__setattr__(result, "_execution_scope_id", scope.scope_id)
     return result

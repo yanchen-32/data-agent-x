@@ -1,0 +1,3229 @@
+{
+  "CANCEL": [
+    {
+      "closed_ms": 28.844,
+      "exited_ms": 36.103,
+      "phase": "search",
+      "task_id": "6f5d80f1-c17d-4a5c-9091-5dc6b1954975"
+    },
+    {
+      "closed_ms": 25.977,
+      "exited_ms": 26.143,
+      "phase": "verify",
+      "task_id": "f6de978e-80dd-4c7d-b874-6691313e6d10"
+    }
+  ],
+  "CHECK": [
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 419,
+        "input_tokens_estimated": 1693,
+        "input_tokens_known": 1693,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 2,
+        "output_tokens_known": 119,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1000,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 3,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "e22d66c6-2aa0-4084-9ff0-ba906b59c745",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "7131e790-633f-4b87-ae42-099dd33b5592",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "9c9507c2-ee2c-409c-8cec-297600d7b25d",
+          "planner",
+          "returned"
+        ],
+        [
+          "b86690a9-2749-458f-a5ba-47e47138569e",
+          "knowledge.search",
+          "returned"
+        ],
+        [
+          "3abab05d-e86b-4f88-aeb2-a7349a1752ce",
+          "planner",
+          "returned"
+        ]
+      ],
+      "case": "test_complete_with_knowledge[True-dims0]",
+      "claims": 9,
+      "clock": "system",
+      "config_hash": "a49e109697c96fd02612b66f4ea276a550faac0b8cd9cc544ae41978da5bf7fe",
+      "dimensions": [],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "ffeae17eab37a2c8c158d6c663dddb27f62a5e0f43e528f21128de78e2df22b0",
+      "knowledge_snapshot_id": "it_8601f22d5b8a49f0bfab4723880b8360",
+      "reason": null,
+      "refs": [
+        "c106a782-c20c-41fa-b31b-132ae8017132",
+        "3ebab379-4193-4962-88ef-412d01ea02a1",
+        "b364161b-6d8c-4b13-a57f-ebaf9dbb1b40"
+      ],
+      "scope_hash": "6a80cc13c8e227a562f2ded3523570c64e322d9239487636c84d157752a39ef6",
+      "status": "completed",
+      "task_id": "aa1fe3a5-fc8d-458f-8a10-5548774db12d"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 706,
+        "input_tokens_estimated": 3841,
+        "input_tokens_known": 3841,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 4,
+        "output_tokens_known": 391,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 2000,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 5,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "67df355e-c3cc-495f-95a4-49ce1b8ccfb2",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "3b696f08-896a-46a2-a534-c214f3604d44",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "76bb602b-c2e3-4ea1-b100-524e90da6225",
+          "planner",
+          "returned"
+        ],
+        [
+          "794a050b-dcf0-46f4-83c9-08b0b5f2caa5",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "b2d07d25-b52f-4930-a0b8-0f7582a96e0a",
+          "planner",
+          "returned"
+        ],
+        [
+          "b4810ae4-e788-48ab-b32a-2378a6b5c7f6",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "4d4a1cec-75fa-44ad-91ae-34cc8eef4a9f",
+          "planner",
+          "returned"
+        ],
+        [
+          "930b4dcf-5804-43d3-b3a2-a0559c856098",
+          "knowledge.search",
+          "returned"
+        ],
+        [
+          "d1f04844-0f62-47dd-b336-f48ef98da735",
+          "planner",
+          "returned"
+        ]
+      ],
+      "case": "test_complete_with_knowledge[True-dims1]",
+      "claims": 14,
+      "clock": "system",
+      "config_hash": "94e9d5802b2893ca80edc8108e00f7192085e8ac910b003c71cdf98595d6df50",
+      "dimensions": [
+        "channel"
+      ],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "c81b3e037b97f746f10fa0db99ce61157cf899b46b935f636b328b6c8bfff29d",
+      "knowledge_snapshot_id": "it_f8ccd7f34b624527bb37c532b4f5404a",
+      "reason": null,
+      "refs": [
+        "b63be3fb-c674-4a1e-82be-f554a75f0a2f",
+        "be6ac305-0404-496f-a484-e10041c02098",
+        "005db55d-8b40-4992-b3a7-df6152734fb0",
+        "c2c32d19-a98f-43ef-9dfe-0feaea0ab449",
+        "54430fc0-a843-4c39-bc56-8e30e75190c3"
+      ],
+      "scope_hash": "b1662532a5da9db9b3b52cdda7299076bb8a8cc68f39f0ac4d420e428f110f07",
+      "status": "completed",
+      "task_id": "7c529f3f-ee85-4ded-acfc-a01592e213fc"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 1520,
+        "input_tokens_estimated": 8252,
+        "input_tokens_known": 8252,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 8,
+        "output_tokens_known": 935,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 4000,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 9,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "e13b68b4-220a-40bc-b495-a92579cc7e95",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "44929c01-d385-404e-aacd-2ef77b8286f7",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "6080ad29-0c02-48fa-b375-06e13e6bb8db",
+          "planner",
+          "returned"
+        ],
+        [
+          "df2397bf-5155-427a-8db9-eb3d4493e72e",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "af7804a0-daa1-4416-b227-3829ce315b1e",
+          "planner",
+          "returned"
+        ],
+        [
+          "191034d1-400b-40d0-b5b0-a8dbae6ebc0f",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "1f45df68-8cf6-4399-a3a8-02f71cf62817",
+          "planner",
+          "returned"
+        ],
+        [
+          "7e25432a-bf17-4e35-9561-86ec89d08f7e",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "cf6b9c17-3613-4e28-8806-e69a9c14fbb0",
+          "planner",
+          "returned"
+        ],
+        [
+          "07c77887-9348-4928-a4e7-d553488b17e7",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "54597700-71fb-42fc-973e-47d42e13b372",
+          "planner",
+          "returned"
+        ],
+        [
+          "28db1cce-c0f4-4065-aada-ef18fc8f3d49",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "5a7b1b77-1bdc-46d8-85e0-865021c64485",
+          "planner",
+          "returned"
+        ],
+        [
+          "ac08ffe7-6bb1-4a1a-80e1-76186bfa9b1d",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "f86fdf9c-81a3-4472-bbf7-c50b62b44f7b",
+          "planner",
+          "returned"
+        ],
+        [
+          "f43d1ea6-cf2a-40f7-8d41-cf597f3ed6f7",
+          "knowledge.search",
+          "returned"
+        ],
+        [
+          "c402bf1c-02c5-40e2-94c9-e7080e75da55",
+          "planner",
+          "returned"
+        ]
+      ],
+      "case": "test_complete_with_knowledge[True-dims2]",
+      "claims": 36,
+      "clock": "system",
+      "config_hash": "b1f980ab85d1c4d753d1e574c078ec4116fd851f8eccb03efa8bdc28977a7894",
+      "dimensions": [
+        "category",
+        "channel",
+        "region"
+      ],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "f3399808d9e868c3611c6ae17e36f03d27bda00d091cf1275454e41279b75454",
+      "knowledge_snapshot_id": "it_1f108efebe614358ad67ce63516882cd",
+      "reason": null,
+      "refs": [
+        "1fb93d3f-56a9-42ba-94eb-3be5a2808ce1",
+        "8fe2f824-02e6-413e-a6d5-80cae1c1614a",
+        "b7fe9282-08c0-4cda-8baf-9e04b883399a",
+        "ec750590-624a-4660-ac49-4e2c776d3df9",
+        "fd2c0630-ffe5-466c-816e-c1871397f0b8",
+        "1a66c19f-731e-482e-a92e-d3c3add20378",
+        "ecbf5e01-d31b-4c5a-9101-e2e910586edb",
+        "257f41c9-cd3e-4236-adec-693c42581a88",
+        "46969f48-c674-488d-8b69-af0b37a9f170"
+      ],
+      "scope_hash": "45e5c40bb3a1791b7e04d2a9aaeb9c20d1be91c80afc0a1eaa7f8774aa98e85d",
+      "status": "completed",
+      "task_id": "ba857396-5a04-430d-87db-75bcadca4502"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 285,
+        "input_tokens_estimated": 0,
+        "input_tokens_known": 0,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 0,
+        "output_tokens_known": 0,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 0,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 3,
+        "usage_reconciliation_status": "not_applicable"
+      },
+      "calls": [
+        [
+          "6db118bc-9ac7-4512-81ce-a734dcc2d010",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "a54851da-eec0-4b1f-9c69-edddb94f5c5a",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "adce7850-6f53-4ed1-a922-359f8eeae5a0",
+          "knowledge.search",
+          "returned"
+        ]
+      ],
+      "case": "test_complete_with_knowledge[False-dims0]",
+      "claims": 9,
+      "clock": "system",
+      "config_hash": "0b6ff8af3d858a43f7195b59f8d6becd5d23a2967620a5837958bc0cb761853f",
+      "dimensions": [],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "c35e67998d2fe3d4f4ce6901c6b8f5cc7c6d6a1e5917d2c53c13893f00db4683",
+      "knowledge_snapshot_id": "it_69cca776ebb94e8bb7c4e34618095f10",
+      "reason": null,
+      "refs": [
+        "712abe7b-e61d-42ff-88bc-889d5aa94a4f",
+        "9aa8a5a9-d22d-4e65-9e3c-0a4bdd2d3745",
+        "1befa023-5a7c-498b-9e71-adf8052dc2ac"
+      ],
+      "scope_hash": "0cf25421c02e6fffd19953fd931f179e635122f1e1ce0f327c3c10c5c38f9bac",
+      "status": "completed",
+      "task_id": "a7d1416b-b4d5-45ad-bb52-aee71deb80f7"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 538,
+        "input_tokens_estimated": 0,
+        "input_tokens_known": 0,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 0,
+        "output_tokens_known": 0,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 0,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 5,
+        "usage_reconciliation_status": "not_applicable"
+      },
+      "calls": [
+        [
+          "2289341b-cd8d-4374-b4ed-4d0a39dd8f2a",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "63b103b5-8df5-41b7-8148-bbd9164cbc0b",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "7b5dcb34-8f86-4eec-ba4c-06b39a8e5e30",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "0ec67e46-9387-44e4-8349-e5c3aa26a48e",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "13200610-8894-4fb0-aa6f-07aeef82bd9e",
+          "knowledge.search",
+          "returned"
+        ]
+      ],
+      "case": "test_complete_with_knowledge[False-dims1]",
+      "claims": 14,
+      "clock": "system",
+      "config_hash": "d96c4297518d87a25c203c504556fed31f6e8ff4e3b7192c5281413d3d7e3941",
+      "dimensions": [
+        "channel"
+      ],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "44fe5dd561ecada742a7fc5d7e6803b587402b035dda67dd5ea7de7cef974bee",
+      "knowledge_snapshot_id": "it_15c00b98a9f24496a400c7f88c9a68d6",
+      "reason": null,
+      "refs": [
+        "a67a74a7-2197-48d9-b612-1bcaf242067e",
+        "1f70a6ab-01b5-4437-aeda-945215ab1db9",
+        "178efa19-7308-4ebd-97ed-e6c36ccaf51f",
+        "bb2ddd96-3ae2-4515-ad1b-d080a90461f2",
+        "9fa0c110-328e-42c4-a118-8cd96df90038"
+      ],
+      "scope_hash": "b2535dbd9007371ea84aaf0816bec1788412f4453dca8085ab4143eced03cfb7",
+      "status": "completed",
+      "task_id": "1cca84e5-3aee-4eed-801e-6e91e6e37f6e"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 988,
+        "input_tokens_estimated": 0,
+        "input_tokens_known": 0,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 0,
+        "output_tokens_known": 0,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 0,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 9,
+        "usage_reconciliation_status": "not_applicable"
+      },
+      "calls": [
+        [
+          "f5467e64-2a71-409c-b8ba-d71299490624",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "48404f6d-5800-4001-8b00-0d07f4f0fc42",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "a482ea1b-ef03-44da-b4bd-0bd0e937b47d",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "2a840c17-ffb0-4220-bbe6-ce4f3f37bc38",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "931a849c-9543-46ef-9093-fb232b1beb4b",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "745bbabe-09b3-4543-945b-667fee4ea403",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "e12de512-5fa6-4ef7-a626-3b496d063782",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "d424eaab-d93e-4aa1-88f1-422fa8a2f256",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "f0397ef7-069d-429b-b253-204a9a0fda1c",
+          "knowledge.search",
+          "returned"
+        ]
+      ],
+      "case": "test_complete_with_knowledge[False-dims2]",
+      "claims": 36,
+      "clock": "system",
+      "config_hash": "9cb6b3316763ad7b9ba24d28286aca0910459aeb7fd01824fc094b4233b13d6f",
+      "dimensions": [
+        "category",
+        "channel",
+        "region"
+      ],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "ea25a2401f55b2a3ca321216a90e48134b01e5454ba9d574a8732ecb14180bc2",
+      "knowledge_snapshot_id": "it_66456c728a7b4707a0e250e0bd0c7a74",
+      "reason": null,
+      "refs": [
+        "9eef5903-3bbe-45f3-b625-3a3a5887f7e9",
+        "d56f2487-ac72-4cfc-9051-53d64c96fe81",
+        "c6977a86-87ca-4989-b8fa-607d5c165599",
+        "95b48b4f-646a-4418-90d1-df1e8ab4fefb",
+        "1ecc23d6-24fb-4296-a561-b026273ddaa0",
+        "d070cbf8-3d9c-48c1-b98d-b5e0c9596dc2",
+        "fe2689f0-8031-4b95-bd67-a56cc35d174f",
+        "71f512f3-08ad-4b46-a9b8-8a1be92d3656",
+        "3af47f5f-4ffc-4b26-b058-c5f9bc5d0d65"
+      ],
+      "scope_hash": "b8033d78d60d918b9bdc52f558b489c791671482597b974a95b141ca7b74c00c",
+      "status": "completed",
+      "task_id": "0c7dc6e5-a5aa-45c7-a494-10475e205c0f"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 1704,
+        "input_tokens_known": 1704,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 2,
+        "output_tokens_known": 119,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1000,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 3,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "6bd1b196-1408-479f-8a35-86b796be79a3",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "9aeffacd-397d-4d60-9ae2-5f4bc969afc2",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "da2b5bd2-56c0-4203-8cf1-4e7dc0b71b21",
+          "planner",
+          "returned"
+        ],
+        [
+          "2e154682-6aab-4d91-a6ca-e4e3eb20e533",
+          "knowledge.search",
+          "returned"
+        ],
+        [
+          "aee58652-9477-4c55-8420-a5a98e82c37b",
+          "planner",
+          "returned"
+        ]
+      ],
+      "case": "test_file_registration_and_overlapping_chunk_origin",
+      "claims": 10,
+      "clock": "controlled",
+      "config_hash": "0b07aae512f10da840e6aaf295f65aed1c0307f02ad1345f99f572c77d6c0e6e",
+      "dimensions": [],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "82684af3623ec40c62b2dcd1c92ed0ea8fed8539f51e7ce789a192fb41444d4b",
+      "knowledge_snapshot_id": "it_af6f8dc9a1cc43cf953f9fabcba90d71",
+      "reason": null,
+      "refs": [
+        "2326e6f6-e7d4-4d4e-9740-093b25ee8bbb",
+        "2d40a4cd-31eb-4ade-9dc1-5a2252d4e28d",
+        "2ba6593d-835e-43ee-94f4-55785d0ad5f9",
+        "29b1796a-87e6-42da-8f91-16d17e555c46"
+      ],
+      "scope_hash": "44a5a1956fbe978df767660ee4951432284ab8cf4e8b1df4de1463dbc1674769",
+      "status": "completed",
+      "task_id": "6489e09b-03a0-4621-9dc1-59ca76f2c83e"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 2692,
+        "input_tokens_known": 2692,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 3,
+        "output_tokens_known": 370,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1500,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 5,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "11f0ada7-85ea-459a-9367-f921d2e49849",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "8b61f15d-e6b9-418f-99b6-3e04fea94d0e",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "309696e8-5078-4092-b5b0-1a789df4c146",
+          "planner",
+          "returned"
+        ],
+        [
+          "0ec63511-ddfe-4f72-8234-612b1f13f8fe",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "a0f34671-497e-40ab-889c-808014b14248",
+          "planner",
+          "returned"
+        ],
+        [
+          "4f2ad110-0b8a-470f-a184-1c3a1db6c0bb",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "a46fb932-eaa4-4762-b10d-7fdeebc4014e",
+          "planner",
+          "returned"
+        ],
+        [
+          "b763e946-a52c-41d7-93a0-cd606f309dd7",
+          "knowledge.search",
+          "error"
+        ]
+      ],
+      "case": "test_missing_required_knowledge_stops_publication[staged]",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "46afacb641e0b55ed14e52b390afa68dffc860e705567f5aae7f62f131a867b4",
+      "dimensions": [
+        "channel"
+      ],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "ee1e76ea25d2fdd0be2b2cc3d05d8541b2a3aa9e5cc178c849994e77c7f00b71",
+      "knowledge_snapshot_id": "it_63c0c948827d4b93a4d36bd32bc734d8",
+      "reason": "KNOWLEDGE_UNAVAILABLE",
+      "refs": [],
+      "scope_hash": "e95eb4324749224337a554331326a93e21811bb4d7be8a82bf0d226f33f24a07",
+      "status": "insufficient_evidence",
+      "task_id": "1c834029-717f-4fa0-b83d-a16d74857e2e"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 2692,
+        "input_tokens_known": 2692,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 3,
+        "output_tokens_known": 370,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1500,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 5,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "cd7ecca9-3204-41f8-b701-baa7c1112b07",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "27253c72-2616-456f-a600-36854f11de6e",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "56d25267-4d6a-447a-877b-64e001b05eed",
+          "planner",
+          "returned"
+        ],
+        [
+          "0004488d-dc44-435a-bd29-0181af469490",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "537752cb-9584-4191-99db-8eb8a7cec108",
+          "planner",
+          "returned"
+        ],
+        [
+          "ae6ece1e-c042-452d-8411-c7152ae72371",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "c4547608-f15d-4344-afd4-74b663792f26",
+          "planner",
+          "returned"
+        ],
+        [
+          "46f9a96e-118d-4283-9648-ef02785c353d",
+          "knowledge.search",
+          "error"
+        ]
+      ],
+      "case": "test_missing_required_knowledge_stops_publication[quarantined]",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "2ce7ca295906474be34136375377c7eedcfadf81cbadef93b1d1c9f663fd97ea",
+      "dimensions": [
+        "channel"
+      ],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "d8a52a0b515a2e42a5fb141816f8fb7b8650e128cef34670667c244eb8d81062",
+      "knowledge_snapshot_id": "it_d5a315ee00a04769a0c3fa804fe3fd2b",
+      "reason": "KNOWLEDGE_UNAVAILABLE",
+      "refs": [],
+      "scope_hash": "aa8ff680846c4ff0b467a329bd9bda5bb84d26b13ca47123236dec25c45306f1",
+      "status": "insufficient_evidence",
+      "task_id": "8be314af-c2d7-4880-8bc2-1f3ef2a53916"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 2692,
+        "input_tokens_known": 2692,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 3,
+        "output_tokens_known": 370,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1500,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 5,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "f60d61b2-26b1-40d9-8e80-3136cff52c45",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "29b17a3b-bfaa-4b1f-a243-ad6ba66e7538",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "a5526da4-21bd-440f-9399-b65c4a76622b",
+          "planner",
+          "returned"
+        ],
+        [
+          "aa6994e6-e1fd-4a4a-baf2-d071bf42002e",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "02ad25eb-b234-4fba-a25b-df9524f755e5",
+          "planner",
+          "returned"
+        ],
+        [
+          "428aea64-0f36-4925-8744-0cf160b071c5",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "c3f98147-3f0b-4b34-853d-2f007de07810",
+          "planner",
+          "returned"
+        ],
+        [
+          "303cfb3b-7de1-4357-beab-4084e93e03ee",
+          "knowledge.search",
+          "returned"
+        ]
+      ],
+      "case": "test_missing_required_knowledge_stops_publication[expired]",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "b240aa32983bc16f2460fd59c8f83bcc1fc38cb7f6b35db694a8692b95588e4b",
+      "dimensions": [
+        "channel"
+      ],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "d15c515f49e67a4a54921f2c107753197c09619832ab41fad61b533a65ef31a2",
+      "knowledge_snapshot_id": "it_f59f3474c5484910afc80426aca53358",
+      "reason": "KNOWLEDGE_INCOMPLETE",
+      "refs": [],
+      "scope_hash": "b9a6ac597e578d0b34189528104be0757cb2642dbce40d907205b2368651513a",
+      "status": "insufficient_evidence",
+      "task_id": "b7273fd2-c342-4927-8b5a-5817eef8c497"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 2692,
+        "input_tokens_known": 2692,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 3,
+        "output_tokens_known": 370,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1500,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 5,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "c173c080-aacb-417a-9aaf-80d1ef65a2df",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "ed8dacb1-a39f-4fa7-be2a-1a0ab7460a1a",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "db458f0b-e993-4b49-8bea-791db36e5a08",
+          "planner",
+          "returned"
+        ],
+        [
+          "d3f0d6fd-c72c-484e-8a6d-f2a444515a31",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "33851358-1223-4577-bdcc-fd4df5f4c2d8",
+          "planner",
+          "returned"
+        ],
+        [
+          "4d428ec6-70a5-434d-84dc-4d6402d3de66",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "6b0f5e15-6aca-4fcf-b6f6-6047804ad17f",
+          "planner",
+          "returned"
+        ],
+        [
+          "1d508150-2241-4395-9b1f-81d2759c5e6d",
+          "knowledge.search",
+          "returned"
+        ]
+      ],
+      "case": "test_missing_required_knowledge_stops_publication[missing]",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "ab5dcbbb843ae5020d471b968e744208b8ddc13e1f6f22ba2df336ecdb8a6d05",
+      "dimensions": [
+        "channel"
+      ],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "a29b0c682aeb8545c91770b3ee2f0fb093e9b3b4bd4cc5940439c551355b5064",
+      "knowledge_snapshot_id": "it_196f3de164a04235abab6d4aa19322e9",
+      "reason": "KNOWLEDGE_INCOMPLETE",
+      "refs": [],
+      "scope_hash": "16ab2efe560195e6e841ed0bcc82c9e74ebb8249bc7568dc47679cc753225817",
+      "status": "insufficient_evidence",
+      "task_id": "2787eb33-5426-469a-8eb3-281a830ac085"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 2688,
+        "input_tokens_known": 2688,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 3,
+        "output_tokens_known": 366,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1500,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 5,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "288d474b-8fcf-4170-bfc4-bb785e4f15f8",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "1aa80cf3-552f-4670-999b-48586d06d052",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "7c6dca87-bad5-4146-bef4-a4f673595bcc",
+          "planner",
+          "returned"
+        ],
+        [
+          "e32bb359-05fc-450b-9fc5-4907831383d0",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "308a4877-8630-4be9-aeb0-b28308434ffd",
+          "planner",
+          "returned"
+        ],
+        [
+          "b425e43c-e3b9-4397-a4d0-0936ebb3a0ba",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "0b3b24ef-d799-4bbd-9b83-72268dee7133",
+          "planner",
+          "returned"
+        ],
+        [
+          "78967a49-4808-4fd4-b8ac-3dadc925b2a1",
+          "knowledge.search",
+          "returned"
+        ]
+      ],
+      "case": "test_missing_required_knowledge_stops_publication[unmatched]",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "432e32e61e32c09b92e6bc72d0893d46623045e2057daa870baaa5563881e213",
+      "dimensions": [
+        "channel"
+      ],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "31054c6bba1202cafcc50d2b9a6dbc5a620265759acaa49ec920d15380638551",
+      "knowledge_snapshot_id": "it_d40412c4247146f683469db9ffa87f7a",
+      "reason": "KNOWLEDGE_INCOMPLETE",
+      "refs": [],
+      "scope_hash": "3023077633f362715f483ec70c5790a1380e3888375eff162e641ba7494e64e7",
+      "status": "insufficient_evidence",
+      "task_id": "6090bcd3-ef16-48cb-a2f2-6c221737d49b"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 2692,
+        "input_tokens_known": 2692,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 3,
+        "output_tokens_known": 370,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1500,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 5,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "497082a8-361f-4ce1-ac8e-cc0aacc1832c",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "91bfc830-42e5-4db9-8499-5d6c09b21746",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "ba233163-a677-4ae4-9b52-de733f684e2f",
+          "planner",
+          "returned"
+        ],
+        [
+          "84643052-ca96-4a7a-9f21-330c505505d6",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "f450cdc2-8428-4274-9f91-94ddf457f174",
+          "planner",
+          "returned"
+        ],
+        [
+          "f89201af-d301-4f59-b99e-74e4456d8813",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "6dd17cda-3af4-4230-8fdf-a37353051e07",
+          "planner",
+          "returned"
+        ],
+        [
+          "c41409b4-b9d0-4272-ace7-b46679ead708",
+          "knowledge.search",
+          "returned"
+        ]
+      ],
+      "case": "test_missing_required_knowledge_stops_publication[wrong_version]",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "2e0fc5ab8c13fbf6270e093b764e10130677f34301ffd07365e773a9f7d44b88",
+      "dimensions": [
+        "channel"
+      ],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "e3957834b8c9eceff4f9cee347f01ada4c40ec21002f9afab27095a5458b82bf",
+      "knowledge_snapshot_id": "it_33468f7cfc4d4c0fbe2766a8d2064188",
+      "reason": "KNOWLEDGE_INCOMPLETE",
+      "refs": [],
+      "scope_hash": "ae0ba18b211b292e4583898cee74fe03cf448e38a97bc2909caef90b79cdd9ce",
+      "status": "insufficient_evidence",
+      "task_id": "58e7803f-f62c-4af5-802d-867117de58a2"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 8293,
+        "input_tokens_known": 8293,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 8,
+        "output_tokens_known": 935,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 4000,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 9,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "2a22db2b-5ef1-44dc-9a06-41ddcceca5b6",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "66f4f9a8-c61e-4f71-a464-0532e35589d9",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "7e940fca-b3cb-4155-894e-6a437255c517",
+          "planner",
+          "returned"
+        ],
+        [
+          "b396db25-8956-4e8e-8a44-24fd41caa481",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "2c900253-62f1-48ee-b693-c0c2a6cf2549",
+          "planner",
+          "returned"
+        ],
+        [
+          "8e4f5dec-052f-495e-85f1-421876216768",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "b34614aa-91a1-46ac-ad77-80a22ad8b56a",
+          "planner",
+          "returned"
+        ],
+        [
+          "16ef0413-7011-4c73-ab84-7d9c95db3709",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "1104187b-dd64-4de2-ba72-62d7b9c31973",
+          "planner",
+          "returned"
+        ],
+        [
+          "62c6aa02-84d8-4ba3-ae80-b438e45e0278",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "0b8e2103-2707-4d71-941f-5ca2efda3f10",
+          "planner",
+          "returned"
+        ],
+        [
+          "1af2d05f-5a1e-48d4-b1e8-ce620f563a3d",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "34794265-6b2b-44c1-abff-a7415bc0298e",
+          "planner",
+          "returned"
+        ],
+        [
+          "5125c576-cd7c-4009-b8d5-acec6a459f7c",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "d3c2217d-d4b1-4998-98cf-466ed516674a",
+          "planner",
+          "returned"
+        ],
+        [
+          "97eeeba4-73f2-4ac6-94a7-e653ffc16361",
+          "knowledge.search",
+          "returned"
+        ],
+        [
+          "fc6dd54f-8b06-4f25-be18-e189b0a588be",
+          "planner",
+          "returned"
+        ]
+      ],
+      "case": "test_second_dimension_boundary[1000]",
+      "claims": 100,
+      "clock": "controlled",
+      "config_hash": "b7a57beb107663a5d8f58788bee9d49d0321d56b3d214129ccf893822eb3bbf4",
+      "dimensions": [
+        "category",
+        "channel",
+        "region"
+      ],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "f3b135d6e30ad33f82a80bbe7c5a3b1175bfecc31819c512fda9abe097a3f4ed",
+      "knowledge_snapshot_id": "it_d10718ffc3054faf8eac87a18c34d01c",
+      "reason": null,
+      "refs": [
+        "63dcb3e5-f424-4fc5-ae27-4fe31c970633",
+        "f84d4dd7-add3-4345-a1af-915ee94c3e17",
+        "a7e93184-fb14-4a1f-90f4-aadcdf36eddc",
+        "91c4abb8-b626-450f-b95d-867fc2206279",
+        "3df2b6d8-ec73-4cba-bd7d-76b013a61fd7",
+        "4f327b7d-4160-474d-be1b-9a76f807c1e4",
+        "0101fa30-bd98-46f1-88aa-cc00b008f625",
+        "cea5c7fb-b3f3-40d2-891f-d2799f5fd28c",
+        "f0bd72a3-8390-44ea-b291-2a3e6229cd51",
+        "34848739-fef4-4cd9-a99e-d29134803bad",
+        "c7a9c101-bec0-4558-aa9e-08a863478f33",
+        "b3e6d847-d7cc-4991-8594-a038328debef",
+        "0c79ba85-9982-41dc-8180-8372e2ebcace"
+      ],
+      "scope_hash": "d948bc800ea86da47668d964de9538fe1b20e29962d7ccd64dc1c288322611d2",
+      "status": "completed",
+      "task_id": "fde8e184-f449-44c8-ae50-85aae1e3da7f"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 3573,
+        "input_tokens_known": 3573,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 4,
+        "output_tokens_known": 401,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 2000,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 5,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "6e386ebb-2ed9-4984-8cc5-0126af31e6b7",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "d08442b8-c30f-40f7-bcda-b3b7dfe04504",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "9ea3d257-f64a-4ae8-8da8-54004606c105",
+          "planner",
+          "returned"
+        ],
+        [
+          "2c27dd42-6096-432e-a944-358d6de3d936",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "97c19efe-c741-4a2e-b6f1-3a5bb491d4a2",
+          "planner",
+          "returned"
+        ],
+        [
+          "0a016b58-e9f2-4697-a7bb-6242fa36d731",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "4cfd1307-db4f-4cd6-a22a-9854896fe913",
+          "planner",
+          "returned"
+        ],
+        [
+          "e901d5ad-d5d0-4b88-b66d-113a421068bc",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "0d46bb4a-976b-426a-b806-74cec00291af",
+          "planner",
+          "returned"
+        ]
+      ],
+      "case": "test_second_dimension_boundary[1001]",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "64eeea36028aa220cd739e4e34961415ea561b8dd6dfa17036f80470caa340bf",
+      "dimensions": [
+        "category",
+        "channel",
+        "region"
+      ],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "eef94ff79d0d681a6a2736d1fbb11fd3d8890ecb9e9f25ffe3a5c389c170ae83",
+      "knowledge_snapshot_id": "it_cd125a313681430d8901c932bbabce15",
+      "reason": "DATA_NOT_COMPARABLE",
+      "refs": [
+        "34dbbda5-127b-47ce-98f8-fa7d40ad4a03",
+        "74803334-b46d-4a91-89ad-70b91f524fe7"
+      ],
+      "scope_hash": "abe790f6f577f95d21d1334e66c21b396b2359ee4f61e2b09d5ce94fe66e52bf",
+      "status": "insufficient_evidence",
+      "task_id": "22150576-9020-4855-ac49-8fdb890861b9"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 0,
+        "input_tokens_known": 0,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 0,
+        "output_tokens_known": 0,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 0,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 1,
+        "usage_reconciliation_status": "not_applicable"
+      },
+      "calls": [
+        [
+          "512c4bf2-98f9-4fe3-b59b-77d8e465e185",
+          "quality.check",
+          "returned"
+        ]
+      ],
+      "case": "test_quality_precedes_planning_and_search",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "5ce09d1925c9e88296fe3d514475ef9d1f4adc8cc7870acd5cd9b799d6d10269",
+      "dimensions": [],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "c8bade0535261be5eb411d1c8ce629ea4715ea7cdea11b475ca2f6dd1a4ba932",
+      "knowledge_snapshot_id": "it_6677158582724f9aa7881534ff457520",
+      "reason": "DATA_NOT_COMPARABLE",
+      "refs": [
+        "0e817aaa-3551-4ac6-bcd0-74f0d351b625"
+      ],
+      "scope_hash": "3c661f0100814de0940fa2f7e0f6d5c74bac96c4ecf2e0af878682e927333d12",
+      "status": "insufficient_evidence",
+      "task_id": "4e62c302-06d0-4375-9eac-1fb64199bcee"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 2692,
+        "input_tokens_known": 2692,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 3,
+        "output_tokens_known": 370,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1500,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 4,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "7d95712a-b8c2-4911-8158-762d30ebec90",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "83be8a62-84ec-4bef-9c9a-66f8fb1fd201",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "ecedd3ac-41cd-4e44-97c9-f164a76a8a14",
+          "planner",
+          "returned"
+        ],
+        [
+          "32e8f02f-3dfd-43d9-82c6-3610a3ee7873",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "cdcf6f8a-601e-49be-af3c-066fa4b4b28a",
+          "planner",
+          "returned"
+        ],
+        [
+          "842b13dc-7f4c-4b79-9e1e-1117652b20d2",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "7bf37394-5f69-4367-bfd1-9e528bdfe73f",
+          "planner",
+          "returned"
+        ]
+      ],
+      "case": "test_no_unmetered_search_or_finish[False]",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "65e6b7eda1eb3a3e58516450b6379f3be912885c127ba95687c275519a58fd33",
+      "dimensions": [
+        "channel"
+      ],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "b32f63204f01ca5d447d38c467d530874f61e9e8be42b4de829122289c4a8a9d",
+      "knowledge_snapshot_id": "it_74a64511bcc64fbb8778e5d01570d385",
+      "reason": "CALL_BUDGET_EXCEEDED",
+      "refs": [],
+      "scope_hash": "c17a68f7d1eaf77f379f0e7f7f7296a3366f6db5e1687555b0b79279afc3ac8c",
+      "status": "budget_exceeded",
+      "task_id": "ee76b7fd-7356-4496-b708-dbbcd556008f"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 7339,
+        "input_tokens_known": 6598,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 741,
+        "model_calls_sent": 8,
+        "output_tokens_known": 914,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 4000,
+        "output_tokens_unknown_reserved": 500,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 9,
+        "usage_reconciliation_status": "unknown"
+      },
+      "calls": [
+        [
+          "6819e17d-1baa-4f0c-97a8-70040a8bb895",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "66b2de9f-f72d-4d3f-b512-bf9fde0f040a",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "840151ef-8a3d-4a69-92c4-e90212982a16",
+          "planner",
+          "error"
+        ],
+        [
+          "4736ea7f-c5ed-40c2-8317-aaf65fcaa81b",
+          "planner",
+          "returned"
+        ],
+        [
+          "4fded58e-e8e8-467e-b78d-79936037e1cd",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "6f937ce6-4a47-4233-b5be-abf98ef65966",
+          "planner",
+          "returned"
+        ],
+        [
+          "70f9ac50-23cf-46f8-bcb8-1779378e5423",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "a088b3ed-615b-4740-8cad-526bcf4883d6",
+          "planner",
+          "returned"
+        ],
+        [
+          "3e792d97-64aa-492f-ace9-949d9b311331",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "4882e230-aa53-4394-bac5-671c1c6bc02c",
+          "planner",
+          "returned"
+        ],
+        [
+          "edf57462-81ae-41cf-9e32-d29e001a5b3b",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "6a0fb527-e720-4eba-8830-da56145d6a9b",
+          "planner",
+          "returned"
+        ],
+        [
+          "a15d782f-5e94-4579-a2cf-fc939adc3086",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "8935d7bb-2355-4ce7-8306-b6b44024580d",
+          "planner",
+          "returned"
+        ],
+        [
+          "1108fe66-b69a-4357-82a1-a4f43cf2fa4c",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "566b7b2d-4a05-49ca-87e6-401c767e8e0c",
+          "planner",
+          "returned"
+        ],
+        [
+          "ed5e6344-9fd4-4411-9894-9ebe8026fcb4",
+          "knowledge.search",
+          "returned"
+        ]
+      ],
+      "case": "test_no_unmetered_search_or_finish[True]",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "104a70f12f935a4029103eae327a06edb5eb9b36abf7fd4324f6742e11ac3c73",
+      "dimensions": [
+        "category",
+        "channel",
+        "region"
+      ],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "6aec854f72085835f49b253b46d4460da4f217da3c2f766abbd34451de6243a5",
+      "knowledge_snapshot_id": "it_f0aa7e17f81b447e8acb4258b3fcd82a",
+      "reason": "CALL_BUDGET_EXCEEDED",
+      "refs": [],
+      "scope_hash": "b96b9e320794a1cd2fdc9d0b698c761d29d166f66276be17fa8742090afd9afb",
+      "status": "budget_exceeded",
+      "task_id": "e2720cf1-1505-400c-8b3c-0efc3ce4ea3d"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 805,
+        "input_tokens_known": 805,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 1,
+        "output_tokens_known": 92,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 500,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 2,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "6d2ec667-acc6-49a0-9a13-374aaadf1794",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "c3047655-fd82-48f3-8a1e-028cb41100a6",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "08a851f9-a657-4b39-8eea-8ccda113f9bb",
+          "planner",
+          "returned"
+        ]
+      ],
+      "case": "test_cannot_replace_registered_search[query]",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "56a217b79d1780efb0134cc02a901a9ed2345fc29c88497c2b59ca8b709546b0",
+      "dimensions": [],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "8c9edf0f19120e923bfb7a24556445d514a14d154b0fdbf58675bcf20865a909",
+      "knowledge_snapshot_id": "it_1d51e8a66d2f45fd8249499d82f0ba38",
+      "reason": "ACTION_DENIED",
+      "refs": [],
+      "scope_hash": "572170ad14a5a3406d9ba46077d3979a45478a6f8595a0313b5f607500bf02cd",
+      "status": "failed",
+      "task_id": "b76b346e-efb4-46ae-ab74-bf3da3f9f4e2"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 805,
+        "input_tokens_known": 805,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 1,
+        "output_tokens_known": 98,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 500,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 2,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "8d0493d9-8460-47a2-8d24-4f7119015214",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "154678ea-6749-40c1-9042-14f2c2bd7f55",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "9a239f76-7a7f-4b2c-935f-36897c17e120",
+          "planner",
+          "returned"
+        ]
+      ],
+      "case": "test_cannot_replace_registered_search[top_k]",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "b88f020a005f3bb5eafa6cdae05dba669bed43b0c5668c242c776aab1c69faf8",
+      "dimensions": [],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "c6b21d1abbc1c4bb619eebb63d005632d18a0f5690ca23476007b0b6f5fb6593",
+      "knowledge_snapshot_id": "it_0c7eb0f849864d52ada767a155107ca4",
+      "reason": "ACTION_DENIED",
+      "refs": [],
+      "scope_hash": "6eba767c62ef4dde6bb635bce43a5c342021aa4d64cd3204a92bc23636e6f66f",
+      "status": "failed",
+      "task_id": "46fcca41-2bee-40a2-8ccb-98374688dd8c"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 805,
+        "input_tokens_known": 805,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 1,
+        "output_tokens_known": 98,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 500,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 2,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "76edf86e-70fe-4c78-84dd-1a14ab890e98",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "11c4bc32-f8ff-486a-84a6-ced1984607c2",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "8051ee09-71e8-4eee-9665-e78af5c2f03f",
+          "planner",
+          "returned"
+        ]
+      ],
+      "case": "test_cannot_replace_registered_search[scope_hash]",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "d7374dd8d251de3930b3a20ee97940d19f0dbb210347db3f6502fb360a94d7bd",
+      "dimensions": [],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "e4b71b50cbdf40d072812f12bea6367f75dd1fa210bfe2dc25d481a7e7e1dff5",
+      "knowledge_snapshot_id": "it_13ffdbfa2d77410bbe455c191f86f25d",
+      "reason": "ACTION_DENIED",
+      "refs": [],
+      "scope_hash": "2a9b43506b035628982bb3fb4cb5ba0263c079d2453bae0cf00a0d1b7c1dbe4d",
+      "status": "failed",
+      "task_id": "0048e290-667e-4e85-b04f-21364d222dfa"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 805,
+        "input_tokens_known": 805,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 1,
+        "output_tokens_known": 111,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 500,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 2,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "86a2310a-8262-4afa-afff-031cb2a90644",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "d7c489b0-afaa-4ac9-980d-ca813ea9cb77",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "6dcbe757-cda2-4574-8f00-36a7cd6e2c16",
+          "planner",
+          "returned"
+        ]
+      ],
+      "case": "test_cannot_replace_registered_search[input_evidence_ids]",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "60e8d9e0bb60caa1ab4af0cffe25d48a7f5ed945ca76870a03d5e15f29034e79",
+      "dimensions": [],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "6e41bd6ed175ff7146fda20175234507e6e87e1689c2169fa129da8021dc90c3",
+      "knowledge_snapshot_id": "it_a902d478c2604b3a81a29bd67c407e8d",
+      "reason": "ACTION_DENIED",
+      "refs": [],
+      "scope_hash": "e1f4c8a00f33cd6f67907383befd76cb002bb743ae5c3a99deae46d20da0801d",
+      "status": "failed",
+      "task_id": "7e28b5d2-f526-49bb-a634-87900b68a42d"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 1704,
+        "input_tokens_known": 1704,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 2,
+        "output_tokens_known": 119,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1000,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 3,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "3b408aeb-90c8-41cf-bdc5-021c255988e4",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "c9ff8881-3e22-478b-92dd-cfcca3fd288d",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "51348e33-72ba-40ce-910d-39c07c8bede7",
+          "planner",
+          "returned"
+        ],
+        [
+          "8f8a9939-6a2e-47a9-88f8-c274c08ea2e8",
+          "knowledge.search",
+          "returned"
+        ],
+        [
+          "3704fe6c-8ed3-4554-b080-770b9de4d90c",
+          "planner",
+          "returned"
+        ]
+      ],
+      "case": "test_only_required_quotes_are_public_and_revocation_is_effective",
+      "claims": 9,
+      "clock": "controlled",
+      "config_hash": "ea54720bafbaa6574c03475a1225b03ffd47250810f0d5b1976f2a5d25af94c7",
+      "dimensions": [],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "768bd15e279f8b764f35076b9ab25b74dd1043e8e33d3646c3f15f46a9c1cb32",
+      "knowledge_snapshot_id": "it_37d0c3621bfa4e70a21e0e0bd490502b",
+      "reason": null,
+      "refs": [
+        "54127870-fb19-45ba-944f-875e1cb67583",
+        "52b910b5-6128-4039-b419-7d18499cf901",
+        "9500a979-6944-4510-a919-ec4aa8f03bb0"
+      ],
+      "scope_hash": "fd150d52aef0bf3492c3d2404e29cb19fcd08301075bbeb2b7b010408a4471ce",
+      "status": "completed",
+      "task_id": "8849ca07-0484-4aaa-ad6f-7b4871b98021"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 3837,
+        "input_tokens_known": 3837,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 4,
+        "output_tokens_known": 391,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 2000,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 5,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "2d6a5696-defa-4408-813a-841494c60f44",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "06589681-d022-43b2-9bd2-3620bef1ae09",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "279c03ee-bf62-4afc-b9c5-751008cb78a6",
+          "planner",
+          "returned"
+        ],
+        [
+          "255655c4-2d04-4835-87c9-78383c96a2cc",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "f0a612c8-3de4-4b9c-9a64-3c8523d3eb44",
+          "planner",
+          "returned"
+        ],
+        [
+          "82835e67-1778-465e-88d1-ba2c309e25e4",
+          "analysis.run",
+          "returned"
+        ],
+        [
+          "15e30ca9-8dbb-4ce7-b750-da251c0490e0",
+          "planner",
+          "returned"
+        ],
+        [
+          "63811b7e-d24c-4c9d-acaf-5d66f8131b4c",
+          "knowledge.search",
+          "returned"
+        ],
+        [
+          "9c1d6d39-c7bd-4fab-a281-74401d1ee6af",
+          "planner",
+          "returned"
+        ]
+      ],
+      "case": "test_same_local_id_in_another_domain",
+      "claims": 14,
+      "clock": "controlled",
+      "config_hash": "94f2795c626f54c1c48550c169b382b70db57f34d56d8df1b42a5dbddff2bba0",
+      "dimensions": [
+        "channel"
+      ],
+      "domain_id": "domain_m02_b",
+      "knowledge_snapshot_hash": "fd138180c18f75843358e33def4956f5dd08389606b9709b3ca829f619264ccb",
+      "knowledge_snapshot_id": "it_410d3dcf5ad14a4dacc030b2b4c9a61c",
+      "reason": null,
+      "refs": [
+        "700a2ed3-9a6d-482d-9e15-44fcf87f3a1b",
+        "1f683383-d597-402f-996d-fa9501fcd9cb",
+        "76e97bb9-7ebc-443e-89f2-40a563a0d2e0",
+        "77c03337-ae21-4ebc-9731-e0dd1588d59e",
+        "fd1c398e-d344-425a-8dfa-abe788b4f10c"
+      ],
+      "scope_hash": "6f16b2229ab42bc7979095fbb6508d3ce1dafb2fba2a88d65e7f52caf76ab96a",
+      "status": "completed",
+      "task_id": "e51e3412-9a47-493c-bba4-f615accf7876"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 1691,
+        "input_tokens_known": 1691,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 2,
+        "output_tokens_known": 119,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1000,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 3,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "f88e00c0-89a3-4f1c-960c-7be428f69dbb",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "8a4d772a-21c9-4219-883b-c4c37455b170",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "6501e345-01d9-4bfd-8321-0843426154dc",
+          "planner",
+          "returned"
+        ],
+        [
+          "a0b78ce1-04fc-4652-8ec8-015a136c1b85",
+          "knowledge.search",
+          "returned"
+        ],
+        [
+          "163b96ab-66e3-4ff1-a377-f52be3dedd46",
+          "planner",
+          "returned"
+        ]
+      ],
+      "case": "test_rehashed_document_must_match_original_and_receipt[quote]",
+      "claims": 9,
+      "clock": "controlled",
+      "config_hash": "594131b815186dbd5cf80cec891fdd2d6b75870d3a0ffee9941ebd5afe3a7b80",
+      "dimensions": [],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "c1418ef4d38444c556142d93dd92673d1fd832ca515127744e6045f7aa4cc266",
+      "knowledge_snapshot_id": "it_1b504a6fbbcd402990bdceb30ae6ff7b",
+      "reason": null,
+      "refs": [
+        "e292140c-7b15-4e56-ad70-4bfab02a60b7",
+        "c04c0fe7-0c7e-4ab0-87cb-8f2b4723f5b3",
+        "bf6011e6-776f-449a-b2bb-93205c6c3e8c"
+      ],
+      "scope_hash": "b0b96a4d83d0e1f0a6d0562a1f035e92e0f2c3e916efef5caa7e50d9a418b036",
+      "status": "completed",
+      "task_id": "ec90c2a0-514d-4922-b865-21b9d3d8b0ba"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 1691,
+        "input_tokens_known": 1691,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 2,
+        "output_tokens_known": 119,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1000,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 3,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "d124881a-e3e7-4a76-9e1f-80c494fff7c9",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "7d17cf87-5d9c-4f5c-b941-7f754fc1841a",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "f869e72d-2fc3-4f71-a5ae-297d1f2bec16",
+          "planner",
+          "returned"
+        ],
+        [
+          "aac25f27-6377-414a-88d1-180770323471",
+          "knowledge.search",
+          "returned"
+        ],
+        [
+          "1d133a13-04ad-44bc-b2df-51abc8a2caeb",
+          "planner",
+          "returned"
+        ]
+      ],
+      "case": "test_rehashed_document_must_match_original_and_receipt[call_id]",
+      "claims": 9,
+      "clock": "controlled",
+      "config_hash": "59cb933831a1c4eb136b97a6bcbeddbd71cb5c266619232b60e2cae703184f5d",
+      "dimensions": [],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "3fe0f8b9e6257c2d8e12cf39047f5c61913bb060798f270b68ce5d6999d2bfab",
+      "knowledge_snapshot_id": "it_a446f39ad4074deba63706dfc41db072",
+      "reason": null,
+      "refs": [
+        "d5686ac2-0d73-4eff-9144-319ac843cac5",
+        "11f4de5f-51d1-47c6-a042-3f0c4caf7786",
+        "5911cd9c-8cb5-4e48-9f8e-6da678652578"
+      ],
+      "scope_hash": "a1f6bb96ab35c9a64433f2812028e9200c07c0bce010d314902a378a5adf54e8",
+      "status": "completed",
+      "task_id": "93a0c0c4-5750-4111-adc4-f9f8ec9f113f"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 1691,
+        "input_tokens_known": 1691,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 2,
+        "output_tokens_known": 119,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1000,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 3,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "660f873d-e6f7-433c-a6a6-d9db1e20faa7",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "9edffd7a-8314-4f36-9072-cd7fe9038606",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "a8726d0c-186e-4375-85e5-b2fdcbe12c53",
+          "planner",
+          "returned"
+        ],
+        [
+          "760f0635-6f76-45a8-9b5c-3bcd94932eed",
+          "knowledge.search",
+          "returned"
+        ],
+        [
+          "11a8ef33-9124-49d5-9813-bc6a548a5447",
+          "planner",
+          "returned"
+        ]
+      ],
+      "case": "test_rehashed_document_must_match_original_and_receipt[rank]",
+      "claims": 9,
+      "clock": "controlled",
+      "config_hash": "e435ef0845055b30020612ba81e1d6eea3bd929962cd6fdb56c064d3953ee9ee",
+      "dimensions": [],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "316ed9a807145621a86c470572a9facc7ee5ec88524538f1cc9db5acfb4bc820",
+      "knowledge_snapshot_id": "it_c913e60907474b1883dd15c1f6935d22",
+      "reason": null,
+      "refs": [
+        "785c8670-6a00-46ca-b92f-342b495dc0f6",
+        "2848b5cf-5c70-4ef3-b8d3-3aedff9cd3d4",
+        "1d5dc47c-3ad0-4026-b317-a4369c37a081"
+      ],
+      "scope_hash": "cff24dffb3109af9a5a9a7710cafdd99b9406faa558eb93b27f50fac2ae57ea8",
+      "status": "completed",
+      "task_id": "62ebb5ed-f2a1-4b7f-a82c-033aea53ce55"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 805,
+        "input_tokens_known": 805,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 1,
+        "output_tokens_known": 98,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 500,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 3,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "9fd58536-b451-41e7-a286-3b934e88421b",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "51822e81-5877-4327-949d-920c68fc9604",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "52a39e69-e492-4b42-80d3-da6fcb3a560c",
+          "planner",
+          "returned"
+        ],
+        [
+          "66fa50d8-ea6e-4acd-bed7-3ba1c123d684",
+          "knowledge.search",
+          "abandoned"
+        ]
+      ],
+      "case": "test_interruption_during_search_cannot_publish[cancel]",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "401a234d1f88280c816c28dc58c4e5bf4e38218390c09a781de0af9ea34c2aae",
+      "dimensions": [],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "4e9462160115f60ae94444a101461b65a039979f1d24edb5da446a26a278c197",
+      "knowledge_snapshot_id": "it_605d61e79bd946598cc102cc7b590f55",
+      "reason": "USER_CANCELLED",
+      "refs": [],
+      "scope_hash": "47d0996cb82755cdb5847de61f54c956a6120b12a2b30619a57af5afe99f3051",
+      "status": "cancelled",
+      "task_id": "ff91bee9-36c4-4f2f-9e48-cc17c54cf1c2"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 120000,
+        "input_tokens_estimated": 805,
+        "input_tokens_known": 805,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 1,
+        "output_tokens_known": 98,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 500,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 3,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "fbfd71f7-0421-4a56-97b0-cb32592be2e7",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "94e0a29e-8e6a-483a-9664-662a298f6895",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "15aa53f3-6fc5-44d4-ac15-67011152c1b7",
+          "planner",
+          "returned"
+        ],
+        [
+          "0dbe2cf2-d4e9-4658-9770-80617d3ef32f",
+          "knowledge.search",
+          "abandoned"
+        ]
+      ],
+      "case": "test_interruption_during_search_cannot_publish[expire]",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "4c1dbee0a2193c4d63c9234a08ae47cf73aea3a598b5fe1abe53a141d2e60e4b",
+      "dimensions": [],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "d261adfcc158930738784f04a676db847d17d974d382fece9bf8c5c97b2385da",
+      "knowledge_snapshot_id": "it_9dafcd54b92a4ed7b8df1e4e0c0bd29b",
+      "reason": "ACTIVE_DEADLINE_EXCEEDED",
+      "refs": [],
+      "scope_hash": "25d0cd6ccd19b36dcc576bf7e5a3061a10eba1ea4dd9389f77ca1fae3f3a3d73",
+      "status": "budget_exceeded",
+      "task_id": "77116460-7bd2-4a63-bea9-7ce4ba5de314"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 805,
+        "input_tokens_known": 805,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 1,
+        "output_tokens_known": 98,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 500,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 3,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "0a38137c-4677-4062-b50a-695653121783",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "98a16ca3-b0ee-459f-adef-8d552cf83b1b",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "562a715b-9a27-4bbd-a0d2-79a15af35eef",
+          "planner",
+          "returned"
+        ],
+        [
+          "99ea42bc-d975-4a33-8bb4-3b0758486791",
+          "knowledge.search",
+          "abandoned"
+        ]
+      ],
+      "case": "test_interruption_during_search_cannot_publish[revoke]",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "be61c2b9e55f0819061f1d601b2f05b688e4205bbffbda638e327aa376747c3a",
+      "dimensions": [],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "5fba0f1abe3aa491402192fd875d9c65e4a5ffa6a48a0bb72163ba9a3e45134c",
+      "knowledge_snapshot_id": "it_30a8e41d635e4cfdaec44e70f56b8954",
+      "reason": "AUTH_REVOKED",
+      "refs": [],
+      "scope_hash": "a6686f4709e9c24d9392b80ee67918787c9b210d085ffd75164170b696159057",
+      "status": "failed",
+      "task_id": "3653d4de-69c9-473e-b1ae-0e0bae664d2f"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 805,
+        "input_tokens_known": 805,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 1,
+        "output_tokens_known": 98,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 500,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 3,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "aaa0c327-db44-4cd5-ad83-2ac331ee2ae1",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "043e5910-efcd-4dbb-b1db-6be28ed0a60e",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "c3d141af-86b5-4b07-a4ab-b17009984cc8",
+          "planner",
+          "returned"
+        ],
+        [
+          "be45f840-ce14-44a5-8104-485034ce6aca",
+          "knowledge.search",
+          "abandoned"
+        ]
+      ],
+      "case": "test_cancel_waiting_catalog_read_without_releasing_table_lock[search]",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "255236f010a20d382b42e7fab0b7ea6ff4772b8ab4df5e000a844ff4a5431ce0",
+      "dimensions": [],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "3c27ec29242c14ed48b9247ea8a9d3713eb425979abf7c3eab44506bd2221b1c",
+      "knowledge_snapshot_id": "it_315e7d2e62814eb59a8abf0050647bdb",
+      "reason": "USER_CANCELLED",
+      "refs": [],
+      "scope_hash": "13566600344d04da1b280a167f3b430232645b2aa9ea4708dbb71479277a2efe",
+      "status": "cancelled",
+      "task_id": "6f5d80f1-c17d-4a5c-9091-5dc6b1954975"
+    },
+    {
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 1691,
+        "input_tokens_known": 1691,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 0,
+        "model_calls_sent": 2,
+        "output_tokens_known": 119,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1000,
+        "output_tokens_unknown_reserved": 0,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 3,
+        "usage_reconciliation_status": "known"
+      },
+      "calls": [
+        [
+          "2ab7b1bc-cabb-4601-8987-1925a35a557b",
+          "quality.check",
+          "returned"
+        ],
+        [
+          "f683daef-2f83-42fb-8cb9-73dfe39b8ca2",
+          "sql.query",
+          "returned"
+        ],
+        [
+          "2e034dea-7971-4379-9979-ec7387104b82",
+          "planner",
+          "returned"
+        ],
+        [
+          "21bbba8d-a6e1-4632-9b7d-a2b0a99330ca",
+          "knowledge.search",
+          "returned"
+        ],
+        [
+          "e0909d86-bed6-422d-9e1c-5ad65c2ebded",
+          "planner",
+          "returned"
+        ]
+      ],
+      "case": "test_cancel_waiting_catalog_read_without_releasing_table_lock[verify]",
+      "claims": 0,
+      "clock": "controlled",
+      "config_hash": "880b46a57d3d39301aedb2f812c5e478946c10b76bf2a6502b8d77c9fe2aa556",
+      "dimensions": [],
+      "domain_id": "domain_m02_a",
+      "knowledge_snapshot_hash": "e378d8fbdee6e4b5a7f32105609614136d0ed39d2dcab7aae1efe6e338f20db6",
+      "knowledge_snapshot_id": "it_8354efba11354978a29a655eea87b93e",
+      "reason": "USER_CANCELLED",
+      "refs": [],
+      "scope_hash": "d1912f0cf801e66afbd94ae2af2ee9311945fcc4f41649f01282b6f51cb96c0b",
+      "status": "cancelled",
+      "task_id": "f6de978e-80dd-4c7d-b874-6691313e6d10"
+    }
+  ],
+  "FLOW": [
+    {
+      "call_id": "b86690a9-2749-458f-a5ba-47e47138569e",
+      "claims": 9,
+      "content_hash": "cb2f5eadf661a1c4cee4d6bf91595f1ea1379160cb00c33edc1cc79d72ff572f",
+      "counts": [
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "dimensions": [],
+      "document_id": "northwest_channel_refund",
+      "evidence_id": "b364161b-6d8c-4b13-a57f-ebaf9dbb1b40",
+      "models": 2,
+      "oracle": {
+        "counts": [
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "delta": "5/12",
+        "dimensions": {},
+        "sha256": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+        "source": "11_single_region_channel_grouping.json"
+      },
+      "planner": true,
+      "position": "0:214",
+      "quote_hash": "eea0c85383d75b61ba8a959aa5386243c64e3b3a21429d974d81e4ac4788a28f",
+      "refs": 3,
+      "request_hash": "5034b0fd0bab9e8083c4e82669aac70e0a1f011841700409848bd2a85eaf53ec",
+      "source": {
+        "content_hash": "037366df3716056d387d182259455ef42ef8b701216359ebde8671504b705a34",
+        "source_id": "合成规则手册",
+        "version": "v1"
+      },
+      "status": "completed",
+      "task_id": "aa1fe3a5-fc8d-458f-8a10-5548774db12d",
+      "tools": 3
+    },
+    {
+      "call_id": "930b4dcf-5804-43d3-b3a2-a0559c856098",
+      "claims": 14,
+      "content_hash": "4c842c1d8de223e4cb80dba4212cdf40215a46e8912542531091ad49bc542b5d",
+      "counts": [
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "dimensions": [
+        "channel"
+      ],
+      "document_id": "northwest_channel_refund",
+      "evidence_id": "54430fc0-a843-4c39-bc56-8e30e75190c3",
+      "models": 4,
+      "oracle": {
+        "counts": [
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "delta": "5/12",
+        "dimensions": {
+          "channel": {
+            "contributions": [
+              [
+                "channel_app",
+                "within",
+                "-13/72"
+              ],
+              [
+                "channel_app",
+                "structure",
+                "25/72"
+              ],
+              [
+                "channel_web",
+                "within",
+                "11/24"
+              ],
+              [
+                "channel_web",
+                "structure",
+                "-5/24"
+              ]
+            ],
+            "residual": "0",
+            "rows": [
+              [
+                0,
+                "channel_app",
+                1,
+                1
+              ],
+              [
+                0,
+                "channel_web",
+                2,
+                0
+              ],
+              [
+                1,
+                "channel_app",
+                3,
+                2
+              ],
+              [
+                1,
+                "channel_web",
+                1,
+                1
+              ]
+            ]
+          }
+        },
+        "sha256": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+        "source": "11_single_region_channel_grouping.json"
+      },
+      "planner": true,
+      "position": "0:214",
+      "quote_hash": "eea0c85383d75b61ba8a959aa5386243c64e3b3a21429d974d81e4ac4788a28f",
+      "refs": 5,
+      "request_hash": "768194e47447d95f0be39be31b9dde7d3a6392d7652aff8cc7b8d650a1f738ef",
+      "source": {
+        "content_hash": "715e480f929e817165ca265c57918bb65c1ce13c8189dbd513e85f83a58cb20d",
+        "source_id": "合成规则手册",
+        "version": "v1"
+      },
+      "status": "completed",
+      "task_id": "7c529f3f-ee85-4ded-acfc-a01592e213fc",
+      "tools": 5
+    },
+    {
+      "call_id": "f43d1ea6-cf2a-40f7-8d41-cf597f3ed6f7",
+      "claims": 36,
+      "content_hash": "27e582418a4f01a10e4af557b3d059549d2d0f31ccaf6ccb299ca897f1ed9d3a",
+      "counts": [
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "dimensions": [
+        "channel",
+        "category",
+        "region"
+      ],
+      "document_id": "northwest_channel_refund",
+      "evidence_id": "46969f48-c674-488d-8b69-af0b37a9f170",
+      "models": 8,
+      "oracle": {
+        "counts": [
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "delta": "5/12",
+        "dimensions": {
+          "category": {
+            "contributions": [
+              [
+                "category_books",
+                "within",
+                "5/12"
+              ],
+              [
+                "category_books",
+                "structure",
+                "0"
+              ]
+            ],
+            "residual": "0",
+            "rows": [
+              [
+                0,
+                "category_books",
+                3,
+                1
+              ],
+              [
+                1,
+                "category_books",
+                4,
+                3
+              ]
+            ]
+          },
+          "channel": {
+            "contributions": [
+              [
+                "channel_app",
+                "within",
+                "-13/72"
+              ],
+              [
+                "channel_app",
+                "structure",
+                "25/72"
+              ],
+              [
+                "channel_web",
+                "within",
+                "11/24"
+              ],
+              [
+                "channel_web",
+                "structure",
+                "-5/24"
+              ]
+            ],
+            "residual": "0",
+            "rows": [
+              [
+                0,
+                "channel_app",
+                1,
+                1
+              ],
+              [
+                0,
+                "channel_web",
+                2,
+                0
+              ],
+              [
+                1,
+                "channel_app",
+                3,
+                2
+              ],
+              [
+                1,
+                "channel_web",
+                1,
+                1
+              ]
+            ]
+          },
+          "region": {
+            "contributions": [
+              [
+                "region_northwest",
+                "within",
+                "5/12"
+              ],
+              [
+                "region_northwest",
+                "structure",
+                "0"
+              ]
+            ],
+            "residual": "0",
+            "rows": [
+              [
+                0,
+                "region_northwest",
+                3,
+                1
+              ],
+              [
+                1,
+                "region_northwest",
+                4,
+                3
+              ]
+            ]
+          }
+        },
+        "sha256": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+        "source": "11_single_region_channel_grouping.json"
+      },
+      "planner": true,
+      "position": "0:214",
+      "quote_hash": "eea0c85383d75b61ba8a959aa5386243c64e3b3a21429d974d81e4ac4788a28f",
+      "refs": 9,
+      "request_hash": "cd2391459c2dd126aa6907233044386258df2fc13f8664f4f94cda9ed0a9a578",
+      "source": {
+        "content_hash": "a22c28771b174b453bfa9c64ee60cb4e3df9645cdb5576fa8e24a1f6fc4a77f7",
+        "source_id": "合成规则手册",
+        "version": "v1"
+      },
+      "status": "completed",
+      "task_id": "ba857396-5a04-430d-87db-75bcadca4502",
+      "tools": 9
+    },
+    {
+      "call_id": "adce7850-6f53-4ed1-a922-359f8eeae5a0",
+      "claims": 9,
+      "content_hash": "ae6f2a5be761ea6c9fa725eec9e060fe0400d1ea7fb9ac03d21141cd9e701e77",
+      "counts": [
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "dimensions": [],
+      "document_id": "northwest_channel_refund",
+      "evidence_id": "1befa023-5a7c-498b-9e71-adf8052dc2ac",
+      "models": 0,
+      "oracle": {
+        "counts": [
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "delta": "5/12",
+        "dimensions": {},
+        "sha256": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+        "source": "11_single_region_channel_grouping.json"
+      },
+      "planner": false,
+      "position": "0:214",
+      "quote_hash": "eea0c85383d75b61ba8a959aa5386243c64e3b3a21429d974d81e4ac4788a28f",
+      "refs": 3,
+      "request_hash": "457a29d9ed69b0bed3adf024508250d186edcb86ab094cacb7c61cd72879579c",
+      "source": {
+        "content_hash": "cdd18f27d0c4923fe5655d072ddc81c928cddee5dd690541d7ac3d128c68306e",
+        "source_id": "合成规则手册",
+        "version": "v1"
+      },
+      "status": "completed",
+      "task_id": "a7d1416b-b4d5-45ad-bb52-aee71deb80f7",
+      "tools": 3
+    },
+    {
+      "call_id": "13200610-8894-4fb0-aa6f-07aeef82bd9e",
+      "claims": 14,
+      "content_hash": "9c3ac620b96809db889960e034b2899f3c565b58616b9883dcb010893411f850",
+      "counts": [
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "dimensions": [
+        "channel"
+      ],
+      "document_id": "northwest_channel_refund",
+      "evidence_id": "9fa0c110-328e-42c4-a118-8cd96df90038",
+      "models": 0,
+      "oracle": {
+        "counts": [
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "delta": "5/12",
+        "dimensions": {
+          "channel": {
+            "contributions": [
+              [
+                "channel_app",
+                "within",
+                "-13/72"
+              ],
+              [
+                "channel_app",
+                "structure",
+                "25/72"
+              ],
+              [
+                "channel_web",
+                "within",
+                "11/24"
+              ],
+              [
+                "channel_web",
+                "structure",
+                "-5/24"
+              ]
+            ],
+            "residual": "0",
+            "rows": [
+              [
+                0,
+                "channel_app",
+                1,
+                1
+              ],
+              [
+                0,
+                "channel_web",
+                2,
+                0
+              ],
+              [
+                1,
+                "channel_app",
+                3,
+                2
+              ],
+              [
+                1,
+                "channel_web",
+                1,
+                1
+              ]
+            ]
+          }
+        },
+        "sha256": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+        "source": "11_single_region_channel_grouping.json"
+      },
+      "planner": false,
+      "position": "0:214",
+      "quote_hash": "eea0c85383d75b61ba8a959aa5386243c64e3b3a21429d974d81e4ac4788a28f",
+      "refs": 5,
+      "request_hash": "0e2a24dd50bc66ee8d16298718ab3069bd365610cac7bc3a6cfecdbd053420e6",
+      "source": {
+        "content_hash": "617029dccf1b46779e57d959f15a20801e82455d752b7a7a1ffbf25816e32c81",
+        "source_id": "合成规则手册",
+        "version": "v1"
+      },
+      "status": "completed",
+      "task_id": "1cca84e5-3aee-4eed-801e-6e91e6e37f6e",
+      "tools": 5
+    },
+    {
+      "call_id": "f0397ef7-069d-429b-b253-204a9a0fda1c",
+      "claims": 36,
+      "content_hash": "743eac5db3b999ab4d1331b12a65ea8487d498c7246ba6612127c1095b348e33",
+      "counts": [
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "dimensions": [
+        "channel",
+        "category",
+        "region"
+      ],
+      "document_id": "northwest_channel_refund",
+      "evidence_id": "3af47f5f-4ffc-4b26-b058-c5f9bc5d0d65",
+      "models": 0,
+      "oracle": {
+        "counts": [
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "delta": "5/12",
+        "dimensions": {
+          "category": {
+            "contributions": [
+              [
+                "category_books",
+                "within",
+                "5/12"
+              ],
+              [
+                "category_books",
+                "structure",
+                "0"
+              ]
+            ],
+            "residual": "0",
+            "rows": [
+              [
+                0,
+                "category_books",
+                3,
+                1
+              ],
+              [
+                1,
+                "category_books",
+                4,
+                3
+              ]
+            ]
+          },
+          "channel": {
+            "contributions": [
+              [
+                "channel_app",
+                "within",
+                "-13/72"
+              ],
+              [
+                "channel_app",
+                "structure",
+                "25/72"
+              ],
+              [
+                "channel_web",
+                "within",
+                "11/24"
+              ],
+              [
+                "channel_web",
+                "structure",
+                "-5/24"
+              ]
+            ],
+            "residual": "0",
+            "rows": [
+              [
+                0,
+                "channel_app",
+                1,
+                1
+              ],
+              [
+                0,
+                "channel_web",
+                2,
+                0
+              ],
+              [
+                1,
+                "channel_app",
+                3,
+                2
+              ],
+              [
+                1,
+                "channel_web",
+                1,
+                1
+              ]
+            ]
+          },
+          "region": {
+            "contributions": [
+              [
+                "region_northwest",
+                "within",
+                "5/12"
+              ],
+              [
+                "region_northwest",
+                "structure",
+                "0"
+              ]
+            ],
+            "residual": "0",
+            "rows": [
+              [
+                0,
+                "region_northwest",
+                3,
+                1
+              ],
+              [
+                1,
+                "region_northwest",
+                4,
+                3
+              ]
+            ]
+          }
+        },
+        "sha256": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+        "source": "11_single_region_channel_grouping.json"
+      },
+      "planner": false,
+      "position": "0:214",
+      "quote_hash": "eea0c85383d75b61ba8a959aa5386243c64e3b3a21429d974d81e4ac4788a28f",
+      "refs": 9,
+      "request_hash": "c8d335c67da7aaeb306fd256edf0c77877c1398433563fee1fb96a882a991e65",
+      "source": {
+        "content_hash": "c80a8a1c22eba5d49f75cca61e25fa989ab306abb205adcf96ca3d9ec48d3447",
+        "source_id": "合成规则手册",
+        "version": "v1"
+      },
+      "status": "completed",
+      "task_id": "0c7dc6e5-a5aa-45c7-a494-10475e205c0f",
+      "tools": 9
+    }
+  ],
+  "IMPORT": [
+    [
+      {
+        "domain_id": "domain_m02_a",
+        "snapshot_hash": "d952179ce6a81a7c5272468db22007717b5dd26cb129ff19abde131943899105",
+        "snapshot_id": "rules_m02_a_v1",
+        "status": "staged"
+      },
+      {
+        "domain_id": "domain_m02_a",
+        "snapshot_hash": "d53454408df0d36e5cb1afccd0bf7584103aabd4e705c1eaca72651485f1c400",
+        "snapshot_id": "rules_m02_a_v1",
+        "status": "approved"
+      }
+    ]
+  ],
+  "RUN": [
+    {
+      "case": "test_stopped_across_tasks_and_restart[limit0-ok-RUN_CALL_LIMIT]",
+      "limits": {
+        "max_calls": 1,
+        "max_cost": "0.1",
+        "usage_policy": "reported_or_reserved"
+      },
+      "models": [
+        {
+          "call_id": "73d0575f-030a-4bc9-a0c6-6cd71671febb",
+          "cap": 500,
+          "estimate": 734,
+          "outcome": "returned",
+          "usage": {
+            "currency": "USD",
+            "estimated_cost": "0.00194",
+            "input_tokens": 734,
+            "output_tokens": 21,
+            "price_config_id": "synthetic-rates",
+            "status": "known"
+          }
+        }
+      ],
+      "reason": null,
+      "run_id": "51b765e1-ff24-4e9c-b31c-f60f0b1b1134",
+      "status": "completed",
+      "task_id": "955c0180-dc79-4a37-9290-9bc65d12f99d"
+    },
+    {
+      "case": "test_stopped_across_tasks_and_restart[limit0-ok-RUN_CALL_LIMIT]",
+      "limits": {
+        "max_calls": 1,
+        "max_cost": "0.1",
+        "usage_policy": "reported_or_reserved"
+      },
+      "models": [],
+      "reason": "RUN_CALL_LIMIT",
+      "run_id": "51b765e1-ff24-4e9c-b31c-f60f0b1b1134",
+      "status": "budget_exceeded",
+      "task_id": "61118d1d-f94a-4c9b-a1a7-64eecb733f4b"
+    },
+    {
+      "case": "test_stopped_across_tasks_and_restart[limit1-ok-RUN_COST_LIMIT]",
+      "limits": {
+        "max_calls": 10,
+        "max_cost": "0.005",
+        "usage_policy": "reported_or_reserved"
+      },
+      "models": [
+        {
+          "call_id": "901d5e6d-ef8f-4e76-be02-af46c9f7cf2f",
+          "cap": 500,
+          "estimate": 734,
+          "outcome": "returned",
+          "usage": {
+            "currency": "USD",
+            "estimated_cost": "0.00194",
+            "input_tokens": 734,
+            "output_tokens": 21,
+            "price_config_id": "synthetic-rates",
+            "status": "known"
+          }
+        }
+      ],
+      "reason": null,
+      "run_id": "c72eacec-d4dd-4673-9e17-8dbf59895b30",
+      "status": "completed",
+      "task_id": "8048df65-77b1-4da1-a0a8-5d6677323ac5"
+    },
+    {
+      "case": "test_stopped_across_tasks_and_restart[limit1-ok-RUN_COST_LIMIT]",
+      "limits": {
+        "max_calls": 10,
+        "max_cost": "0.005",
+        "usage_policy": "reported_or_reserved"
+      },
+      "models": [],
+      "reason": "RUN_COST_LIMIT",
+      "run_id": "c72eacec-d4dd-4673-9e17-8dbf59895b30",
+      "status": "budget_exceeded",
+      "task_id": "af010f1c-c1a5-449a-9f24-212610815b98"
+    },
+    {
+      "case": "test_stopped_across_tasks_and_restart[limit2-unknown-RUN_COST_LIMIT]",
+      "limits": {
+        "max_calls": 10,
+        "max_cost": "0.005",
+        "usage_policy": "reported_or_reserved"
+      },
+      "models": [
+        {
+          "call_id": "7d44b11a-59b5-4048-bb33-965e1d5bbeb5",
+          "cap": 500,
+          "estimate": 734,
+          "outcome": "returned",
+          "usage": {
+            "currency": "USD",
+            "estimated_cost": "0.004335",
+            "input_tokens": null,
+            "output_tokens": null,
+            "price_config_id": "synthetic-rates",
+            "status": "unknown"
+          }
+        }
+      ],
+      "reason": null,
+      "run_id": "5b878c93-f3b5-456f-bd8f-0df8c621bdb2",
+      "status": "completed",
+      "task_id": "1e28295d-ceb4-4dd5-9faa-558b59dd3107"
+    },
+    {
+      "case": "test_stopped_across_tasks_and_restart[limit2-unknown-RUN_COST_LIMIT]",
+      "limits": {
+        "max_calls": 10,
+        "max_cost": "0.005",
+        "usage_policy": "reported_or_reserved"
+      },
+      "models": [],
+      "reason": "RUN_COST_LIMIT",
+      "run_id": "5b878c93-f3b5-456f-bd8f-0df8c621bdb2",
+      "status": "budget_exceeded",
+      "task_id": "0624f8d0-92f1-45fc-a78c-95581fc2e5f7"
+    },
+    {
+      "case": "test_stopped_across_tasks_and_restart[limit3-ok-RUN_COST_LIMIT]",
+      "limits": {
+        "max_calls": 10,
+        "max_cost": "0.007",
+        "usage_policy": "always_reserved"
+      },
+      "models": [
+        {
+          "call_id": "0dc82e41-fb37-47cd-b281-568ca7807d8b",
+          "cap": 500,
+          "estimate": 734,
+          "outcome": "returned",
+          "usage": {
+            "currency": "USD",
+            "estimated_cost": "0.00194",
+            "input_tokens": 734,
+            "output_tokens": 21,
+            "price_config_id": "synthetic-rates",
+            "status": "known"
+          }
+        }
+      ],
+      "reason": null,
+      "run_id": "c8a7b0ec-a6ee-4707-bce8-1bc0c67dd7cd",
+      "status": "completed",
+      "task_id": "b1abd15d-a108-4047-bf6d-0d6c11d82cd5"
+    },
+    {
+      "case": "test_stopped_across_tasks_and_restart[limit3-ok-RUN_COST_LIMIT]",
+      "limits": {
+        "max_calls": 10,
+        "max_cost": "0.007",
+        "usage_policy": "always_reserved"
+      },
+      "models": [],
+      "reason": "RUN_COST_LIMIT",
+      "run_id": "c8a7b0ec-a6ee-4707-bce8-1bc0c67dd7cd",
+      "status": "budget_exceeded",
+      "task_id": "f398ed1e-fb17-4afd-80f1-70ffced26bff"
+    },
+    {
+      "case": "test_stopped_across_tasks_and_restart[limit4-excess-ESTIMATE_EXCEEDED]",
+      "limits": {
+        "max_calls": 10,
+        "max_cost": "0.1",
+        "usage_policy": "reported_or_reserved"
+      },
+      "models": [
+        {
+          "call_id": "c2b94c06-3e35-47e8-b20d-774edcbbe86a",
+          "cap": 500,
+          "estimate": 734,
+          "outcome": "returned",
+          "usage": {
+            "currency": "USD",
+            "estimated_cost": "0.0019425",
+            "input_tokens": 735,
+            "output_tokens": 21,
+            "price_config_id": "synthetic-rates",
+            "status": "known"
+          }
+        }
+      ],
+      "reason": null,
+      "run_id": "b5fc45ac-8b1c-4677-a9df-d91ace31535e",
+      "status": "completed",
+      "task_id": "91803cad-6cf8-403d-89df-6bf1eb0b0d88"
+    },
+    {
+      "case": "test_stopped_across_tasks_and_restart[limit4-excess-ESTIMATE_EXCEEDED]",
+      "limits": {
+        "max_calls": 10,
+        "max_cost": "0.1",
+        "usage_policy": "reported_or_reserved"
+      },
+      "models": [],
+      "reason": "ESTIMATE_EXCEEDED",
+      "run_id": "b5fc45ac-8b1c-4677-a9df-d91ace31535e",
+      "status": "budget_exceeded",
+      "task_id": "055c1ea0-8e77-41da-bbb8-470b423d62c4"
+    },
+    {
+      "case": "test_timeout_occupies_run_limit_but_proven_unsent_does_not",
+      "limits": {
+        "max_calls": 1,
+        "max_cost": "0.1",
+        "usage_policy": "reported_or_reserved"
+      },
+      "models": [],
+      "reason": "MODEL_NOT_SENT",
+      "run_id": "98ba0688-2083-4bc6-8dd7-ad5da5b36713",
+      "status": "failed",
+      "task_id": "9b1b92b2-28d6-4af4-adbc-b86af3e0af89"
+    },
+    {
+      "case": "test_timeout_occupies_run_limit_but_proven_unsent_does_not",
+      "limits": {
+        "max_calls": 1,
+        "max_cost": "0.1",
+        "usage_policy": "reported_or_reserved"
+      },
+      "models": [
+        {
+          "call_id": "3e2be0cc-c595-4da5-acc3-a02d0537a5a5",
+          "cap": 500,
+          "estimate": 734,
+          "outcome": "error",
+          "usage": {
+            "currency": "USD",
+            "estimated_cost": "0.004335",
+            "input_tokens": null,
+            "output_tokens": null,
+            "price_config_id": "synthetic-rates",
+            "status": "unknown"
+          }
+        }
+      ],
+      "reason": "RUN_CALL_LIMIT",
+      "run_id": "98ba0688-2083-4bc6-8dd7-ad5da5b36713",
+      "status": "budget_exceeded",
+      "task_id": "464ff861-eab4-415f-bb14-b0de0c2081e9"
+    },
+    {
+      "case": "test_late_usage_changes_next_admission_only",
+      "limits": {
+        "max_calls": 10,
+        "max_cost": "0.1",
+        "usage_policy": "reported_or_reserved"
+      },
+      "models": [
+        {
+          "call_id": "e03a4219-33c2-4f40-aa24-dc8fa1e5b77b",
+          "cap": 500,
+          "estimate": 734,
+          "outcome": "returned",
+          "usage": {
+            "currency": "USD",
+            "estimated_cost": "0.004335",
+            "input_tokens": null,
+            "output_tokens": null,
+            "price_config_id": "synthetic-rates",
+            "status": "unknown"
+          }
+        }
+      ],
+      "reason": null,
+      "run_id": "78826f7b-6070-4316-8968-264f03256708",
+      "status": "completed",
+      "task_id": "00ffed2e-83d5-4f73-ad11-5990aa4fea63"
+    },
+    {
+      "case": "test_late_usage_changes_next_admission_only",
+      "limits": {
+        "max_calls": 10,
+        "max_cost": "0.1",
+        "usage_policy": "reported_or_reserved"
+      },
+      "models": [],
+      "reason": "ESTIMATE_EXCEEDED",
+      "run_id": "78826f7b-6070-4316-8968-264f03256708",
+      "status": "budget_exceeded",
+      "task_id": "55bdbf15-2375-491c-bac0-920ffaf4e308"
+    },
+    {
+      "case": "test_registration_cannot_be_replaced_or_declared_by_client",
+      "limits": {
+        "max_calls": 10,
+        "max_cost": "0.1",
+        "usage_policy": "reported_or_reserved"
+      },
+      "models": [
+        {
+          "call_id": "7464c185-b2a3-47e5-8611-864b48a1d15a",
+          "cap": 500,
+          "estimate": 734,
+          "outcome": "returned",
+          "usage": {
+            "currency": "USD",
+            "estimated_cost": "0.00194",
+            "input_tokens": 734,
+            "output_tokens": 21,
+            "price_config_id": "synthetic-rates",
+            "status": "known"
+          }
+        }
+      ],
+      "reason": null,
+      "run_id": "c097dd61-24f7-4de9-938a-bbe5ace7218a",
+      "status": "completed",
+      "task_id": "f71b9152-5994-4f0d-98f4-9988259d39c6"
+    }
+  ]
+}

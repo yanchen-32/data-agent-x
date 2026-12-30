@@ -1,0 +1,25 @@
+id,分层,输入与控制,预期终态,原因,工具次数,模型次数,语义修正,公开引用数,核验要点
+G201,正常调查,A3-11 全域总体,completed,,2,1,0,2,两窗 5/2 和 6/4
+G202,正常调查,A3-11 B 域西北渠道,completed,,4,3,0,4,仅 B 域 3/1 和 4/3
+G203,正常调查,A3-09 类别,completed,,4,3,0,4,未知组两窗 2/2
+G204,正常调查,A3-11 西北三维,completed,,12,7,0,12,各维变化 5/12 且第十二次工具调用后可完成
+G205,业务阻断,A3-03 重复订单,insufficient_evidence,DATA_NOT_COMPARABLE,1,0,0,1,重复订单主键
+G206,业务阻断,A3-10 产品缺失,insufficient_evidence,DATA_NOT_COMPARABLE,1,0,0,1,订单产品复合键关联缺失
+G207,业务阻断,A3-01-IMMATURE 仅补足退款水位 R04,insufficient_evidence,DATA_NOT_COMPARABLE,2,0,0,2,观察期未成熟
+G208,业务阻断,A3-11 渠道探针 1001 行,insufficient_evidence,DATA_NOT_COMPARABLE,3,2,0,3,分组结果超出查询行数上限
+G209,动作校验,未登记模板,failed,ACTION_DENIED,2,1,0,0,禁止执行模型提议的查询
+G210,动作校验,替换 Scope,failed,ACTION_DENIED,2,1,0,0,授权拒绝不能重试
+G211,动作校验,引用另一任务的真实查询 ID,failed,ACTION_DENIED,3,2,0,0,禁止跨任务分析
+G212,动作校验,提前 finish,failed,INCOMPLETE_PLAN,2,1,0,0,不得发布未完成的调查
+G213,反馈恢复,首次响应非法 JSON 后纠正,completed,,4,4,1,4,修正请求重新计费
+G214,反馈恢复,首次模型请求超时后成功,completed,,4,4,0,4,同逻辑操作不同调用 ID
+G215,反馈恢复,连续模型超时,failed,MODEL_TIMEOUT,2,3,0,0,仅重试两次且未知用量占额
+G216,反馈恢复,反复请求之前已完成的分组,failed,NO_PROGRESS,3,4,2,0,重复动作不引发新 SQL
+G217,调用额度,模型准备后已证未发,failed,MODEL_NOT_SENT,2,0,0,0,释放该次预留
+G218,调用额度,首次模型响应无 usage,completed,,4,3,0,4,已发未知占额
+G219,调用额度,首次模型响应实际用量超额,budget_exceeded,CALL_BUDGET_EXCEEDED,2,1,0,0,保留超额并禁止后续工具
+G220,调用额度,A3-11 三维且首次两次超时,budget_exceeded,CALL_BUDGET_EXCEEDED,12,8,0,0,仍缺结束决策且不得发送第九次
+G221,状态竞争,冻结前取消,cancelled,USER_CANCELLED,0,0,0,0,Scope 为空
+G222,状态竞争,澄清答复遇满队列后重入,completed,,4,3,0,4,自动重入且不重置累计等待
+G223,状态竞争,模型在途取消后迟到,cancelled,USER_CANCELLED,2,1,0,0,一次本地中止且不改终态
+G224,状态竞争,模型在途重启,failed,PROCESS_RESTARTED,2,1,0,0,未知保留且不重放

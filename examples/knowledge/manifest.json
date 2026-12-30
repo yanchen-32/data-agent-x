@@ -1,0 +1,16 @@
+{
+  "domain_id": "domain_m02_a",
+  "snapshot_id": "rules_m02_a_v1",
+  "documents": [
+    {
+      "domain_id": "domain_m02_a",
+      "document_id": "northwest_channel_refund",
+      "document_version": "v1",
+      "source": "合成规则手册",
+      "valid_from": "2026-09-01T00:00:00Z",
+      "valid_to": null,
+      "path": "northwest_channel_refund.md",
+      "sha256": "afa9f821298c61a763a3a8fb687ff046d37777af485eaa901d198cb456515bf5"
+    }
+  ]
+}

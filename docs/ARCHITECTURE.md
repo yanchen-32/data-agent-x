@@ -1,6 +1,6 @@
 # DataAgentX 当前实现架构
 
-本文描述此公开分支中已实现的基础 API 和独立订单字段校验。规划能力见 ROADMAP.md，项目边界见 PROJECT_CHARTER.md。当前开发工作区的未提交 Provider 不属于本分支。
+本文描述公开分支已实现的基础 API、独立订单字段校验、调查服务及开发联调。规划能力见 ROADMAP.md，项目边界见 PROJECT_CHARTER.md。当前开发工作区的未提交 Provider 不属于本分支。
 
 - **最小订单字段校验**：`order_validation.py` 的 `validate_order()` 接收单行 Python 字段映射，合法时返回不可变的 `OrderRecord`，非法时抛出带字段说明的 `ValueError`。这是依据 DD02 v1.2 和 SRS §4.1 定义的局部实现，不是已冻结的外部 API 或完整导入契约。必填字符串字段为 `source_row_id/domain_id/snapshot_id/order_id/product_id/region_id/channel_id`，须非空且非纯空白；支付有效性在本实现中命名为 `is_payment_valid`，只接收布尔值，False 保留供后续规则筛选；必填 `paid_at` 只接收带时区的 `datetime` 并转 UTC，保留微秒，不解析外部 RFC3339 字符串。缺失或额外字段拒绝，`__unknown__` 维度保留，输入不被修改。本函数仅覆盖带支付时间的订单行，不处理未支付且时间为空的原始记录；不验证重复主键、单品/单次支付事实、域授权、维度目录关联、退款关系、成熟期、水位或导入批准状态，尚未接入 API/数据库。`tests/test_order_validation.py` 覆盖正常输入、非法类型/空值、缺失/额外字段、无时区时间、偏移转 UTC、False 和未知维度保留。
 
@@ -148,25 +148,25 @@ M02 回归使用两域冻结输入构造独立授权上下文。替身执行器�
 
 固定总体与分组 SQL 在聚合和排序后应用 `LIMIT 1001`，执行器最多读取 1001 行并至多保留 1000 行。1000 行为完整结果。读到第 1001 行时设置 `truncated=true`，只记录探针和留存行数，调查返回 `insufficient_evidence`，比较及正式组行均不发布。上限以上的精确总行数不在探针中计算。[限额 SQL](../src/dataagentx/sql_templates.py)
 
-受控调查的 `query_evidence` 逐条记录已完成的聚合 SQL，包括 Scope 和快照、水位、模板及指标版本、同事务 DQ 绑定、驱动实际执行文的 SHA-256、绑定参数名及规范摘要、PostgreSQL 列名和类型 OID、探针行数和执行耗时。记录只保留 SQL 与参数的摘要。聚合前 DQ 阻断时集合为空。完成总体探针后若成熟期或水位不满足，保留总体执行证据并沿用证据不足状态。调用方可显式保存完整调查，由证据存储层签发证据 ID。查询调用账目仍待集成。[执行证据](../src/dataagentx/query_evidence.py) · [字段映射与验收记录](../reference/regression_checks/G1_04d_query_evidence.txt)
+受控调查的 `query_evidence` 逐条记录已完成的聚合 SQL，包括 Scope 和快照、水位、模板及指标版本、质量规则与快照绑定、驱动实际执行文的 SHA-256、绑定参数名及规范摘要、PostgreSQL 列名和类型 OID、探针行数和执行耗时。记录只保留 SQL 与参数的摘要。聚合前 DQ 阻断时集合为空。完成总体探针后若成熟期或水位不满足，保留总体执行证据并沿用证据不足状态。调用方可显式保存完整调查，由证据存储层签发证据 ID。HTTP 运行时按任务记账，G2 还将真实调用 ID 与对应查询证据一起归档。[执行证据](../src/dataagentx/query_evidence.py) · [字段映射与验收记录](../reference/regression_checks/G1_04d_query_evidence.txt)
 
 ### 单维度退款率贡献分解
 
 [decompose_rate_change](../src/dataagentx/contribution.py) 接收服务端从 `investigate_dimension()` 或 `investigate_category()` 得到的完整 `CohortInvestigation`。入口复核可比性、质量检查、总体和分组查询证据、窗口计数及变化值。分组按维度内的组 ID 配对，保留未知组。用 `Fraction` 对共享组计算组内和结构贡献，单窗组仅计算新增或退出贡献。不可用输入抛出 `ValueError`。
 
-不可变的 `RateDecomposition` 记录方法版本、原始双查询证据、组窗计数与权重、贡献和总体比例差。每次只解释一个维度，精确残差必须为零。该入口依赖受控调用方提供原始查询对象，不能从数字重建授权。运行时 `analysis.run` 按授权证据 ID 发起分析仍待集成。
+不可变的 `RateDecomposition` 记录方法版本、原始双查询证据、组窗计数与权重、贡献和总体比例差。每次只解释一个维度，精确残差必须为零。该入口依赖受控调用方提供原始查询对象，不能从数字重建授权。G2 的 `analysis.run` 按已授权的总体和单维查询证据 ID 重新读取输入，验证同一质量上游后调用该入口。
 
 ### PostgreSQL 证据存储
 
 [EvidenceStore](../src/dataagentx/evidence_store.py) 使用与业务库分开的 `app_state` 和专用 `dax_evidence` 身份。管理员在该库执行[初始化 SQL](../sql/g1_evidence_store.sql)，服务账号只有证据表的读取和追加权限。服务端显式调用 `save()`，将一次完整 ready 调查的质量摘要、总体查询、可选分组查询与相应贡献证据写入同一短事务。写入前按当前授权和冻结 Scope 重建受信查询规格，校验模板版本、参数名及参数摘要，不重新执行查询。[来源绑定与端到端验收](../reference/regression_checks/G1_06_REV.md) 记录了实测结果。受信任务 UUID 首次绑定主体、授权版本和单个冻结 Scope，后续访问沿用该关系。任务服务可预先建立该绑定，调用方负责提供最新授权。
 
-`read()` 重新校验授权，在同一只读快照内检查上游关系、完整性及内容摘要。冻结 EvidenceEnvelope 与服务端的精确分数及执行来源分开保存。内部读回对象含受控明细，不能直接返回给外部。当前未接入知识证据、报告接口或 TTL。[字段映射与实测记录](../reference/regression_checks/G1_06a_evidence.md)
+`read()` 重新校验授权，在同一只读快照内检查上游关系、完整性及内容摘要。冻结 EvidenceEnvelope 与服务端的精确分数及执行来源分开保存。内部读回对象含受控明细，不能直接返回给外部。报告接口通过任务绑定读取证据。知识证据还需复核原文和检索回执。TTL 尚未接入。[字段映射与实测记录](../reference/regression_checks/G1_06a_evidence.md)
 
 调查提前停止时，`save()` 仅接受受控调查返回且带有实际质量摘要的对象。质量证据保留阻断原因和来源明细，对外仅投影规则计数、可比性和快照指纹。已执行的查询保留执行记录，公开聚合行为空。完全没有质量摘要时拒绝签发证据。该路径不产生分析、正式比较或贡献断言。[非 ready 归档契约与验收](../reference/regression_checks/G1_07a_archive.md)
 
 ### 证据授权解析
 
-[EvidenceResolver.resolve(task_id, evidence_id)](../src/dataagentx/evidence_resolver.py) 默认通过[持久化任务目录](../src/dataagentx/task_directory.py)读取创建事件。服务端每次提供当前读取者，目录复核主体、域和授权版本，从冻结数据重建 Scope，校验当前快照、地区、目录版本和完整口径。证据与任务在同一只读事务中核验，成功只返回 EvidenceEnvelope。跨关系与不存在统一返回 404。显式 task_scope 回调仅供既有独立证据测试兼容，正式装配省略该参数。
+[EvidenceResolver.resolve(task_id, evidence_id)](../src/dataagentx/evidence_resolver.py) 默认通过[持久化任务目录](../src/dataagentx/task_directory.py)读取创建事件。服务端每次提供当前读取者，目录复核主体、域和授权版本，从冻结数据重建 Scope，校验当前快照、地区、目录版本和完整口径。证据与任务在同一只读事务中核验，成功只返回 EvidenceEnvelope。跨关系与不存在统一返回 404。显式 task_scope 回调仅供既有独立证据测试兼容，正式装配省略该参数。对受管 HTTP 任务，解析器还检查最新已提交事件为终态且证据 ID 出现在该任务的发布链中。
 
 ### 调查数值断言与报告正文
 
@@ -186,6 +186,7 @@ M02 回归使用两域冻结输入构造独立授权上下文。替身执行器�
 
 [TaskViews](../src/dataagentx/task_views.py) 的 task 和 report 只接收任务路径 ID。新创建事件保存冻结 Scope 及规则版本，终态提交时签发唯一报告 ID 和首版版本号。读取时从已提交事件投影任务状态及实际记录时间。报告未就绪返回 409，终态正文需与同任务证据复核一致。旧表需重新执行[任务事件 SQL](../sql/g1_task_events.sql)，不会补造旧任务的口径或报告身份。这个兼容入口只投影原有字段。历史事件没有运行账本，HTTP 层只开放新运行时受理的任务。[字段映射与回归](../reference/regression_checks/G1_07c_views.md)
 
+
 ### 调查 HTTP 与运行账本
 
 [HTTP 适配器](../src/dataagentx/investigation_http.py) 将冻结 OpenAPI 的七个操作挂到 FastAPI，保留原有 health 和 items。创建、澄清、取消、任务、事件流、报告与证据都先校验 Bearer，再以当前主体、域、授权版本和冻结口径核查访问。外部目录仅接纳启用的分析者。
@@ -194,10 +195,46 @@ M02 回归使用两域冻结输入构造独立授权上下文。替身执行器�
 
 [受理服务](../src/dataagentx/investigation_tasks.py) 在应用库短事务中处理幂等、容量、澄清与取消。[迁移](../sql/g1_http_runtime.sql) 在原事件表上增加受理登记和运行快照。充分答复在同一事务内冻结口径并进入 `needs_clarification/pending_requeue`。重新持槽时复核授权和冻结口径，直接进入 `running/executing`，保留首次开工时间与累计用量。单进程持有 PostgreSQL 会话锁，调度线程监督到期和撤权，工作线程串行使用一个执行槽。重启后原非终态按 PROCESS_RESTARTED 关闭。
 
-[账本](../src/dataagentx/runtime_accounting.py) 以单调时钟分别累计就绪排队、持槽执行、人工等待，并单列全程耗时。工具预留、发送、结算随事件追加。实际发送的 CallRecord 与唯一终态同事务落库。当前结构化流程执行质量、SQL 和确定性贡献分析，模型调用为零。
+[账本](../src/dataagentx/runtime_accounting.py) 以单调时钟分别累计就绪排队、持槽执行、人工等待，并单列全程耗时。工具预留、发送、结算随事件追加。已发和无法确认是否已发的 CallRecord 与唯一终态同事务落库。默认 G1 路径执行质量、SQL 和确定性贡献分析，模型调用为零。G2 在同一账本登记规划请求、尝试和实际用量状态。
 
 [调度器](../src/dataagentx/investigation_runtime.py) 让取消、到界和[业务查询的非阻塞启动](../src/dataagentx/runtime_postgres.py)共用同一裁决锁。每次调查查询使用独占连接和只读事务，等待业务结果时释放裁决锁。未发预留释放，已发调用保留计数。若驱动已启动且本次写账短暂失败，当前进程按调用 ID 和 Scope 恢复发送记录。取消关闭新调用后通知该连接中断，迟到结果不发布。独立同步查询保留原连接接口。
 
 调度器在读取授权目录前后检查到期，目录临时不可用时仍可结清到期任务。候选报告在只读事务中生成并复核。终态事务重新校验授权、任务版本及证据原文摘要，在末次核验后判定执行期限。取消或其他终态先提交时丢弃候选报告。
 
 [公开投影](../src/dataagentx/runtime_events.py) 从已提交事件恢复 TaskView 和 ReportView。两者共用计时、预算及配置摘要，任务还提供 cancel_requested。总体调查核验质量及总体查询，分组调查逐维核验四项证据。无口径终态仅提供状态摘要，非完成状态不公开正式比较断言。终态报告读取时重验证据关系，SSE 只发送脱敏的已提交事件。[配置与回归记录](../reference/regression_checks/G1_08_http.md)
+
+### G2 有界 Mock 调查
+
+[服务工厂](../src/dataagentx/main.py)的 `create_mock_app()` 向同一个 `InvestigationRuntime` 注入[离线 MockProvider](../src/dataagentx/agent_provider.py)。执行模式由服务端选择，HTTP 请求不能指定模型、工具、SQL 或数据库身份。配置摘要包含适配器版本、估算方法、策略指纹、故障序列摘要和单次输出上限。任务与报告披露模拟模式。
+
+[调查循环](../src/dataagentx/investigation_agent.py)按冻结维度逐一处理。服务端强制执行质量检查和总体查询。地区、类别、渠道分组按同一授权口径处理，模型依据已返回的工具摘要提议下一步。[动作校验](../src/dataagentx/agent_policy.py)先验证冻结的 `AgentAction`，再核对当前步骤、授权、模板、维度和上游引用。仅接受受控分组查询、对称贡献计算和空主张的结束建议。截断时禁止分析，终态和发布由服务端核验。总体、单维、三维正常路径依次需要 2、4、12 次工具和 1、3、7 次模型调用。
+
+分组前释放首个业务连接。再次打开本域只读事务时，核对授权视图中同一获批快照的 ID、输入指纹、规则版本与两类水位。这依赖已批准快照不可变的导入约定。[分段归档](../src/dataagentx/agent_evidence.py)在首次规划前记录已完成的总体查询 ID 和执行摘要。分组返回后才统一签发质量和查询证据。算子按两个已授权查询 ID 读回总体和组窗计数，复核调用来源、完整性及共同的质量上游，使用精确分数计算。写入分析证据时再次核验上游，未绑定到终态报告的中间证据不对外开放。
+
+[模型调度](../src/dataagentx/agent_dispatch.py)将完整模拟请求按 UTF-8 字节数除以 3 向上取整估算输入，每次请求输出上限为 500。累计上限为输入 20000、输出 4000、模型 8 次、工具 12 次。每次启动前重查授权、配置、Scope、撤销与期限，等待响应及退避不持协调锁或数据库事务。暂时超时每个逻辑操作最多重试两次，语义修正全任务最多两次。已证未发才释放，超估继续记账并阻止后续派发。
+
+计量 SQL 和模型请求先持久化派发窗口，再在锁内重查并启动。进程重启后，尚未进入窗口的预留释放。已进入窗口但没有持久化启动回执的调用保留原 ID，分别以 `SQL_DISPATCH_UNKNOWN` 和 `MODEL_DISPATCH_UNKNOWN` 计入次数。窗口起点是时间锚点，零时长表示缺少可确认的持续时间。已确认启动但未结算的调用按 `abandoned` 结清。模型用量不明时继续保留额度。原非终态任务以 `PROCESS_RESTARTED` 关闭，不重放。
+
+模型已返回合法用量而结算事务失败时，工作进程在释放锁前保留计量回执。收尾时按任务、调用及 Scope 版本和哈希，仅补记仍处于 `dispatched` 的同一模型调用，保留超估差异，丢弃未提交的动作。已提交的结算以数据库为准。若进程也在补记前退出，只能按未知用量占额。终态后收到的响应仅向[迟到用量表](../sql/g2_model_audit.sql)追加用量和调用 ID，原报告与账本保持不变。[G2 开发验收](../reference/g2/README.md)
+
+### G3 知识导入、检索与引用
+
+[导入命令](../src/dataagentx/knowledge_import.py)核对 UTF-8 清单和包内 Markdown 或文本文件的原始字节摘要。[知识目录](../sql/g3_knowledge.sql)位于 `app_state`。独立角色 `dax_knowledge_import` 按域经授权函数暂存和签审，默认没有域授权。批次写入在一个事务内完成。同域、文档 ID、版本相同的内容和元数据必须一致。按暂存指纹显式批准或隔离后保留原文、审批人、审批时刻与新指纹。运行时身份 `dax_evidence` 在该目录中只能读已批准视图，受信应用按当前 Scope 的域、知识快照 ID 和指纹选取并[重建清单](../src/dataagentx/knowledge_catalog.py)。
+
+[KnowledgeSnapshot](../src/dataagentx/knowledge.py) 接收受信服务端准备的内存文档，每域每份文档只选一个版本。清单按域和文档 ID 排序，指纹覆盖快照 ID、文档元数据与正文。搜索先用现有 `authorize_scope` 复核主体、授权版本、地区和当前快照，再核对知识快照 ID 与哈希。仅本域、approved 且在 Scope 的 `as_of` 时刻有效的文档参与切片与排名。有效期采用左闭右开区间，结束时间可空。
+
+切片沿用冻结配置，每片最多 800 个原文字符，相邻片重叠 100 个字符。仅分词时应用 NFKC 与大小写折叠，连续中文按二元组、英文数字按词处理。BM25 按片段统计词频与文档频率，同分按文档 ID 和起始位置排序。返回最多 5 条候选，含来源、片段 ID、原文及从 0 起算的半开字符区间。无匹配时返回空元组。[离线验证](../tests/test_g3_knowledge.py)
+
+仅服务端已[登记必要规则](../src/dataagentx/knowledge_policy.py)的范围启用 `knowledge.search`。检索词、数量上限和必要片段随配置冻结，模型只能提议当步允许的参数。模型看不到原文或必要片段清单。确定性调查与 Mock 调查均在准入通过后按维度串行处理，后续维度引用最初质量和总体证据，逐维在新业务事务重验授权和快照。若后续分组截断，仅公开原质量和该次截断查询的证据，排除已完成维度的业务数值。全部维度成功后执行一次检索。总体、单维、三维正常路径分别发送 3、5、9 次工具，Mock 各需 2、4、8 次规划请求。未登记知识的范围保持 G1/G2 流程。
+
+检索及最终核验使用[可取消的应用库只读会话](../src/dataagentx/runtime_postgres.py)，片段排名期间释放数据库连接。命中写入[知识证据](../src/dataagentx/knowledge_evidence.py)，关联任务、Scope、调用、快照、策略和片段位置。必要片段不齐时以 `insufficient_evidence` 结束。模型和文档均不能更改指标公式或授权。报告在 100 条 Claim 内为必要片段留位，以 `knowledge_rule` 逐字引用，Markdown 使用缩进代码块。仅终态选中的引用可由 HTTP 读取，读回时复核当前授权、证据哈希、原文和检索回执。[联测](../tests/test_g3_investigation.py)
+
+### G3 运行级计量
+
+服务端可以为 `InvestigationRuntime` 绑定 [ProviderRun](../src/dataagentx/provider_run.py)，将运行 UUID、模型身份、估算方法、输出能力、取消策略、带日期单价和次数及费用上限计入配置摘要。相同运行禁止换价或提高上限。单进程内，每次规划预留与整轮准入共用调度锁和事件事务。按各任务最后一个事件的调用列表对账，已证未发释放，已发未知按输入估算和请求输出上限预留。迟到用量仅用于后续准入。已知计量可按登记策略保留预估差额。费用按有理数计算，明细保留用量状态和估算金额。当前仅有[合成价格和 Mock 验证](../tests/test_g3_provider_run.py)，未装配真实模型适配器。
+
+### G3-04a～04c 开发中转
+
+隔离实验通过 [LunaRelay](../reference/g3/luna/adapter.py) 实现规划接口，显式标记为 `mock`。应用仅向内存 HTTP 传输提交请求，受信中转程序在调度锁外收发文件。调用 ID 和请求摘要均须匹配，工具决定仍经原授权入口校验。多维实验在计算请求摘要前为[已执行分组标明维度](../reference/g3/luna/receipts.py)。没有新增公开端点或自动调用子代理的后台进程。
+
+中转记录按未知用量预留。调用耗时含本地等待，取消终止本地接收。运行时不会从中转文件推断供应商费用或远端取消结果。[原答及重放记录](../reference/g3/luna/README.md)区分子代理决策、故障注入与隔离库重放。原答中出现的旧标识只在测试代码中按对应回执替换，新任务使用本次数据库签发的证据重新核验。

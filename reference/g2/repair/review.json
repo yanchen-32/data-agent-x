@@ -1,0 +1,232 @@
+{
+  "baseline": "DAX-RB-1.2.1",
+  "started_at": "2026-12-29T15:37:58.357342+08:00",
+  "environment": "PostgreSQL 16.15 (Debian 16.15-1.pgdg12+2) psycopg2 2.9.13 (dt dec pq3 ext lo64)",
+  "summary": "877 passed in 142.26s (0:02:22)",
+  "exit_code": 0,
+  "tests": 877,
+  "errors": 0,
+  "failures": 0,
+  "skipped": 0,
+  "m02": [
+    {
+      "case_id": "M02-A",
+      "domain_id": "domain_m02_a",
+      "snapshot_id": "snapshot_m02_pair_v1",
+      "result": "verified",
+      "status": "staged",
+      "raw_rows": 11,
+      "orders": 4,
+      "refunds": 1,
+      "products": 2,
+      "categories": 2,
+      "regions": 1,
+      "channels": 1
+    },
+    {
+      "case_id": "M02-B",
+      "domain_id": "domain_m02_b",
+      "snapshot_id": "snapshot_m02_pair_v1",
+      "result": "verified",
+      "status": "staged",
+      "raw_rows": 14,
+      "orders": 5,
+      "refunds": 3,
+      "products": 2,
+      "categories": 2,
+      "regions": 1,
+      "channels": 1
+    }
+  ],
+  "gate_observations": [
+    {
+      "case": "sql",
+      "claims": 0,
+      "counted": 0,
+      "matched": true,
+      "number": 1,
+      "outcome": "released",
+      "phase": "not_started",
+      "records": 0,
+      "sent": 0,
+      "status": "PROCESS_RESTARTED"
+    },
+    {
+      "case": "sql",
+      "claims": 0,
+      "counted": 1,
+      "matched": true,
+      "number": 1,
+      "outcome": "unknown",
+      "phase": "uncommitted",
+      "records": 1,
+      "sent": 1,
+      "status": "PROCESS_RESTARTED"
+    },
+    {
+      "case": "sql",
+      "claims": 0,
+      "counted": 2,
+      "matched": true,
+      "number": 2,
+      "outcome": "unknown",
+      "phase": "uncommitted",
+      "records": 2,
+      "sent": 2,
+      "status": "PROCESS_RESTARTED"
+    },
+    {
+      "case": "sql",
+      "claims": 0,
+      "counted": 3,
+      "matched": true,
+      "number": 3,
+      "outcome": "unknown",
+      "phase": "uncommitted",
+      "records": 3,
+      "sent": 3,
+      "status": "PROCESS_RESTARTED"
+    },
+    {
+      "case": "sql",
+      "claims": 0,
+      "counted": 3,
+      "matched": true,
+      "number": 3,
+      "outcome": "abandoned",
+      "phase": "committed",
+      "records": 3,
+      "sent": 3,
+      "status": "PROCESS_RESTARTED"
+    },
+    {
+      "actual": [
+        712,
+        108
+      ],
+      "case": "usage",
+      "claims": 0,
+      "effect": "ok",
+      "estimated": 712,
+      "known": [
+        712,
+        108
+      ],
+      "late_count": 0,
+      "models": 1,
+      "phase": "uncommitted",
+      "status": "EXECUTION_FAILED",
+      "token_status": "known",
+      "tools": 2,
+      "unknown_reserved": [
+        0,
+        0
+      ],
+      "usage": "known"
+    },
+    {
+      "actual": [
+        713,
+        108
+      ],
+      "case": "usage",
+      "claims": 0,
+      "effect": "excess",
+      "estimated": 712,
+      "known": [
+        713,
+        108
+      ],
+      "late_count": 0,
+      "models": 1,
+      "phase": "uncommitted",
+      "status": "EXECUTION_FAILED",
+      "token_status": "estimate_exceeded",
+      "tools": 2,
+      "unknown_reserved": [
+        0,
+        0
+      ],
+      "usage": "known"
+    },
+    {
+      "actual": [
+        713,
+        108
+      ],
+      "case": "usage",
+      "claims": 0,
+      "effect": "excess",
+      "estimated": 712,
+      "known": [
+        713,
+        108
+      ],
+      "late_count": 0,
+      "models": 1,
+      "phase": "committed",
+      "status": "EXECUTION_FAILED",
+      "token_status": "estimate_exceeded",
+      "tools": 2,
+      "unknown_reserved": [
+        0,
+        0
+      ],
+      "usage": "known"
+    },
+    {
+      "case": "category",
+      "delta": "-1/4",
+      "fixture": "07_same_label_distinct_category_ids.json",
+      "refs": 4,
+      "terms": 4
+    },
+    {
+      "case": "category",
+      "delta": "1/2",
+      "fixture": "08_category_entry_exit.json",
+      "refs": 4,
+      "terms": 4
+    },
+    {
+      "case": "multi_truncated",
+      "claims": 0,
+      "models": 4,
+      "refs": 3,
+      "status": "insufficient_evidence",
+      "tools": 7
+    },
+    {
+      "after": 655,
+      "before": 108,
+      "case": "automatic_requeue",
+      "refs": 4,
+      "status": "completed"
+    }
+  ],
+  "gate_tests": [
+    "test_restart_sql[1-not_started]",
+    "test_restart_sql[1-uncommitted]",
+    "test_restart_sql[2-uncommitted]",
+    "test_restart_sql[3-uncommitted]",
+    "test_restart_sql[3-committed]",
+    "test_usage_receipt[ok-uncommitted]",
+    "test_usage_receipt[excess-uncommitted]",
+    "test_usage_receipt[excess-committed]",
+    "test_category_contributions[07_same_label_distinct_category_ids.json]",
+    "test_category_contributions[08_category_entry_exit.json]",
+    "test_later_dimension_truncated",
+    "test_automatic_requeue"
+  ],
+  "recovery_tests": [
+    "test_sql_window_before_driver_start[cancel-USER_CANCELLED]",
+    "test_sql_window_before_driver_start[revoked-AUTH_REVOKED]",
+    "test_sql_window_before_driver_start[expired-ACTIVE_DEADLINE_EXCEEDED]",
+    "test_sql_window_before_driver_start[restart-PROCESS_RESTARTED]",
+    "test_sql_driver_receipt_lost_in_same_process",
+    "test_close_after_settlement_fault[cancel-usage0-USER_CANCELLED-known]",
+    "test_close_after_settlement_fault[revoked-usage1-AUTH_REVOKED-estimate_exceeded]",
+    "test_close_after_settlement_fault[expired-usage2-ACTIVE_DEADLINE_EXCEEDED-known]",
+    "test_close_after_settlement_fault[cancel-None-USER_CANCELLED-unknown]"
+  ]
+}

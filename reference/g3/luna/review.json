@@ -1,0 +1,564 @@
+{
+  "baseline": "DAX-RB-1.2.1",
+  "date": "2026-12-29",
+  "git_head": null,
+  "version": "开发观测来自未提交工作区，公开副本省略内部提交号。请按本目录及上层 SHA256SUMS 核对实际受测文件。",
+  "environment": {
+    "python": "3.10.12",
+    "postgresql": "16.15",
+    "psycopg2": "2.9.13",
+    "httpx": "0.28.1",
+    "pytest": "9.1.1",
+    "ruff": "0.16.8"
+  },
+  "scope": "子代理与内存 HTTP 中转，未接入供应商 API。回放不产生新的模型样本。临时目录已替换为 $out，每次采集使用独立空目录。",
+  "init": "out=$(mktemp -d) && mkdir \"$out/mail\" \"$out/confirmation\" \"$out/g2\"",
+  "runs": {
+    "c01": {
+      "timestamp": "2026-12-29T16:33:04.009441+08:00",
+      "command": "DAX_LUNA_DIR=\"$out/mail\" .venv/bin/python -B scripts/run_g2_postgres.py -s 'reference/g3/luna/capture.py::test_capture[C01]' --junitxml=\"$out/c01.xml\" >\"$out/c01.log\" 2>&1",
+      "tests": 1,
+      "failed": [],
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "summary": "1 passed in 38.29s",
+      "m02_verified": true
+    },
+    "c23": {
+      "timestamp": "2026-12-29T16:33:26.606599+08:00",
+      "command": "DAX_LUNA_DIR=\"$out/mail\" .venv/bin/python -B scripts/run_g2_postgres.py -s 'reference/g3/luna/capture.py::test_capture[C02]' 'reference/g3/luna/capture.py::test_capture[C03]' --junitxml=\"$out/c23.xml\" >\"$out/c23.log\" 2>&1",
+      "tests": 2,
+      "failed": [
+        "reference.g3.luna.capture::test_capture[C03]"
+      ],
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 1,
+      "summary": "1 failed, 1 passed in 22.13s",
+      "m02_verified": true,
+      "diagnosis": "C03 初验误用非首维截断的两份引用断言。首维分别保留质量、总体和分组回执。已修正断言并重跑 C03。"
+    },
+    "c03": {
+      "timestamp": "2026-12-29T16:34:24.503746+08:00",
+      "command": "DAX_LUNA_DIR=\"$out/confirmation\" .venv/bin/python -B scripts/run_g2_postgres.py -s 'reference/g3/luna/capture.py::test_capture[C03]' --junitxml=\"$out/c03.xml\" >\"$out/c03.log\" 2>&1",
+      "tests": 1,
+      "failed": [],
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "summary": "1 passed in 11.78s",
+      "m02_verified": true
+    },
+    "spec": {
+      "timestamp": "2026-12-29T16:36:41.730888+08:00",
+      "command": ".venv/bin/python -B scripts/run_g2_postgres.py -s tests/test_g3_luna_adapter.py tests/test_g3_luna_decisions.py tests/test_g3_luna_investigation.py --junitxml=\"$out/spec.xml\" >\"$out/spec.log\" 2>&1",
+      "tests": 28,
+      "failed": [
+        "tests.test_g3_luna_investigation::test_cancel_waiting_for_relay"
+      ],
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 1,
+      "summary": "1 failed, 27 passed in 9.36s",
+      "m02_verified": true,
+      "diagnosis": "等待中的取消请求预期误写为 200，实际返回 202。按受理与终态两阶段修正，未改生产实现。"
+    },
+    "luna": {
+      "timestamp": "2026-12-29T16:37:19.562752+08:00",
+      "command": ".venv/bin/python -B scripts/run_g2_postgres.py -s tests/test_g3_luna_*.py --junitxml=\"$out/luna.xml\" >\"$out/luna.log\" 2>&1",
+      "tests": 43,
+      "failed": [],
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "summary": "43 passed in 9.36s",
+      "m02_verified": true
+    },
+    "full": {
+      "timestamp": "2026-12-29T16:37:48.180365+08:00",
+      "command": "DAX_G2_GATE_REVIEW=1 DAX_G2_OUTPUT_DIR=\"$out/g2\" .venv/bin/python -B scripts/run_g2_postgres.py -s tests reference/regression_checks/review_g1_08.py reference/regression_checks/review_g2_gate.py --junitxml=\"$out/full.xml\" >\"$out/full.log\" 2>&1",
+      "tests": 1065,
+      "failed": [],
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "summary": "1065 passed in 191.49s (0:03:11)",
+      "m02_verified": true
+    }
+  },
+  "offline": [
+    {
+      "command": "PYTHONPATH=src:tests:. .venv/bin/python -B -m reference.g3.luna.score",
+      "exit_code": 0
+    },
+    {
+      "command": "PYTHONPATH=src:tests:. .venv/bin/python -B -m reference.g3.luna.verify_flows",
+      "exit_code": 0
+    },
+    {
+      "command": ".venv/bin/ruff check --no-cache reference/g3/luna tests/test_g3_luna_*.py",
+      "exit_code": 0
+    },
+    {
+      "command": ".venv/bin/python -I -B reference/g2/check_observations.py --directory \"$out/g2\" --output \"$out/g2.jsonl\"",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -I -B reference/regression_checks/check_g2_business.py \"$out/g2\"",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -I -B reference/g3/check_observations.py --log \"$out/full.log\" --output \"$out/g3.json\"",
+      "exit_code": 0
+    },
+    {
+      "command": ".venv/bin/python -B -I reference/regression_checks/check_g0_development_manifest.py",
+      "exit_code": 0
+    },
+    {
+      "command": ".venv/bin/python -B -I docs/engineering/05_原型验证与实现/DataAgentX_v1.2.1契约边界核对.py --root .",
+      "exit_code": 0
+    },
+    {
+      "command": "sha256sum --quiet -c reference/g3/SHA256SUMS",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "first_answers": {
+    "首答": {
+      "correct": 10,
+      "total": 12
+    },
+    "反馈": {
+      "correct": 0,
+      "total": 1
+    },
+    "规则补测": {
+      "correct": 1,
+      "total": 2
+    },
+    "维度回执诊断": {
+      "correct": 1,
+      "total": 1
+    }
+  },
+  "recordings": {
+    "C01.json": "0a840eca9e5617087ffd2ebf810d2a9f1454450f405cc02085d48e89115ff588",
+    "C02.json": "a2a23a28bc94b694d168b7d3b874fe26ec1b623bd41412b46329a0ee2e14fbeb",
+    "C03.json": "c4007d56cdef85035328ca5e9a9f3f53b6d7bca59e57e8f505fd0f72e4b04963",
+    "C03_initial.json": "4f49f992e9d04d9c68743fac37942fa15062056012e8f883732dfb634d06597f"
+  },
+  "full_run_replays": [
+    {
+      "case": "C01",
+      "task_id": "5284bdde-e56f-4403-b37c-8931707ad7dd",
+      "scope_hash": "c1db3bc9ab2a625eedde566f7cf716b110ad06a91bd066ded1e790ec8307165e",
+      "status": "completed",
+      "reason": null,
+      "claims": 25,
+      "refs": 7,
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 1351,
+        "input_tokens_estimated": 6084,
+        "input_tokens_known": 0,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 6084,
+        "model_calls_sent": 6,
+        "output_tokens_known": 0,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 3000,
+        "output_tokens_unknown_reserved": 3000,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 7,
+        "usage_reconciliation_status": "unknown"
+      },
+      "calls": [
+        [
+          "quality.check",
+          null,
+          null
+        ],
+        [
+          "sql.query",
+          null,
+          null
+        ],
+        [
+          "planner",
+          "sql.query",
+          null
+        ],
+        [
+          "sql.query",
+          null,
+          null
+        ],
+        [
+          "planner",
+          "analysis.run",
+          null
+        ],
+        [
+          "analysis.run",
+          null,
+          null
+        ],
+        [
+          "planner",
+          "sql.query",
+          null
+        ],
+        [
+          "sql.query",
+          null,
+          null
+        ],
+        [
+          "planner",
+          "analysis.run",
+          null
+        ],
+        [
+          "analysis.run",
+          null,
+          null
+        ],
+        [
+          "planner",
+          "knowledge.search",
+          null
+        ],
+        [
+          "knowledge.search",
+          null,
+          null
+        ],
+        [
+          "planner",
+          "finish",
+          null
+        ]
+      ]
+    },
+    {
+      "case": "C02",
+      "task_id": "b677402e-ec65-45ec-8580-f0c4fa3ab139",
+      "scope_hash": "3fcd294a087e9dbc015e492b740c17b03f38c313bdc69442a6b5bcd086543a22",
+      "status": "completed",
+      "reason": null,
+      "claims": 9,
+      "refs": 3,
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 586,
+        "input_tokens_estimated": 2522,
+        "input_tokens_known": 0,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 2522,
+        "model_calls_sent": 3,
+        "output_tokens_known": 0,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1500,
+        "output_tokens_unknown_reserved": 1500,
+        "semantic_repairs": 1,
+        "tool_calls_sent": 3,
+        "usage_reconciliation_status": "unknown"
+      },
+      "calls": [
+        [
+          "quality.check",
+          null,
+          null
+        ],
+        [
+          "sql.query",
+          null,
+          null
+        ],
+        [
+          "planner",
+          null,
+          "MODEL_INVALID_RESPONSE"
+        ],
+        [
+          "planner",
+          "knowledge.search",
+          null
+        ],
+        [
+          "knowledge.search",
+          null,
+          null
+        ],
+        [
+          "planner",
+          "finish",
+          null
+        ]
+      ]
+    },
+    {
+      "case": "C03",
+      "task_id": "0682906e-8917-45d5-9615-43c6f4188910",
+      "scope_hash": "4186e4de4f8cc29716ca16b121c6d8c2e6e420397fcbf6d024814cbca20befec",
+      "status": "insufficient_evidence",
+      "reason": "DATA_NOT_COMPARABLE",
+      "claims": 0,
+      "refs": 3,
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 2596,
+        "input_tokens_estimated": 1651,
+        "input_tokens_known": 0,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 1651,
+        "model_calls_sent": 2,
+        "output_tokens_known": 0,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1000,
+        "output_tokens_unknown_reserved": 1000,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 3,
+        "usage_reconciliation_status": "unknown"
+      },
+      "calls": [
+        [
+          "quality.check",
+          null,
+          null
+        ],
+        [
+          "sql.query",
+          null,
+          null
+        ],
+        [
+          "planner",
+          "sql.query",
+          null
+        ],
+        [
+          "sql.query",
+          null,
+          null
+        ],
+        [
+          "planner",
+          "finish",
+          null
+        ]
+      ]
+    }
+  ],
+  "full_run_faults": [
+    {
+      "fault": "stale",
+      "reason": "ACTION_DENIED",
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 738,
+        "input_tokens_known": 0,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 738,
+        "model_calls_sent": 1,
+        "output_tokens_known": 0,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 500,
+        "output_tokens_unknown_reserved": 500,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 2,
+        "usage_reconciliation_status": "unknown"
+      }
+    },
+    {
+      "fault": "reversed",
+      "reason": "ACTION_DENIED",
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 1639,
+        "input_tokens_known": 0,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 1639,
+        "model_calls_sent": 2,
+        "output_tokens_known": 0,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1000,
+        "output_tokens_unknown_reserved": 1000,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 3,
+        "usage_reconciliation_status": "unknown"
+      }
+    },
+    {
+      "fault": "invalid",
+      "reason": "MODEL_INVALID_RESPONSE",
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 2252,
+        "input_tokens_known": 0,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 2252,
+        "model_calls_sent": 3,
+        "output_tokens_known": 0,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1500,
+        "output_tokens_unknown_reserved": 1500,
+        "semantic_repairs": 2,
+        "tool_calls_sent": 2,
+        "usage_reconciliation_status": "unknown"
+      }
+    },
+    {
+      "fault": "timeout",
+      "reason": "MODEL_TIMEOUT",
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 2229,
+        "input_tokens_known": 0,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 2229,
+        "model_calls_sent": 3,
+        "output_tokens_known": 0,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 1500,
+        "output_tokens_unknown_reserved": 1500,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 2,
+        "usage_reconciliation_status": "unknown"
+      }
+    },
+    {
+      "fault": "cancel",
+      "reason": "USER_CANCELLED",
+      "budget": {
+        "accounting_mode": "audited",
+        "active_elapsed_ms": 0,
+        "input_tokens_estimated": 734,
+        "input_tokens_known": 0,
+        "input_tokens_pending": 0,
+        "input_tokens_unknown_reserved": 734,
+        "model_calls_sent": 1,
+        "output_tokens_known": 0,
+        "output_tokens_pending": 0,
+        "output_tokens_requested_cap": 500,
+        "output_tokens_unknown_reserved": 500,
+        "semantic_repairs": 0,
+        "tool_calls_sent": 2,
+        "usage_reconciliation_status": "unknown"
+      }
+    }
+  ],
+  "gate_coverage": [
+    "reference.regression_checks.review_g1_08::test_explicit_region_in_question",
+    "reference.regression_checks.review_g1_08::test_cancel_before_adapter_start",
+    "reference.regression_checks.review_g1_08::test_deadline_with_directory_unavailable",
+    "reference.regression_checks.review_g1_08::test_terminal_verification_time",
+    "reference.regression_checks.review_g1_08::test_answer_timeline",
+    "reference.regression_checks.review_g1_08::test_shared_group_limit[46]",
+    "reference.regression_checks.review_g1_08::test_shared_group_limit[47]",
+    "reference.regression_checks.review_g1_08::test_unknown_scale_and_residual",
+    "reference.regression_checks.review_g2_gate::test_restart_sql[1-not_started]",
+    "reference.regression_checks.review_g2_gate::test_restart_sql[1-uncommitted]",
+    "reference.regression_checks.review_g2_gate::test_restart_sql[2-uncommitted]",
+    "reference.regression_checks.review_g2_gate::test_restart_sql[3-uncommitted]",
+    "reference.regression_checks.review_g2_gate::test_restart_sql[3-committed]",
+    "reference.regression_checks.review_g2_gate::test_usage_receipt[ok-uncommitted]",
+    "reference.regression_checks.review_g2_gate::test_usage_receipt[excess-uncommitted]",
+    "reference.regression_checks.review_g2_gate::test_usage_receipt[excess-committed]",
+    "reference.regression_checks.review_g2_gate::test_category_contributions[07_same_label_distinct_category_ids.json]",
+    "reference.regression_checks.review_g2_gate::test_category_contributions[08_category_entry_exit.json]",
+    "reference.regression_checks.review_g2_gate::test_later_dimension_truncated",
+    "reference.regression_checks.review_g2_gate::test_automatic_requeue"
+  ],
+  "g0": {
+    "files": 89,
+    "primary": 11,
+    "variants": 65,
+    "derived": 1,
+    "contract_checks": 125
+  },
+  "m02": [
+    {
+      "case_id": "M02-A",
+      "status": "staged",
+      "result": "verified",
+      "raw_rows": 11
+    },
+    {
+      "case_id": "M02-B",
+      "status": "staged",
+      "result": "verified",
+      "raw_rows": 14
+    }
+  ],
+  "g2": {
+    "matched": 24,
+    "calls": 132,
+    "status": {
+      "completed": 8,
+      "insufficient_evidence": 4,
+      "failed": 8,
+      "budget_exceeded": 2,
+      "cancelled": 2
+    },
+    "scope_pairs": 23,
+    "windows": 16,
+    "groups": 32,
+    "contributions": 32
+  },
+  "test_ids": [
+    "tests.test_g3_luna_adapter::test_mock_post_preserves_packet_and_raw_text",
+    "tests.test_g3_luna_adapter::test_wrong_envelope_is_rejected[change0]",
+    "tests.test_g3_luna_adapter::test_wrong_envelope_is_rejected[change1]",
+    "tests.test_g3_luna_adapter::test_wrong_envelope_is_rejected[change2]",
+    "tests.test_g3_luna_adapter::test_wrong_envelope_is_rejected[change3]",
+    "tests.test_g3_luna_adapter::test_wrong_envelope_is_rejected[change4]",
+    "tests.test_g3_luna_adapter::test_invalid_model_text_reaches_semantic_repair_unchanged",
+    "tests.test_g3_luna_adapter::test_call_and_handle_are_single_use",
+    "tests.test_g3_luna_adapter::test_cancellation_and_expiry_prevent_exchange",
+    "tests.test_g3_luna_adapter::test_cancel_while_waiting_drops_returned_decision",
+    "tests.test_g3_luna_adapter::test_exact_deadline_drops_late_reply",
+    "tests.test_g3_luna_decisions::test_observed_decision_groups_do_not_overwrite_failed_first_answers",
+    "tests.test_g3_luna_decisions::test_omission_or_duplicate_is_not_a_positive_result",
+    "tests.test_g3_luna_decisions::test_reply_changed_even_if_individual_hash_recomputed",
+    "tests.test_g3_luna_decisions::test_claimed_outcome_must_match_replay[changes0]",
+    "tests.test_g3_luna_decisions::test_claimed_outcome_must_match_replay[changes1]",
+    "tests.test_g3_luna_decisions::test_claimed_outcome_must_match_replay[changes2]",
+    "tests.test_g3_luna_decisions::test_collection_requires_matching_request_and_full_batch",
+    "tests.test_g3_luna_investigation::test_fresh_database_replay[C01]",
+    "tests.test_g3_luna_investigation::test_fresh_database_replay[C02]",
+    "tests.test_g3_luna_investigation::test_fresh_database_replay[C03]",
+    "tests.test_g3_luna_investigation::test_replay_rejects_changed_context",
+    "tests.test_g3_luna_investigation::test_group_receipts_do_not_disclose_the_next_step",
+    "tests.test_g3_luna_investigation::test_faults_close_without_claims[stale]",
+    "tests.test_g3_luna_investigation::test_faults_close_without_claims[reversed]",
+    "tests.test_g3_luna_investigation::test_faults_close_without_claims[invalid]",
+    "tests.test_g3_luna_investigation::test_faults_close_without_claims[timeout]",
+    "tests.test_g3_luna_investigation::test_cancel_waiting_for_relay",
+    "tests.test_g3_luna_observations::test_only_ten_agent_turns_and_one_injection_in_final_set",
+    "tests.test_g3_luna_observations::test_reject_changed_observation[C01-<lambda>-\\u672c\\u8f6e\\u8c03\\u7528_0]",
+    "tests.test_g3_luna_observations::test_reject_changed_observation[C01-<lambda>-\\u672c\\u8f6e\\u8c03\\u7528_1]",
+    "tests.test_g3_luna_observations::test_reject_changed_observation[C01-<lambda>-\\u53e3\\u5f84]",
+    "tests.test_g3_luna_observations::test_reject_changed_observation[C01-<lambda>-\\u8f6e\\u6b21]",
+    "tests.test_g3_luna_observations::test_reject_changed_observation[C01-<lambda>-\\u5f15\\u7528]",
+    "tests.test_g3_luna_observations::test_reject_changed_observation[C01-<lambda>-\\u4e1a\\u52a1\\u5bf9\\u7167]",
+    "tests.test_g3_luna_observations::test_reject_changed_observation[C02-<lambda>-\\u6ce8\\u5165]",
+    "tests.test_g3_luna_observations::test_reject_changed_observation[C02-<lambda>-\\u4fee\\u6b63\\u53cd\\u9988]",
+    "tests.test_g3_luna_observations::test_reject_changed_observation[C02-<lambda>-\\u8d26\\u672c]",
+    "tests.test_g3_luna_observations::test_reject_changed_observation[C02-<lambda>-\\u672c\\u8f6e\\u8c03\\u7528]",
+    "tests.test_g3_luna_observations::test_reject_changed_observation[C02-<lambda>-\\u539f\\u59cb\\u89c2\\u6d4b]",
+    "tests.test_g3_luna_observations::test_reject_changed_observation[C03-<lambda>-\\u622a\\u65ad]",
+    "tests.test_g3_luna_observations::test_reject_changed_observation[C03-<lambda>-\\u63a2\\u9488]",
+    "tests.test_g3_luna_observations::test_reject_wrong_group_reference_even_with_recomputed_reply_hash"
+  ]
+}

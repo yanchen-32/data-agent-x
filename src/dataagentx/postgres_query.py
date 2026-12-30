@@ -47,7 +47,7 @@ def _readonly_cursor(connection):
 
 
 @contextmanager
-def authorized_cursor(spec: QuerySpec, compiled: CompiledQuery, connect):
+def authorized_cursor(spec: QuerySpec, compiled: CompiledQuery, connect, *, verify_rule=False):
     """同步查询和受管调查共用实际角色、事务和冻结快照校验。"""
     with closing(connect(spec.database)) as connection, _readonly_cursor(connection) as cursor:
         cursor.execute("SET LOCAL search_path TO pg_catalog")
@@ -55,7 +55,11 @@ def authorized_cursor(spec: QuerySpec, compiled: CompiledQuery, connect):
         cursor.execute("SELECT session_user, current_user, current_setting('transaction_read_only')")
         if cursor.fetchone() != (spec.database.role, spec.database.role, "on"):
             raise forbidden()
-        cursor.execute(compiled.snapshot_check, compiled.parameters)
+        if verify_rule:
+            cursor.execute(compiled.snapshot_check + " AND rule_version = %(rule)s",
+                           dict(compiled.parameters, rule=spec.scope.snapshot_rule_version))
+        else:
+            cursor.execute(compiled.snapshot_check, compiled.parameters)
         scope = spec.scope
         if cursor.fetchall() != [(
             scope.snapshot_hash, scope_instant(scope.payments_through), scope_instant(scope.refunds_through),

@@ -6,6 +6,8 @@ from select import select
 from threading import Event
 from time import monotonic
 
+from .runtime_accounting import Stopped
+
 
 def connect_runtime(target):
     import psycopg2
@@ -21,6 +23,49 @@ class StatementTimeout(TimeoutError):
 class SqlReservation:
     call_id: str
     timeout_ms: int
+
+
+class ReadSession:
+    """一次调查的应用库只读连接。检索与最终核验均可在等待目录时中断。"""
+
+    sent_call = None
+
+    def __init__(self):
+        self.cancelled = Event()
+        self.connection = None
+        self.closed = False
+
+    def cancel(self):
+        self.cancelled.set()
+        conn = self.connection
+        if conn is not None and not conn.closed:
+            conn.cancel()
+
+    def close(self):
+        self.connection = None
+        self.closed = True
+
+    def checkpoint(self):
+        if self.cancelled.is_set():
+            raise Stopped()
+
+    @contextmanager
+    def reading(self, cur, seconds):
+        from psycopg2.errors import QueryCanceled
+
+        self.connection = cur.connection
+        try:
+            self.checkpoint()
+            limit = max(1, int(min(10, seconds) * 1000))
+            cur.execute("SELECT set_config('statement_timeout', %s, true)", (str(limit),))
+            self.checkpoint()
+            yield
+            self.checkpoint()
+        except QueryCanceled as exc:
+            self.checkpoint()
+            raise StatementTimeout("应用库读取超时") from exc
+        finally:
+            self.connection = None
 
 
 class RuntimeSession:

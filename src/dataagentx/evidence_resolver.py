@@ -4,8 +4,14 @@ from collections.abc import Callable
 from uuid import UUID, uuid4
 
 from .evidence_store import EvidenceNotFound, EvidenceStore
+from .scope import (
+    AuthorizationContext,
+    BoundaryError,
+    ScopeSpec,
+    authenticated,
+    invalid,
+)
 from .task_directory import load_task_scope
-from .scope import AuthorizationContext, BoundaryError, ScopeSpec, authenticated, invalid
 
 
 def _path_uuid(value: str, field: str) -> UUID:
@@ -42,7 +48,7 @@ def _authorized_read(current_reader, task_id, operation):
         pass
     except ConnectionError:
         return _error(503, "DEPENDENCY_UNAVAILABLE", "证据服务暂不可用", retryable=True)
-    except Exception:
+    except Exception:  # noqa: BLE001
         # 不能把损坏的 JSON、驱动错误或内部依赖关系传给请求方。
         return _error(500, "INTERNAL_ERROR", "证据读取失败")
     return _error(404, "NOT_FOUND", "未找到证据")
@@ -73,7 +79,27 @@ class EvidenceResolver:
                     scope = load_task_scope(cur, task, auth)
                     binding = self._store._binding(task, scope, auth)
                     self._store._require_binding(cur, binding)
+                    # 兼容早期没有 runtime 列的独立生命周期。受管任务只能公开已提交的引用。
+                    cur.execute("""SELECT phase, jsonb_typeof(to_jsonb(e)->'runtime'), to_jsonb(e)->'runtime'->'chains'
+                                   FROM dax_state.task_events e WHERE task_id=%s
+                                   ORDER BY state_version DESC LIMIT 1""", (str(task),))
+                    phase, managed, chains = cur.fetchone()
+                    if managed not in (None, "null") and (
+                        phase != "terminal" or not chains or not any(str(key) in chain for chain in chains)
+                    ):
+                        raise EvidenceNotFound()
                     document = self._store._read_bound(cur, binding, key, task, scope)
+                    if document["envelope"]["kind"] == "knowledge":
+                        from .knowledge_evidence import verify_reference
+                        from .runtime_events import current
+
+                        state = current(cur, task)[0]
+                        plan = state.get("knowledge")
+                        if (state["status"] != "completed" or not plan or not chains
+                                or len(chains[-1]) != len(plan["required"])
+                                or str(key) not in chains[-1]):
+                            raise EvidenceNotFound()
+                        verify_reference(state, scope, document, chains[-1].index(str(key)))
             return 200, document["envelope"]
 
         return _authorized_read(self._current_reader, task_id, read)

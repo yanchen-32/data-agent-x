@@ -2,14 +2,19 @@
 
 from uuid import UUID, uuid4
 
+from .agent_evidence import tool_result
 from .claims import MAX_CLAIMS, TOTAL_FACTS
 from .evidence_store import EvidenceError, EvidenceNotFound, canonical, fingerprint
 from .http_contract import validate
 from .investigation_report import REPORT_POLICY, scope_notes, stopped_report
+from .knowledge_evidence import include_knowledge
+from .knowledge_policy import registered_plans
 from .runtime_accounting import budget, call_record, close_calls, elapsed, timing, utc
 from .scope import SCHEMA_VERSION, BoundaryError
 from .task_directory import load_task_scope
 from .task_lifecycle import _terminal
+
+MOCK_NOTE = "本次采用离线 Mock 规划，模型请求和用量为模拟记录，未调用外部模型。"
 
 
 def current(cur, task):
@@ -24,11 +29,14 @@ def current(cur, task):
     if not row:
         raise EvidenceNotFound()
     s, body, report_id, version, config, digest, *identity = row
+    plan = config.get("knowledge_plans", {}).get(s["request"].get("requested_scope_id"))
     if (
         s["task_id"] != str(task)
         or fingerprint(config) != digest
         or digest != s["config_hash"]
         or s.get("report_policy") != config.get("report_policy")
+        or s.get("planner_mode") != config.get("provider", {}).get("mode")
+        or s.get("knowledge") != (plan if s["scope_hash"] is not None else None)
         or identity
         != [s[k] for k in ("principal_id", "domain_id", "auth_version", "status", "phase", "state_version")]
     ):
@@ -45,6 +53,8 @@ def permitted(cur, s, reader):
         raise EvidenceNotFound()
     if s["scope_hash"] is None:
         return None
+    if s.get("knowledge") != registered_plans(reader).get(key):
+        raise EvidenceNotFound()
     scope = load_task_scope(cur, UUID(s["task_id"]), auth)
     if scope.scope_hash != s["scope_hash"] or reader.scopes[key]["snapshot_id"] != scope.snapshot_id:
         raise EvidenceNotFound()
@@ -60,6 +70,9 @@ def bind(cur, store, s, reader, scope):
         binding,
     )
     s.update(scope_hash=scope.scope_hash, scope_version=scope.scope_version)
+    plan = registered_plans(reader).get(s["request"]["requested_scope_id"])
+    if plan is not None:
+        s["knowledge"] = plan
 
 
 def append(cur, s, now, *, status=None, phase=None, scope=None, reason=None, body=None, report_id=None):
@@ -81,6 +94,8 @@ def append(cur, s, now, *, status=None, phase=None, scope=None, reason=None, bod
         close_calls(s, now)
         for call in s["calls"]:
             if call["outcome"] != "released":
+                if s.get("planner_mode") and call["kind"] == "tool" and "result" not in call:
+                    call["result"] = call.get("observation") or tool_result(s, call, reason=reason)
                 record = call_record(s["task_id"], call)
                 cur.execute(
                     """INSERT INTO dax_state.call_records
@@ -137,6 +152,8 @@ def task_view(s, scope, now):
     elif s["region_source"] == "default":
         regions = s["request"]["filters"]["region_ids"]
         limitations.append("已采用服务端登记的默认范围，" + (f"地区 ID 为 {regions[0]}。" if regions else "覆盖全域。"))
+    if s.get("planner_mode") == "mock":
+        limitations.append(MOCK_NOTE)
     fields = {
         k: s[k]
         for k in (
@@ -161,7 +178,7 @@ def task_view(s, scope, now):
     )
 
 
-def _claim_limits(sources):
+def _claim_limits(sources, *, reserved=0):
     """按维度均分报告空间。小维度用不完的容量留给其他维度。"""
     needs = []
     for docs in sources:
@@ -174,7 +191,7 @@ def _claim_limits(sources):
                 extra += 4  # 两窗未知组 N、U。
         needs.append(TOTAL_FACTS + extra)
 
-    left = MAX_CLAIMS
+    left = MAX_CLAIMS - reserved
     limits = [0] * len(needs)
     for i, index in enumerate(sorted(range(len(needs)), key=needs.__getitem__)):
         limits[index] = min(needs[index], left // (len(needs) - i))
@@ -189,20 +206,43 @@ def _totals(body):
     ]
 
 
-def verified_body(cur, store, reader, scope, task, chains, *, _legacy=False):
+def verified_body(cur, store, reader, scope, task, chains, *, state=None, _legacy=False):
     binding = store._binding(task, scope, reader.auth)
     store._require_binding(cur, binding)
+    plan = state.get("knowledge") if state else None
+    knowledge = []
+    if plan and len(chains) == max(1, len(scope.dimensions)) + 1:
+        chains, ids = chains[:-1], chains[-1]
+        if not 1 <= len(ids) == len(plan["required"]) <= 5 or len(set(ids)) != len(ids):
+            raise EvidenceError("规则片段引用缺失或重复")
+        knowledge = [store._read_bound(cur, binding, UUID(k), task, scope) for k in ids]
     if not 1 <= len(chains) <= 3 or any(not 1 <= len(keys) <= 4 for keys in chains):
         raise EvidenceError("调查证据链数量不匹配")
+    keys = [key for chain in chains for key in chain]
+    if plan and len(chains) > 1:
+        if any(chain[:2] != chains[0][:2] for chain in chains[1:]):
+            raise EvidenceError("各维度必须引用首个质量与总体")
+        keys = list(chains[0]) + [k for chain in chains[1:] for k in chain[2:]]
+    if len(set(keys)) != len(keys):
+        raise EvidenceError("证据引用重复")
     sources = [
         [store._read_bound(cur, binding, UUID(key), task, scope) for key in keys] for keys in chains
     ]
-    limits = [None] * len(sources) if _legacy else _claim_limits(sources)
+    if plan and len(chains) == 1 and len(sources[0]) == 2:
+        quality, group = (d["envelope"] for d in sources[0])
+        if (quality["kind"] == "quality" and quality["payload"]["comparable"]
+                and group["kind"] == "query" and group["payload"]["truncated"]
+                and group["upstream_ids"] == [quality["evidence_id"]] and not knowledge):
+            return "insufficient_evidence", "DATA_NOT_COMPARABLE", {
+                "evidence_refs": chains[0], "claims": [], "reasons": ["分组结果超出查询行数上限"],
+                "reused_quality": True,
+            }
+    limits = [None] * len(sources) if _legacy else _claim_limits(sources, reserved=len(knowledge))
     results = []
     for docs, limit in zip(sources, limits, strict=True):
         status, reason, body = _terminal(task, scope, docs, claim_limit=limit)
         if status != "completed":
-            if len(chains) != 1:
+            if len(chains) != 1 or knowledge:
                 raise EvidenceError("不能混合阻断与已发布结果")
             return status, reason, body
         results.append(body)
@@ -216,7 +256,7 @@ def verified_body(cur, store, reader, scope, task, chains, *, _legacy=False):
                 raise EvidenceError("各维度的总体事实不一致")
     combined = dict(results[0])
     combined["claims"] = [c for result in results for c in result["claims"]]
-    combined["evidence_refs"] = [key for result in results for key in result["evidence_refs"]]
+    combined["evidence_refs"] = list(dict.fromkeys(key for result in results for key in result["evidence_refs"]))
     combined["markdown"] = "\n---\n\n".join(result["markdown"] for result in results)
     if not _legacy:
         combined["limitations"] = list(dict.fromkeys(note for r in results for note in r["limitations"]))
@@ -226,6 +266,8 @@ def verified_body(cur, store, reader, scope, task, chains, *, _legacy=False):
                 if c["dimension_id"] == dimension and c["kind"] == "fact"
             )
             combined["quality_summary"] += f"{dimension} 维度{summary}。"
+    if plan:
+        include_knowledge(combined, state, scope, knowledge)
     # 为执行时钟、口径来源与配置摘要预留空间。
     if (len(combined["claims"]) > MAX_CLAIMS or len(combined["quality_summary"]) > 4096
             or len(combined["markdown"]) > 200000 - (0 if _legacy else 4096)):
@@ -242,7 +284,7 @@ def report_view(cur, store, reader, scope, row, now):
         raise EvidenceError("未知的报告策略")
     if s["chains"]:
         status, reason, verified = verified_body(
-            cur, store, reader, scope, UUID(s["task_id"]), s["chains"], _legacy=policy is None
+            cur, store, reader, scope, UUID(s["task_id"]), s["chains"], state=s, _legacy=policy is None
         )
         if (status, reason, canonical(verified)) != (s["status"], s["reason_code"], canonical(body)):
             raise EvidenceError("终态与证据不一致")
@@ -291,4 +333,11 @@ def report_view(cur, store, reader, scope, row, now):
         f"工具 {b['tool_calls_sent']} 次，模型 {b['model_calls_sent']} 次。\n"
         f"\n配置摘要 `{s['config_hash']}`。\n"
     )
+    if s.get("planner_mode") == "mock":
+        data["limitations"] = [*data["limitations"], MOCK_NOTE]
+        data["markdown"] += (
+            f"\n{MOCK_NOTE}用量核对状态为 `{b['usage_reconciliation_status']}`。"
+            f"输入估算 {b['input_tokens_estimated']}，请求输出上限合计 {b['output_tokens_requested_cap']}。"
+            f"未知用量保留输入 {b['input_tokens_unknown_reserved']}、输出 {b['output_tokens_unknown_reserved']}。\n"
+        )
     return validate("ReportView", data)

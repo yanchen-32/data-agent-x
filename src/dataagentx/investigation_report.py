@@ -46,11 +46,25 @@ _RECOVERY = {
     "分组结果超出查询行数上限": "确认可缩小的授权范围或选择组数较少的维度，重新取得完整分组。",
     "缺少完整质量证据": "补齐匹配授权快照及规则版本的完整质量证据。",
     "QUALITY_EVIDENCE_MISSING": "补齐匹配授权快照及规则版本的完整质量证据。",
+    "KNOWLEDGE_UNAVAILABLE": "请核实知识快照审批状态、版本指纹及当前授权，再重新调查。",
+    "KNOWLEDGE_INCOMPLETE": "请核对必要规则的文档版本、适用时间和检索范围，补齐证据后重新调查。",
     "USER_CANCELLED": "如需继续调查，请确认原请求的范围后重新发起。",
     "CLARIFICATION_EXPIRED": "重新发起调查，并在澄清时限内确认缺失或冲突的口径。",
     "QUEUE_WAIT_TIMEOUT": "待执行槽可用后重新发起调查。",
     "ACTIVE_DEADLINE_EXCEEDED": "执行超时，请确认能否减少维度或缩小范围后再试。",
     "CALL_BUDGET_EXCEEDED": "调用额度已耗尽，请核对额度并减少分析维度后再试。",
+    "RUN_CALL_LIMIT": "本轮模型请求额度已用完，请先复核本轮调用记录。",
+    "RUN_COST_LIMIT": "下一次模型请求将超出本轮费用预算，请先复核用量和预留。",
+    "ESTIMATE_EXCEEDED": "本轮出现超过估算的用量，请先核对计量记录与估算方法。",
+    "OUTPUT_CAP_UNSUPPORTED": "请核对本轮模型支持的单次输出上限。",
+    "ACTION_DENIED": "规划动作或引用未获授权，请核实登记工具与调查范围。",
+    "INCOMPLETE_PLAN": "调查尚缺必需证据，请核对规划配置后重新调查。",
+    "NO_PROGRESS": "重复动作未补充必需证据，请核对规划策略。",
+    "MODEL_INVALID_RESPONSE": "请核对规划响应与冻结动作契约。",
+    "MODEL_TIMEOUT": "规划请求超时，请核对服务状态和调用记录。",
+    "MODEL_NOT_SENT": "规划请求未发出，请检查适配器配置。",
+    "MODEL_DISPATCH_UNKNOWN": "规划请求的发送状态不明，请先核对调用和用量。",
+    "MODEL_ERROR": "规划服务异常，请核对适配器与用量记录。",
     "PROCESS_RESTARTED": "服务已重启，确认运行环境恢复后重新发起调查。",
     "DB_TIMEOUT": "数据库操作超时，请确认数据服务恢复后再试。",
     "DEPENDENCY_UNAVAILABLE": "依赖服务暂不可用，请确认服务及授权目录恢复后再试。",
@@ -92,8 +106,11 @@ def stopped_report(state, scope, body):
             windows = "、".join(("基期", "当前期")[i] for i in body["empty_windows"])
             summary += f"。无有效支付的窗口为{windows}。"
 
+    knowledge_missing = state["reason_code"] in ("KNOWLEDGE_UNAVAILABLE", "KNOWLEDGE_INCOMPLETE")
+    if knowledge_missing:
+        summary = "缺少可核验的必要业务规则，未发布调查结论。"
     remedies = [_RECOVERY.get(item, "请核对登记的调查口径与数据完整性。") for item in body["reasons"]]
-    if state["status"] == "insufficient_evidence":
+    if state["status"] == "insufficient_evidence" and not knowledge_missing:
         remedies.append(
             "如需修改数据，保留原快照并创建、审批修复快照。按新授权口径重新执行完整质量检查，"
             "全部准入条件满足后再比较。"
@@ -115,8 +132,9 @@ def stopped_report(state, scope, body):
     ]
     if body["evidence_refs"]:
         lines.extend(["", "## 证据索引", ""])
+        labels = ("质量检查", "分组查询") if body.get("reused_quality") else ("质量检查", "总体查询", "分组查询")
         for i, key in enumerate(body["evidence_refs"]):
-            lines.append(f"- {('质量检查', '总体查询', '分组查询')[i]} {_code(key)}")
+            lines.append(f"- {labels[i]} {_code(key)}")
     return {
         "quality_summary": summary,
         "limitations": [impact, *remedies],

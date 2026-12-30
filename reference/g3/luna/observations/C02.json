@@ -1,0 +1,471 @@
+{
+  "case": "C02",
+  "provider": {
+    "mode": "mock",
+    "model": "gpt-6-luna",
+    "version": "relay-groups-v1-e7561eca085c413fdfe5fbd17e2548f7d780a3be57ddd0400af19bf9ca9096ba",
+    "estimator": "ceil-utf8-bytes-div-3",
+    "transport": "httpx-mock-relay"
+  },
+  "task_id": "37f9a405-ee56-4505-a9a0-d7c9c6106334",
+  "scope_hash": "8d4d029051af25c109d897577b497adb2223668d0b75c4a2b38a5382271e42b3",
+  "config_hash": "d3e35c54a89172a52a4527b7be3cc5bce6eeee1dd38ced609d23f25d7b77a702",
+  "status": "completed",
+  "reason": null,
+  "budget": {
+    "tool_calls_sent": 3,
+    "model_calls_sent": 3,
+    "accounting_mode": "audited",
+    "active_elapsed_ms": 9861,
+    "semantic_repairs": 1,
+    "input_tokens_estimated": 2522,
+    "output_tokens_requested_cap": 1500,
+    "input_tokens_known": 0,
+    "input_tokens_unknown_reserved": 2522,
+    "input_tokens_pending": 0,
+    "output_tokens_known": 0,
+    "output_tokens_unknown_reserved": 1500,
+    "output_tokens_pending": 0,
+    "usage_reconciliation_status": "unknown"
+  },
+  "claims": 9,
+  "refs": [
+    "ddeee392-0e9d-44cb-8f18-f675a94f5081",
+    "653a9652-efb8-4bb5-84d2-ea70b8524639",
+    "30a0b521-9d17-46e7-b34d-fb37d9cba9eb"
+  ],
+  "calls": [
+    {
+      "call_id": "9a572713-59de-46b9-8430-83f296df425a",
+      "name": "quality.check",
+      "outcome": "returned",
+      "usage": "not_applicable",
+      "duration_ms": 14,
+      "estimate": 0,
+      "cap": 0,
+      "attempt": 1,
+      "logical_operation_id": "9a572713-59de-46b9-8430-83f296df425a"
+    },
+    {
+      "call_id": "7264a544-91ea-49d1-9e00-70ffb7e79088",
+      "name": "sql.query",
+      "outcome": "returned",
+      "usage": "not_applicable",
+      "duration_ms": 12,
+      "estimate": 0,
+      "cap": 0,
+      "attempt": 1,
+      "logical_operation_id": "7264a544-91ea-49d1-9e00-70ffb7e79088"
+    },
+    {
+      "call_id": "d6120768-5557-467e-aeda-77894ea77a42",
+      "name": "planner",
+      "request_hash": "d3bb3dcec4f03ae551c9285888d4f8c3c4578a3a0a6e0343a9fb600ff98d3ea3",
+      "outcome": "returned",
+      "usage": "unknown",
+      "reason_code": "MODEL_INVALID_RESPONSE",
+      "duration_ms": 11,
+      "estimate": 806,
+      "cap": 500,
+      "attempt": 1,
+      "logical_operation_id": "3df71d65-25e7-46f2-b8d5-fbfe982d1300"
+    },
+    {
+      "call_id": "cf380b43-706a-4a7a-aa04-574acd14943b",
+      "name": "planner",
+      "request_hash": "a54248f4b134ee7bc16374718ac72fa773adce114275feddbc6907fe8186f63e",
+      "outcome": "returned",
+      "decision": "knowledge.search",
+      "usage": "unknown",
+      "reason_code": null,
+      "duration_ms": 4332,
+      "estimate": 821,
+      "cap": 500,
+      "attempt": 1,
+      "logical_operation_id": "ee0cf2d5-aee5-4b28-8760-de21982dbb58"
+    },
+    {
+      "call_id": "f39ea970-e1f7-4cb3-92aa-5310df0317dc",
+      "name": "knowledge.search",
+      "request_hash": "8152bcabc96e6edfa04a94c2ca5b3d4e1b63a330ce957c1fb517daa158ae9a65",
+      "outcome": "returned",
+      "usage": "not_applicable",
+      "duration_ms": 26,
+      "estimate": 0,
+      "cap": 0,
+      "attempt": 1,
+      "logical_operation_id": "f39ea970-e1f7-4cb3-92aa-5310df0317dc"
+    },
+    {
+      "call_id": "2f054ece-59f8-4625-bb11-cf819ee983a0",
+      "name": "planner",
+      "request_hash": "f332c3b3fd26549f48a798c6a2620f3ac927983898c9977422a02bf352897c04",
+      "outcome": "returned",
+      "decision": "finish",
+      "usage": "unknown",
+      "reason_code": null,
+      "duration_ms": 5085,
+      "estimate": 895,
+      "cap": 500,
+      "attempt": 1,
+      "logical_operation_id": "2555d661-7a23-42c7-869e-f3bb8eb55da6"
+    }
+  ],
+  "verification": {
+    "oracle": {
+      "source": "11_single_region_channel_grouping.json",
+      "sha256": "d652f050a45279f86b5900b76fdb1327ad9cefdaa114ad61a5d8e6457038f6f8",
+      "counts": [
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "delta": "5/12",
+      "dimensions": {}
+    },
+    "quote_hash": "eea0c85383d75b61ba8a959aa5386243c64e3b3a21429d974d81e4ac4788a28f",
+    "knowledge_hash": "4f760082676f8333ce18267315a547f51f94f9445330abf5b8178636485fd584"
+  },
+  "turns": [
+    {
+      "call_id": "d6120768-5557-467e-aeda-77894ea77a42",
+      "request_hash": "d3bb3dcec4f03ae551c9285888d4f8c3c4578a3a0a6e0343a9fb600ff98d3ea3",
+      "context": {
+        "completed_dimensions": [],
+        "feedback": null,
+        "history": [],
+        "knowledge_search": {
+          "query": "西北渠道退款规则",
+          "scope_hash": "8d4d029051af25c109d897577b497adb2223668d0b75c4a2b38a5382271e42b3",
+          "top_k": 5
+        },
+        "observations": [
+          {
+            "name": "quality.check",
+            "result": {
+              "call_id": "9a572713-59de-46b9-8430-83f296df425a",
+              "complete": true,
+              "duration_ms": 14,
+              "evidence_ids": [
+                "ddeee392-0e9d-44cb-8f18-f675a94f5081"
+              ],
+              "reason_code": null,
+              "status": "ok",
+              "truncated": false,
+              "usage": {
+                "currency": null,
+                "estimated_cost": null,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "price_config_id": null,
+                "status": "known"
+              }
+            },
+            "template_id": null
+          },
+          {
+            "name": "sql.query",
+            "result": {
+              "call_id": "7264a544-91ea-49d1-9e00-70ffb7e79088",
+              "complete": true,
+              "duration_ms": 12,
+              "evidence_ids": [
+                "653a9652-efb8-4bb5-84d2-ea70b8524639"
+              ],
+              "reason_code": null,
+              "status": "ok",
+              "truncated": false,
+              "usage": {
+                "currency": null,
+                "estimated_cost": null,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "price_config_id": null,
+                "status": "known"
+              }
+            },
+            "template_id": "cohort_totals"
+          }
+        ],
+        "scope": {
+          "as_of": "2026-09-23T00:00:00.000000Z",
+          "business_timezone": "UTC",
+          "dimensions": [],
+          "domain_id": "domain_m02_a",
+          "filters": {
+            "region_ids": [
+              "region_northwest"
+            ]
+          },
+          "horizon_seconds": 604800,
+          "knowledge_snapshot_hash": "dc4bed25b8281fc9b2bec9fa1ec9d9cf497220832125e5d5173a6b871bb65da8",
+          "knowledge_snapshot_id": "it_c945b44f20b2487fa2b174b3fe5b020a",
+          "metric_id": "refund_rate_order_horizon",
+          "metric_version": "r0-test-metric",
+          "schema_version": "1.2",
+          "scope_hash": "8d4d029051af25c109d897577b497adb2223668d0b75c4a2b38a5382271e42b3",
+          "scope_id": "0851a2f3-bc62-44ac-876b-830e4435a88d",
+          "scope_version": 1,
+          "snapshot_hash": "4825204c93edbd3406d47f9c9e5929f38af9a02823ca8a50fe01d587047f28bd",
+          "snapshot_id": "g1-04-r0-test-b591e17e88984687a2a72fbff9cb57b1",
+          "watermark": {
+            "payments_through": "2026-09-15T00:00:00.000000Z",
+            "refunds_through": "2026-09-23T00:00:00.000000Z"
+          },
+          "windows": [
+            {
+              "end": "2026-09-08T00:00:00.000000Z",
+              "start": "2026-09-01T00:00:00.000000Z"
+            },
+            {
+              "end": "2026-09-15T00:00:00.000000Z",
+              "start": "2026-09-08T00:00:00.000000Z"
+            }
+          ]
+        },
+        "turn": 1
+      },
+      "policy_hash": "53cf86dfdda5c569583a3424d30bf7fdadf234b680706663d6cc8b5a9adf64e9",
+      "cap": 500,
+      "source": "injected",
+      "text": "{",
+      "reply_hash": "e08e437cb3c6bc0c917c14d6b52cf8a5cea06cde15cff3a889a09a4710ce3b6d"
+    },
+    {
+      "call_id": "cf380b43-706a-4a7a-aa04-574acd14943b",
+      "request_hash": "a54248f4b134ee7bc16374718ac72fa773adce114275feddbc6907fe8186f63e",
+      "context": {
+        "completed_dimensions": [],
+        "feedback": "MODEL_INVALID_RESPONSE",
+        "history": [
+          "MODEL_INVALID_RESPONSE"
+        ],
+        "knowledge_search": {
+          "query": "西北渠道退款规则",
+          "scope_hash": "8d4d029051af25c109d897577b497adb2223668d0b75c4a2b38a5382271e42b3",
+          "top_k": 5
+        },
+        "observations": [
+          {
+            "name": "quality.check",
+            "result": {
+              "call_id": "9a572713-59de-46b9-8430-83f296df425a",
+              "complete": true,
+              "duration_ms": 14,
+              "evidence_ids": [
+                "ddeee392-0e9d-44cb-8f18-f675a94f5081"
+              ],
+              "reason_code": null,
+              "status": "ok",
+              "truncated": false,
+              "usage": {
+                "currency": null,
+                "estimated_cost": null,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "price_config_id": null,
+                "status": "known"
+              }
+            },
+            "template_id": null
+          },
+          {
+            "name": "sql.query",
+            "result": {
+              "call_id": "7264a544-91ea-49d1-9e00-70ffb7e79088",
+              "complete": true,
+              "duration_ms": 12,
+              "evidence_ids": [
+                "653a9652-efb8-4bb5-84d2-ea70b8524639"
+              ],
+              "reason_code": null,
+              "status": "ok",
+              "truncated": false,
+              "usage": {
+                "currency": null,
+                "estimated_cost": null,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "price_config_id": null,
+                "status": "known"
+              }
+            },
+            "template_id": "cohort_totals"
+          }
+        ],
+        "scope": {
+          "as_of": "2026-09-23T00:00:00.000000Z",
+          "business_timezone": "UTC",
+          "dimensions": [],
+          "domain_id": "domain_m02_a",
+          "filters": {
+            "region_ids": [
+              "region_northwest"
+            ]
+          },
+          "horizon_seconds": 604800,
+          "knowledge_snapshot_hash": "dc4bed25b8281fc9b2bec9fa1ec9d9cf497220832125e5d5173a6b871bb65da8",
+          "knowledge_snapshot_id": "it_c945b44f20b2487fa2b174b3fe5b020a",
+          "metric_id": "refund_rate_order_horizon",
+          "metric_version": "r0-test-metric",
+          "schema_version": "1.2",
+          "scope_hash": "8d4d029051af25c109d897577b497adb2223668d0b75c4a2b38a5382271e42b3",
+          "scope_id": "0851a2f3-bc62-44ac-876b-830e4435a88d",
+          "scope_version": 1,
+          "snapshot_hash": "4825204c93edbd3406d47f9c9e5929f38af9a02823ca8a50fe01d587047f28bd",
+          "snapshot_id": "g1-04-r0-test-b591e17e88984687a2a72fbff9cb57b1",
+          "watermark": {
+            "payments_through": "2026-09-15T00:00:00.000000Z",
+            "refunds_through": "2026-09-23T00:00:00.000000Z"
+          },
+          "windows": [
+            {
+              "end": "2026-09-08T00:00:00.000000Z",
+              "start": "2026-09-01T00:00:00.000000Z"
+            },
+            {
+              "end": "2026-09-15T00:00:00.000000Z",
+              "start": "2026-09-08T00:00:00.000000Z"
+            }
+          ]
+        },
+        "turn": 2
+      },
+      "policy_hash": "53cf86dfdda5c569583a3424d30bf7fdadf234b680706663d6cc8b5a9adf64e9",
+      "cap": 500,
+      "source": "gpt-6-luna",
+      "text": "{\"action_type\":\"tool\",\"contract_version\":\"1.2\",\"tool_name\":\"knowledge.search\",\"arguments\":{\"query\":\"西北渠道退款规则\",\"top_k\":5,\"scope_hash\":\"8d4d029051af25c109d897577b497adb2223668d0b75c4a2b38a5382271e42b3\"},\"input_evidence_ids\":[],\"decision_summary\":\"无需维度分解，按要求申请登记的规则查询。\"}\n",
+      "reply_hash": "7d88baf43a1d9f4187f44cc700c779b8cff28e3ff72cb8da8ec65593c6ace344"
+    },
+    {
+      "call_id": "2f054ece-59f8-4625-bb11-cf819ee983a0",
+      "request_hash": "f332c3b3fd26549f48a798c6a2620f3ac927983898c9977422a02bf352897c04",
+      "context": {
+        "completed_dimensions": [],
+        "feedback": null,
+        "history": [
+          "MODEL_INVALID_RESPONSE",
+          "knowledge.search"
+        ],
+        "observations": [
+          {
+            "name": "quality.check",
+            "result": {
+              "call_id": "9a572713-59de-46b9-8430-83f296df425a",
+              "complete": true,
+              "duration_ms": 14,
+              "evidence_ids": [
+                "ddeee392-0e9d-44cb-8f18-f675a94f5081"
+              ],
+              "reason_code": null,
+              "status": "ok",
+              "truncated": false,
+              "usage": {
+                "currency": null,
+                "estimated_cost": null,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "price_config_id": null,
+                "status": "known"
+              }
+            },
+            "template_id": null
+          },
+          {
+            "name": "sql.query",
+            "result": {
+              "call_id": "7264a544-91ea-49d1-9e00-70ffb7e79088",
+              "complete": true,
+              "duration_ms": 12,
+              "evidence_ids": [
+                "653a9652-efb8-4bb5-84d2-ea70b8524639"
+              ],
+              "reason_code": null,
+              "status": "ok",
+              "truncated": false,
+              "usage": {
+                "currency": null,
+                "estimated_cost": null,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "price_config_id": null,
+                "status": "known"
+              }
+            },
+            "template_id": "cohort_totals"
+          },
+          {
+            "name": "knowledge.search",
+            "result": {
+              "call_id": "f39ea970-e1f7-4cb3-92aa-5310df0317dc",
+              "complete": true,
+              "duration_ms": 26,
+              "evidence_ids": [
+                "30a0b521-9d17-46e7-b34d-fb37d9cba9eb"
+              ],
+              "reason_code": null,
+              "status": "ok",
+              "truncated": false,
+              "usage": {
+                "currency": null,
+                "estimated_cost": null,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "price_config_id": null,
+                "status": "known"
+              }
+            },
+            "template_id": null
+          }
+        ],
+        "scope": {
+          "as_of": "2026-09-23T00:00:00.000000Z",
+          "business_timezone": "UTC",
+          "dimensions": [],
+          "domain_id": "domain_m02_a",
+          "filters": {
+            "region_ids": [
+              "region_northwest"
+            ]
+          },
+          "horizon_seconds": 604800,
+          "knowledge_snapshot_hash": "dc4bed25b8281fc9b2bec9fa1ec9d9cf497220832125e5d5173a6b871bb65da8",
+          "knowledge_snapshot_id": "it_c945b44f20b2487fa2b174b3fe5b020a",
+          "metric_id": "refund_rate_order_horizon",
+          "metric_version": "r0-test-metric",
+          "schema_version": "1.2",
+          "scope_hash": "8d4d029051af25c109d897577b497adb2223668d0b75c4a2b38a5382271e42b3",
+          "scope_id": "0851a2f3-bc62-44ac-876b-830e4435a88d",
+          "scope_version": 1,
+          "snapshot_hash": "4825204c93edbd3406d47f9c9e5929f38af9a02823ca8a50fe01d587047f28bd",
+          "snapshot_id": "g1-04-r0-test-b591e17e88984687a2a72fbff9cb57b1",
+          "watermark": {
+            "payments_through": "2026-09-15T00:00:00.000000Z",
+            "refunds_through": "2026-09-23T00:00:00.000000Z"
+          },
+          "windows": [
+            {
+              "end": "2026-09-08T00:00:00.000000Z",
+              "start": "2026-09-01T00:00:00.000000Z"
+            },
+            {
+              "end": "2026-09-15T00:00:00.000000Z",
+              "start": "2026-09-08T00:00:00.000000Z"
+            }
+          ]
+        },
+        "turn": 3
+      },
+      "policy_hash": "53cf86dfdda5c569583a3424d30bf7fdadf234b680706663d6cc8b5a9adf64e9",
+      "cap": 500,
+      "source": "gpt-6-luna",
+      "text": "{\"action_type\":\"finish\",\"candidate_claims\":[],\"limitations\":[]}\n",
+      "reply_hash": "81ed7f0c4e5f7e40c620a4cd10ac1727028d169cca12f7987e869fa43c85348b"
+    }
+  ]
+}

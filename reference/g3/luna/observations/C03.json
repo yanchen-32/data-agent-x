@@ -1,0 +1,330 @@
+{
+  "case": "C03",
+  "provider": {
+    "mode": "mock",
+    "model": "gpt-6-luna",
+    "version": "relay-groups-v1-e7561eca085c413fdfe5fbd17e2548f7d780a3be57ddd0400af19bf9ca9096ba",
+    "estimator": "ceil-utf8-bytes-div-3",
+    "transport": "httpx-mock-relay"
+  },
+  "task_id": "9c7a0ee3-d8b7-47fb-b06b-8092ce2a432d",
+  "scope_hash": "c66f1be75c7d108d2b99602288052a53d7f0a3d9806556863f21b3e1692560a0",
+  "config_hash": "a30432dddf60d8d8dc6202a702eec6cb83b74aa4420a18192434fa90c903578b",
+  "status": "insufficient_evidence",
+  "reason": "DATA_NOT_COMPARABLE",
+  "budget": {
+    "tool_calls_sent": 3,
+    "model_calls_sent": 2,
+    "accounting_mode": "audited",
+    "active_elapsed_ms": 9762,
+    "semantic_repairs": 0,
+    "input_tokens_estimated": 1651,
+    "output_tokens_requested_cap": 1000,
+    "input_tokens_known": 0,
+    "input_tokens_unknown_reserved": 1651,
+    "input_tokens_pending": 0,
+    "output_tokens_known": 0,
+    "output_tokens_unknown_reserved": 1000,
+    "output_tokens_pending": 0,
+    "usage_reconciliation_status": "unknown"
+  },
+  "claims": 0,
+  "refs": [
+    "5c9f295f-3f80-4f28-ba48-3e117b6a6db1",
+    "c1c39e0c-c7d4-4c6e-96fd-e92f76c82f04",
+    "ac169492-bb01-4c71-9b57-6dfffc1ba331"
+  ],
+  "calls": [
+    {
+      "call_id": "3ba325b6-abdd-4da7-9285-a1c4c254db46",
+      "name": "quality.check",
+      "outcome": "returned",
+      "usage": "not_applicable",
+      "duration_ms": 149,
+      "estimate": 0,
+      "cap": 0,
+      "attempt": 1,
+      "logical_operation_id": "3ba325b6-abdd-4da7-9285-a1c4c254db46"
+    },
+    {
+      "call_id": "a93fd3df-c3ba-4cfa-b9b6-078502be06d6",
+      "name": "sql.query",
+      "outcome": "returned",
+      "usage": "not_applicable",
+      "duration_ms": 11,
+      "estimate": 0,
+      "cap": 0,
+      "attempt": 1,
+      "logical_operation_id": "a93fd3df-c3ba-4cfa-b9b6-078502be06d6"
+    },
+    {
+      "call_id": "d5691d7d-b501-4aa9-b27a-6356a10d434f",
+      "name": "planner",
+      "request_hash": "2e1f374051a230238743607cf04673444b24aed589a172a0ff68ed0b8d8d2837",
+      "outcome": "returned",
+      "decision": "sql.query",
+      "usage": "unknown",
+      "reason_code": null,
+      "duration_ms": 4380,
+      "estimate": 735,
+      "cap": 500,
+      "attempt": 1,
+      "logical_operation_id": "12468a77-bd8a-468a-95d6-efd73418d734"
+    },
+    {
+      "call_id": "109dea55-7300-48a3-8d4b-05dc11df08b2",
+      "name": "sql.query",
+      "outcome": "returned",
+      "usage": "not_applicable",
+      "duration_ms": 1082,
+      "estimate": 0,
+      "cap": 0,
+      "attempt": 1,
+      "logical_operation_id": "109dea55-7300-48a3-8d4b-05dc11df08b2"
+    },
+    {
+      "call_id": "7c6eac48-67cd-4831-8681-3a8eaeec97e1",
+      "name": "planner",
+      "request_hash": "64b8206cc660993c0d312bedd95b2c8953a84cf5149e7c7f46565c52a4b0773f",
+      "outcome": "returned",
+      "decision": "finish",
+      "usage": "unknown",
+      "reason_code": null,
+      "duration_ms": 3680,
+      "estimate": 916,
+      "cap": 500,
+      "attempt": 1,
+      "logical_operation_id": "f0cbdf22-840d-42cc-b9e6-664b2d6dd474"
+    }
+  ],
+  "verification": {
+    "truncated": true,
+    "probe_rows": 1001
+  },
+  "turns": [
+    {
+      "call_id": "d5691d7d-b501-4aa9-b27a-6356a10d434f",
+      "request_hash": "2e1f374051a230238743607cf04673444b24aed589a172a0ff68ed0b8d8d2837",
+      "context": {
+        "completed_dimensions": [],
+        "feedback": null,
+        "history": [],
+        "observations": [
+          {
+            "name": "quality.check",
+            "result": {
+              "call_id": "3ba325b6-abdd-4da7-9285-a1c4c254db46",
+              "complete": true,
+              "duration_ms": 149,
+              "evidence_ids": [],
+              "reason_code": null,
+              "status": "ok",
+              "truncated": false,
+              "usage": {
+                "currency": null,
+                "estimated_cost": null,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "price_config_id": null,
+                "status": "known"
+              }
+            },
+            "template_id": null
+          },
+          {
+            "name": "sql.query",
+            "result": {
+              "call_id": "a93fd3df-c3ba-4cfa-b9b6-078502be06d6",
+              "complete": true,
+              "duration_ms": 11,
+              "evidence_ids": [],
+              "reason_code": null,
+              "status": "ok",
+              "truncated": false,
+              "usage": {
+                "currency": null,
+                "estimated_cost": null,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "price_config_id": null,
+                "status": "known"
+              }
+            },
+            "template_id": "cohort_totals"
+          }
+        ],
+        "scope": {
+          "as_of": "2026-09-23T00:00:00.000000Z",
+          "business_timezone": "UTC",
+          "dimensions": [
+            "channel"
+          ],
+          "domain_id": "domain_m02_a",
+          "filters": {
+            "region_ids": [
+              "region_northwest"
+            ]
+          },
+          "horizon_seconds": 604800,
+          "knowledge_snapshot_hash": "8972fbbd3f7ba1a859ff065be933ce649ccfc1c96d316b458cb1f200fc8c3d7a",
+          "knowledge_snapshot_id": "it_6d26d27a90b241a39843cd07ad847fae",
+          "metric_id": "refund_rate_order_horizon",
+          "metric_version": "r0-test-metric",
+          "schema_version": "1.2",
+          "scope_hash": "c66f1be75c7d108d2b99602288052a53d7f0a3d9806556863f21b3e1692560a0",
+          "scope_id": "aaadc634-f065-45cc-b2bb-c9865722a413",
+          "scope_version": 1,
+          "snapshot_hash": "059d113fda6d2f7292de8b17211217075413795b73ca5423bb3077dcf662ba7e",
+          "snapshot_id": "g1-04-r0-test-34eb1aee940349f981e84312cf7ebde8",
+          "watermark": {
+            "payments_through": "2026-09-15T00:00:00.000000Z",
+            "refunds_through": "2026-09-23T00:00:00.000000Z"
+          },
+          "windows": [
+            {
+              "end": "2026-09-08T00:00:00.000000Z",
+              "start": "2026-09-01T00:00:00.000000Z"
+            },
+            {
+              "end": "2026-09-15T00:00:00.000000Z",
+              "start": "2026-09-08T00:00:00.000000Z"
+            }
+          ]
+        },
+        "turn": 1
+      },
+      "policy_hash": "53cf86dfdda5c569583a3424d30bf7fdadf234b680706663d6cc8b5a9adf64e9",
+      "cap": 500,
+      "source": "gpt-6-luna",
+      "text": "{\"action_type\":\"tool\",\"contract_version\":\"1.2\",\"tool_name\":\"sql.query\",\"arguments\":{\"template_id\":\"cohort_by_dimension\",\"dimension\":\"channel\",\"scope_hash\":\"c66f1be75c7d108d2b99602288052a53d7f0a3d9806556863f21b3e1692560a0\"},\"input_evidence_ids\":[],\"decision_summary\":\"总体查询完整；按唯一待处理维度 channel 获取分组数据。\"}\n",
+      "reply_hash": "01ca6ae2d1583505249d3deed674eca9d8348a875f7310c89aaa64acd6999c78"
+    },
+    {
+      "call_id": "7c6eac48-67cd-4831-8681-3a8eaeec97e1",
+      "request_hash": "64b8206cc660993c0d312bedd95b2c8953a84cf5149e7c7f46565c52a4b0773f",
+      "context": {
+        "completed_dimensions": [],
+        "feedback": null,
+        "history": [
+          "sql.query"
+        ],
+        "observations": [
+          {
+            "name": "quality.check",
+            "result": {
+              "call_id": "3ba325b6-abdd-4da7-9285-a1c4c254db46",
+              "complete": true,
+              "duration_ms": 149,
+              "evidence_ids": [
+                "5c9f295f-3f80-4f28-ba48-3e117b6a6db1"
+              ],
+              "reason_code": "DATA_NOT_COMPARABLE",
+              "status": "ok",
+              "truncated": false,
+              "usage": {
+                "currency": null,
+                "estimated_cost": null,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "price_config_id": null,
+                "status": "known"
+              }
+            },
+            "template_id": null
+          },
+          {
+            "name": "sql.query",
+            "result": {
+              "call_id": "a93fd3df-c3ba-4cfa-b9b6-078502be06d6",
+              "complete": false,
+              "duration_ms": 11,
+              "evidence_ids": [
+                "c1c39e0c-c7d4-4c6e-96fd-e92f76c82f04"
+              ],
+              "reason_code": "DATA_NOT_COMPARABLE",
+              "status": "ok",
+              "truncated": false,
+              "usage": {
+                "currency": null,
+                "estimated_cost": null,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "price_config_id": null,
+                "status": "known"
+              }
+            },
+            "template_id": "cohort_totals"
+          },
+          {
+            "dimension": "channel",
+            "name": "sql.query",
+            "result": {
+              "call_id": "109dea55-7300-48a3-8d4b-05dc11df08b2",
+              "complete": false,
+              "duration_ms": 1082,
+              "evidence_ids": [
+                "ac169492-bb01-4c71-9b57-6dfffc1ba331"
+              ],
+              "reason_code": "DATA_NOT_COMPARABLE",
+              "status": "ok",
+              "truncated": true,
+              "usage": {
+                "currency": null,
+                "estimated_cost": null,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "price_config_id": null,
+                "status": "known"
+              }
+            },
+            "template_id": "cohort_by_dimension"
+          }
+        ],
+        "scope": {
+          "as_of": "2026-09-23T00:00:00.000000Z",
+          "business_timezone": "UTC",
+          "dimensions": [
+            "channel"
+          ],
+          "domain_id": "domain_m02_a",
+          "filters": {
+            "region_ids": [
+              "region_northwest"
+            ]
+          },
+          "horizon_seconds": 604800,
+          "knowledge_snapshot_hash": "8972fbbd3f7ba1a859ff065be933ce649ccfc1c96d316b458cb1f200fc8c3d7a",
+          "knowledge_snapshot_id": "it_6d26d27a90b241a39843cd07ad847fae",
+          "metric_id": "refund_rate_order_horizon",
+          "metric_version": "r0-test-metric",
+          "schema_version": "1.2",
+          "scope_hash": "c66f1be75c7d108d2b99602288052a53d7f0a3d9806556863f21b3e1692560a0",
+          "scope_id": "aaadc634-f065-45cc-b2bb-c9865722a413",
+          "scope_version": 1,
+          "snapshot_hash": "059d113fda6d2f7292de8b17211217075413795b73ca5423bb3077dcf662ba7e",
+          "snapshot_id": "g1-04-r0-test-34eb1aee940349f981e84312cf7ebde8",
+          "watermark": {
+            "payments_through": "2026-09-15T00:00:00.000000Z",
+            "refunds_through": "2026-09-23T00:00:00.000000Z"
+          },
+          "windows": [
+            {
+              "end": "2026-09-08T00:00:00.000000Z",
+              "start": "2026-09-01T00:00:00.000000Z"
+            },
+            {
+              "end": "2026-09-15T00:00:00.000000Z",
+              "start": "2026-09-08T00:00:00.000000Z"
+            }
+          ]
+        },
+        "turn": 2
+      },
+      "policy_hash": "53cf86dfdda5c569583a3424d30bf7fdadf234b680706663d6cc8b5a9adf64e9",
+      "cap": 500,
+      "source": "gpt-6-luna",
+      "text": "{\"action_type\":\"finish\",\"candidate_claims\":[],\"limitations\":[]}\n",
+      "reply_hash": "81ed7f0c4e5f7e40c620a4cd10ac1727028d169cca12f7987e869fa43c85348b"
+    }
+  ]
+}

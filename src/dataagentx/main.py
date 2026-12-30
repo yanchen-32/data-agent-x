@@ -55,6 +55,14 @@ def create_app(runtime=None, *, auto_run=True):
     return application
 
 
+def create_mock_app():
+    """部署端显式选择有界模拟调查，客户端不能覆盖执行模式。"""
+    from .agent_provider import MockProvider
+    from .investigation_runtime import InvestigationRuntime
+
+    return create_app(InvestigationRuntime(provider=MockProvider()))
+
+
 app = create_app()
 
 

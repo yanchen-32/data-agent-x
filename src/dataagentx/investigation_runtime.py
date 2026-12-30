@@ -8,12 +8,20 @@ from threading import Event, Lock, Thread
 from time import monotonic
 from uuid import UUID, uuid4
 
+from .agent_dispatch import KNOWLEDGE_POLICY, OUTPUT_CAP, POLICY, recover_dispatch
+from .agent_policy import PlanFailure
+from .agent_provider import PlanningProvider
 from .cohort_investigation import investigate_dimension, investigate_totals
 from .evidence_store import EvidenceError, EvidenceNotFound, fingerprint
-from .http_contract import directory
+from .http_contract import BASELINE, directory
+from .investigation_agent import run_agent
 from .investigation_tasks import InvestigationTasks, _prompt, active
+from .knowledge_policy import POLICY_VERSION, RETRIEVAL, registered_plans
+from .provider_run import ProviderRun, RunLimitReached
 from .runtime_accounting import (
     LimitReached,
+    Stopped,
+    budget,
     dispatch,
     elapsed,
     reserve,
@@ -23,6 +31,7 @@ from .runtime_accounting import (
 )
 from .runtime_events import append, bind, current, permitted, report_view, verified_body
 from .runtime_postgres import (
+    ReadSession,
     RuntimeSession,
     SqlReservation,
     StatementTimeout,
@@ -33,16 +42,37 @@ from .runtime_scope import prepare
 logger = logging.getLogger(__name__)
 
 
-class Stopped(Exception):
-    """当前任务已经关闭新调用。"""
-
-
 class InvestigationRuntime(InvestigationTasks):
-    def __init__(self, *, connect=connect_runtime, **kwargs):
+    def __init__(self, *, connect=connect_runtime, provider: PlanningProvider | None = None,
+                 provider_run: ProviderRun | None = None, **kwargs):
         super().__init__(**kwargs)
         self.connect = connect
+        self.provider = provider
+        self.provider_run = provider_run
         self.slot = Lock()
         self.stopping = Event()
+
+    def config(self, reader):
+        config = super().config(reader)
+        plans = registered_plans(reader)
+        if plans:
+            config.update(knowledge_plans=plans, retrieval_policy=POLICY_VERSION,
+                          retrieval=RETRIEVAL, knowledge_action_hash=fingerprint(KNOWLEDGE_POLICY))
+        if self.provider_run is not None and self.provider is None:
+            raise ConnectionError("审计运行缺少规划器")
+        if self.provider is not None:
+            for name, maximum in BASELINE["limits"].items():
+                limit = self.limits[name]
+                if type(maximum) is int and (type(limit) is not int or not 0 <= limit <= maximum):
+                    raise ValueError("规划额度不能超过冻结上限")
+            provider = self.provider.configuration()
+            if self.provider_run is not None:
+                config["provider_run"] = self.provider_run.configuration(provider, OUTPUT_CAP)
+            elif provider.get("mode") != "mock":
+                raise ConnectionError("真实模型调用须先登记运行和计量策略")
+            config.update(policy="bounded-feedback-v1", provider=provider,
+                          action_policy_hash=fingerprint(POLICY), output_cap=OUTPUT_CAP)
+        return config
 
     def _reader(self, cur, s):
         for r in directory(self.readers):
@@ -108,8 +138,8 @@ class InvestigationRuntime(InvestigationTasks):
             raise EvidenceError("工具预留与当前调查不匹配")
         return call
 
-    def _send_sql(self, task, session, reservation, begin):
-        """发送裁决与取消共用同一锁。在锁内只启动异步 SQL，锁外才等结果。"""
+    @contextmanager
+    def _sql_gate(self, task, session, reservation):
         with self._gate(task) as (cur, s, now, _, _):
             if (s["status"] != "running" or s["cancel_requested"]
                     or self.connections.get(str(task)) is not session or session.cancelled.is_set()):
@@ -117,19 +147,41 @@ class InvestigationRuntime(InvestigationTasks):
             left = min(10, self.limits["sql_seconds"], self._remaining(s, now))
             if left <= 0:
                 raise LimitReached()
-            if reservation is not None:
-                call = self._reservation(s, reservation.call_id)
-            deadline = monotonic() + left
-            begin()
-            if reservation is not None:
-                dispatch(call, now, left)
-                # 驱动已接受。即使本次追加或提交失败，后续结算也不能将其当作未发。
-                session.sent_call = call.copy()
+            call = self._reservation(s, reservation.call_id) if reservation is not None else None
+            yield cur, s, now, call, left
+
+    def _send_sql(self, task, session, reservation, begin):
+        """业务库启动和应用库记账无法原子提交。仅对计量 SQL 预先持久化派发窗口。"""
+        if reservation is not None:
+            with self._sql_gate(task, session, reservation) as (cur, s, now, call, left):
+                call["sql_dispatch_window"] = {
+                    "opened_at": utc(now[1]),
+                    "deadline": utc(now[1] + timedelta(seconds=left)),
+                }
                 append(cur, s, now)
+        # 提交窗口期间可能已取消、撤权或到期。持锁重新裁决并启动，锁外等结果。
+        with self._sql_gate(task, session, reservation) as (cur, s, now, call, left):
+            deadline = monotonic() + left
+            if call is None:
+                begin()
+                return deadline
+            del call["sql_dispatch_window"]
+            dispatch(call, now, left)
+            try:
+                begin()
+            except Exception:
+                # 驱动异常不能证明未发。保留本次调用身份，禁止重试或释放。
+                settle(call, self.clock.now(), "unknown")
+                call["reason_code"] = "SQL_DISPATCH_UNKNOWN"
+                raise
+            finally:
+                # 同进程内，回执追加或提交失败仍可由 _sync_dispatch 补回。
+                session.sent_call = call.copy()
+            append(cur, s, now)
         return deadline
 
     @contextmanager
-    def _tool(self, task, name):
+    def _tool(self, task, name, *, session=None):
         with self._gate(task) as (cur, s, now, _, _):
             if s["status"] != "running" or s["cancel_requested"]:
                 raise Stopped()
@@ -146,7 +198,17 @@ class InvestigationRuntime(InvestigationTasks):
                     with self._gate(task) as (cur, s, now, _, _):
                         dispatch(self._reservation(s, call_id), now, self._remaining(s, now))
                         append(cur, s, now)
-                    yield
+                    yield call_id
+            elif name == "knowledge.search":
+                # 本地工具由应用库接收。计量提交后再读获批清单，排名期间不持事务和锁。
+                with self._gate(task) as (cur, s, now, _, _):
+                    if (session is None or not s.get("knowledge")
+                            or s["status"] != "running" or s["cancel_requested"]):
+                        raise PlanFailure("ACTION_DENIED")
+                    dispatch(self._reservation(s, call_id), now, self._remaining(s, now))
+                    self.connections[str(task)] = session
+                    append(cur, s, now)
+                yield call_id
             else:
                 yield SqlReservation(call_id, max(1, int(left * 1000)))
             outcome = "returned"
@@ -157,7 +219,7 @@ class InvestigationRuntime(InvestigationTasks):
                     raise EvidenceError("不能结算其他调用")
                 if call["outcome"] == "reserved":
                     call["outcome"] = "released"
-                else:
+                elif call["outcome"] != "unknown":
                     settle(call, now, outcome)
                 append(cur, s, now)
 
@@ -193,12 +255,20 @@ class InvestigationRuntime(InvestigationTasks):
             with self._gate(task) as (_, state, _, current_reader, _):
                 if state["status"] != "running" or current_reader.auth.database != target:
                     raise Stopped()
+                ledger = budget(state, 0)
+                if (ledger["tool_calls_sent"] >= self.limits["tool_calls"]
+                        or ledger["usage_reconciliation_status"] == "estimate_exceeded"):
+                    raise LimitReached()
                 connection = RuntimeSession(self.connect(target), send)
                 self.connections[str(task)] = connection
                 return connection
 
         def tool(name):
             return self._tool(task, name)
+
+        if self.provider is not None or s.get("knowledge"):
+            run_agent(self, task, scope, reader, connect, tool, knowledge=s.get("knowledge"))
+            return
 
         chains = []
         for dimension in scope.dimensions or (None,):
@@ -233,7 +303,8 @@ class InvestigationRuntime(InvestigationTasks):
         """批量比对两次事务看到的完整原文及绑定，不依赖文档自报的摘要。"""
         binding = self.store._binding(task, scope, reader.auth)
         self.store._require_binding(cur, binding)
-        keys = [key for chain in chains for key in chain]
+        # 在同一任务内，多个维度可以共用已签发的质量与总体证据。
+        keys = list(dict.fromkeys(key for chain in chains for key in chain))
         cur.execute(
             """SELECT evidence_id::text, encode(sha256(convert_to(document, 'UTF8')), 'hex')
                FROM dax_state.evidences
@@ -247,9 +318,21 @@ class InvestigationRuntime(InvestigationTasks):
             raise EvidenceError("终态证据缺失或重复")
         return binding, rows
 
+    @contextmanager
+    def _verification_cursor(self, task):
+        # 先交接中断句柄，再获取只读快照。交接前发生的取消由 current 读回终态。
+        session = ReadSession()
+        with self.lock:
+            self.connections[str(task)] = session
+        try:
+            with self.store._transaction(readonly=True) as cur, session.reading(cur, self.limits["sql_seconds"]):
+                yield cur
+        finally:
+            session.close()
+
     def _finish(self, task, chains):
         # 在同一只读快照内生成候选正文并二次核验，不占用取消和超时结算的锁。
-        with self.store._transaction(readonly=True) as cur:
+        with self._verification_cursor(task) as cur:
             initial = current(cur, task)[0]
             if initial["phase"] == "terminal":
                 return
@@ -258,7 +341,8 @@ class InvestigationRuntime(InvestigationTasks):
                 reader, scope = access
                 snapshot = self._evidence_snapshot(cur, task, reader, scope, chains)
                 status, reason, body = verified_body(
-                    cur, self.store, reader, scope, task, chains, _legacy="report_policy" not in initial
+                    cur, self.store, reader, scope, task, chains, state=initial,
+                    _legacy="report_policy" not in initial
                 )
                 report_id = uuid4()
                 draft = dict(initial, phase="terminal", status=status, reason_code=reason, chains=chains,
@@ -295,6 +379,7 @@ class InvestigationRuntime(InvestigationTasks):
                     wall_us = (now[1] - accepted) // timedelta(microseconds=1)
                     s["elapsed_ns"]["wall"] = max(s["elapsed_ns"]["wall"], wall_us * 1000)
                     for call in s["calls"]:
+                        recover_dispatch(call)
                         if call["outcome"] == "dispatched":
                             call["tick"] = now[0] - max(0, s["tick"] - call["tick"])
                     s["tick"] = now[0]
@@ -324,8 +409,12 @@ class InvestigationRuntime(InvestigationTasks):
                 self._execute(task)
             except Stopped:
                 pass
+            except RunLimitReached as exc:
+                self._stop(task, "budget_exceeded", str(exc))
             except LimitReached:
                 self._stop(task, "budget_exceeded", "CALL_BUDGET_EXCEEDED")
+            except PlanFailure as exc:
+                self._stop(task, "failed", str(exc))
             except StatementTimeout:
                 self._stop(task, "failed", "DB_TIMEOUT")
             except Exception as exc:  # noqa: BLE001

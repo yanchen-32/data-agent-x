@@ -94,6 +94,10 @@ class LimitReached(Exception):
     pass
 
 
+class Stopped(Exception):
+    """当前任务已经关闭新调用。"""
+
+
 def reserve(s, limits, name, *, kind="tool", estimate=0, cap=0):
     if (
         kind not in ("tool", "model")
@@ -183,4 +187,8 @@ def call_record(task_id, call):
         usage.update(status="known", input_tokens=0, output_tokens=0)
     else:
         usage.update(status=call["usage"], input_tokens=call.get("input"), output_tokens=call.get("output"))
+        if "pricing" in call:
+            from .provider_run import priced_usage
+
+            usage.update(priced_usage(call))
     return validate("CallRecord", dict(**record, task_id=task_id, usage=usage, contract_version="1.2"))

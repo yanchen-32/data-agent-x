@@ -2,7 +2,15 @@
 
 Evidence-Grounded Business Data Investigation Agent：面向成熟历史退款队列的证据调查项目。
 
-公开分支在 DAX-RB-1.2.1 设计基线上提供七个调查 HTTP 操作，支持结构化退款调查、澄清、取消、事件订阅、报告与证据读取。原有健康检查和内存 items 示例仍可独立启动。当前调查不调用真实模型。确定性调查链路已通过 [G1 集中修复与工程复验](reference/regression_checks/G1_08_fixes.md)，R0 正式验收仍在进行。
+公开分支在 DAX-RB-1.2.1 设计基线上提供七个调查 HTTP 操作，支持结构化退款调查、澄清、取消、事件订阅、报告与证据读取。原有健康检查和内存 items 示例仍可独立启动。默认服务不调用外部模型 API。确定性调查链路已通过 [G1 集中修复与工程复验](reference/regression_checks/G1_08_fixes.md)，R0 正式验收仍在进行。
+
+默认入口沿用 G1 确定性调查。服务端也可显式启用 [G2 有界 Mock 调查](reference/g2/README.md)，使用离线规划器和真实 PostgreSQL。24 个预登记的开发场景均符合预期，其中 8 个发布完整调查结果。两项计账缺陷已修复，[G2 工程复验通过](reference/g2/repair/README.md)。
+
+[G3](docs/G3_PLAN.md) 已接通受信知识导入、审批、检索、证据读取和报告引用。仅在服务端为调查范围登记必要规则时启用。确定性调查和 Mock 调查共用同一套授权、检索和核验逻辑。见[启用说明与回归证据](reference/g3/README.md)。
+
+[G3-04a～04c 开发联调](reference/g3/luna/README.md)使用 GPT-6 Luna 子代理决策、内存模拟 HTTP 和真实 PostgreSQL。12 项单步首答中 10 项符合预期，另完成双维度调查、错误恢复和截断阻断三条链路。默认服务未连接外部模型 API，费用控制仅用合成价格验证。正式评测与 R0 发布仍待验收。
+
+2026-12-30 公开副本复验通过 1060 项，0 失败、0 错误、0 跳过，包含 43 项 Luna 回归和 20 项 G1、G2 阶段门测试。开发记录中的 1065 项另含 5 项未随公开分支交付的个人练习。复验使用临时 PostgreSQL 16.2 实例、原初始化脚本和[全量测试范围](reference/g3/luna/review.json)，测试结束后 M02 两域仍为 staged。
 
 设计与实现范围见[当前工程基线](docs/engineering/BASELINE.md)、[项目章程](docs/PROJECT_CHARTER.md)、[里程碑](docs/ROADMAP.md)和[实际架构](docs/ARCHITECTURE.md)。
 
@@ -18,6 +26,8 @@ dataagentx
 启用调查请先按[运行配置与验收说明](reference/regression_checks/G1_08_http.md)迁移 PostgreSQL 应用库，并通过 `DAX_AUTH_FILE` 指向仓库外的授权目录。未配置目录时，调查接口拒绝匿名请求。
 
 先激活所创建的虚拟环境再执行安装命令。启动默认127.0.0.1:8000，可通过DATAAGENTX_HOST与DATAAGENTX_PORT覆盖；端口须为1至65535的整数。基础接口为GET /health、POST /items、GET /items/{item_id}。
+
+使用本地测试镜像可运行 `python -B scripts/run_g2_postgres.py`，自动建立并清理隔离测试库。开发联调的原答复核命令见 [Luna 验收记录](reference/g3/luna/README.md#复核和再次运行)。
 
 安装调查依赖后，可单独核对设计契约。
 

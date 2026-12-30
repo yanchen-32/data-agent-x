@@ -15,6 +15,7 @@ from .evidence_store import (
 )
 from .http_contract import BASELINE, environment_readers, validate
 from .investigation_report import REPORT_POLICY
+from .provider_run import require_same_run
 from .quality_query import QUALITY_PROFILE_VERSION
 from .runtime_accounting import Clock, elapsed, timeout, utc
 from .runtime_events import append, bind, current, permitted, report_view, task_view
@@ -135,6 +136,8 @@ class InvestigationTasks:
             if prior:
                 s = current(cur, prior)[0]
                 return task_view(s, permitted(cur, s, reader), now)
+            if "provider_run" in config:
+                require_same_run(cur, config["provider_run"])
             live = active(cur)
             if (
                 sum(s["phase"] == "queued" for s in live) >= self.capacity["queued_tasks"]
@@ -169,6 +172,8 @@ class InvestigationTasks:
                 repairs=0,
                 scope_hash=None,
             )
+            if "provider" in config:
+                s["planner_mode"] = config["provider"]["mode"]
             cur.execute(
                 """INSERT INTO dax_state.investigations
                            (task_id,principal_id,domain_id,auth_version,accepted_at,config_hash,config,request_hash)
@@ -206,6 +211,7 @@ class InvestigationTasks:
                 return task_view(s, scope, now)
             if (
                 s["phase"] != "awaiting_user"
+                or fingerprint(self.config(reader)) != s["config_hash"]
                 or s["clarification"]["clarification_id"] != cid
                 or type(request["expected_state_version"]) is not int
                 or request["expected_state_version"] != s["state_version"]
@@ -240,16 +246,22 @@ class InvestigationTasks:
         raise _conflict()
 
     def _sync_dispatch(self, s):
-        """持锁结算时补回驱动已启动、状态事务尚未写入的调用。不得重发或重复计数。"""
+        """持锁补记同一调用的派发或用量回执。已结算的调用以持久化记录为准。"""
         session = self.connections.get(s["task_id"])
         sent = session.sent_call if session is not None else None
-        if not sent or not s["calls"]:
+        if not sent or not s["calls"] or s["phase"] == "terminal":
             return
         call = s["calls"][-1]
-        if call["outcome"] != "reserved" or call["call_id"] != sent["call_id"]:
+        if call["call_id"] != sent["call_id"]:
+            return
+        if sent["kind"] == "model" and sent["usage"] == "known":
+            if call["kind"] != "model" or call["outcome"] != "dispatched":
+                return
+        elif call["outcome"] != "reserved":
             return
         if (sent["scope_hash"], sent["scope_version"]) != (s["scope_hash"], s["scope_version"]):
             raise EvidenceError("调用与当前口径不一致")
+        call.pop("dispatch_window" if sent["kind"] == "model" else "sql_dispatch_window", None)
         call.update(sent)
 
     def cancel(self, reader, task):
